@@ -1,0 +1,2256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dual-Workspace Personal Finance Dashboard — Job & Trading Finance</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Excel (.xlsx) & PDF Export Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif;
+      font-size: 15px;
+      background: #e9f2fc;
+      color: #0b1b3a;
+      margin: 0;
+    }
+
+    .sidebar-shell {
+      background: linear-gradient(180deg, #041236 0%, #07225c 52%, #04153d 100%);
+    }
+    .nav-active {
+      background: linear-gradient(90deg, #1b72ff 0%, #0b53e6 100%);
+      box-shadow: 0 8px 20px rgba(11, 83, 230, 0.42);
+      color: #ffffff;
+    }
+
+    .t-kpi-1 { background: linear-gradient(135deg, #dcfdf0 0%, #b9f7e1 100%); border: 1px solid #9be8cd; }
+    .t-kpi-2 { background: linear-gradient(135deg, #fff0e3 0%, #ffd8ba 100%); border: 1px solid #f7be94; }
+    .t-kpi-3 { background: linear-gradient(135deg, #dcfbe9 0%, #bcf2d3 100%); border: 1px solid #97e3b8; }
+    .t-kpi-4 { background: linear-gradient(135deg, #f3e6ff 0%, #e1c7ff 100%); border: 1px solid #cfa8fc; }
+    .t-kpi-sub { background: linear-gradient(180deg, #ffffff 0%, #eef6ff 100%); border: 1px solid #d5e6fa; }
+
+    .j-kpi-1 { background: linear-gradient(135deg, #eef7ff 0%, #d4eaff 100%); border: 1px solid #b5d8fb; border-bottom: 3px solid #1d72f3; }
+    .j-kpi-2 { background: linear-gradient(135deg, #fff5eb 0%, #ffe0c2 100%); border: 1px solid #f9c496; border-bottom: 3px solid #f97316; }
+    .j-kpi-3 { background: linear-gradient(135deg, #ecfdf4 0%, #ccf5e0 100%); border: 1px solid #9be6c1; border-bottom: 3px solid #16a34a; }
+    .j-kpi-4 { background: linear-gradient(135deg, #f6efff 0%, #e4d1ff 100%); border: 1px solid #cbb0fb; border-bottom: 3px solid #8b5cf6; }
+
+    .hdr-bar { background: linear-gradient(90deg, #09378a 0%, #1660e3 55%, #2374ff 100%); }
+    .ai-trade-bg { background: linear-gradient(165deg, #2778ff 0%, #0d47b8 55%, #07276b 100%); }
+    .ai-job-bg { background: linear-gradient(165deg, #1b6cf2 0%, #4b96ff 55%, #d6e9ff 100%); }
+    .funds-box { background: linear-gradient(135deg, #0a3585 0%, #1462e8 60%, #2478ff 100%); }
+    .card-elev { background: #ffffff; border: 1px solid #d5e4f6; box-shadow: 0 10px 26px rgba(10, 44, 108, 0.08); }
+
+    .act-green { background: linear-gradient(90deg, #10b981 0%, #059669 100%); }
+    .act-blue  { background: linear-gradient(90deg, #2563eb 0%, #1d4ed8 100%); }
+    .act-purp  { background: linear-gradient(90deg, #8b5cf6 0%, #6d28d9 100%); }
+
+    .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scroll-thin::-webkit-scrollbar-thumb { background: #94b3d8; border-radius: 999px; }
+
+    @media (max-width: 1024px) {
+      #sidebar { transform: translateX(-100%); transition: transform .2s ease; }
+      #sidebar.open { transform: translateX(0); }
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- TIER 1: MASTER INDEX LOCK -->
+  <div id="masterLockScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 sidebar-shell">
+    <div class="w-full max-w-md rounded-3xl bg-white p-8 shadow-2xl border border-blue-100">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-lg">
+          <i data-lucide="shield-check" class="w-7 h-7"></i>
+        </div>
+        <div>
+          <h1 class="text-2xl font-black text-slate-900">Master Finance Vault</h1>
+          <p class="text-sm text-slate-500">Tier 1 • Master Index Lock</p>
+        </div>
+      </div>
+      <div id="masterLockBanner" class="mb-4 rounded-2xl bg-blue-50 border border-blue-200 px-4 py-2.5 text-center">
+        <div id="masterWelcomeText" class="text-sm font-black text-blue-900">Welcome back, Owner!</div>
+        <div id="masterSloganText" class="text-xs font-semibold text-blue-700 mt-0.5">Discipline • Capital • Growth</div>
+      </div>
+      <form id="masterLockForm" class="space-y-4">
+        <div>
+          <label class="block text-sm font-semibold text-slate-600 mb-1">Master Username</label>
+          <input id="masterUser" type="text" required value="admin" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-600 mb-1">Password / PIN</label>
+          <input id="masterPass" type="password" required placeholder="Default: 1234" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <p id="masterLockErr" class="hidden text-sm font-semibold text-red-600"></p>
+        <button type="submit" class="w-full rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 text-sm flex items-center justify-center gap-2 shadow">
+          <i data-lucide="unlock" class="w-4 h-4"></i> Continue to Workspace Selector
+        </button>
+      </form>
+      <p class="mt-4 text-xs text-slate-400 text-center">Default: Master <b>admin/1234</b> • Job <b>job/1234</b> • Trading <b>trade/1234</b></p>
+    </div>
+  </div>
+
+  <!-- WORKSPACE GATE -->
+  <div id="workspaceGateScreen" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 sidebar-shell">
+    <div class="w-full max-w-2xl rounded-3xl bg-white p-7 shadow-2xl border border-blue-100">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-2xl font-black text-slate-900">Select Finance Workspace</h2>
+          <p id="gateWelcomeText" class="text-sm text-slate-500">Welcome! Each workspace has its own independent Tier 2 / Tier 3 password lock.</p>
+          <p id="gateSloganText" class="text-xs font-bold text-blue-700 mt-0.5">Plan • Track • Save • Grow</p>
+        </div>
+        <button onclick="lockApp()" class="text-sm font-bold text-red-600 hover:underline">Lock Master</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <button onclick="openVaultModal('job')" class="text-left rounded-2xl border-2 border-blue-200 hover:border-blue-600 bg-blue-50/70 p-5 transition">
+          <div class="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center mb-3 shadow">
+            <i data-lucide="briefcase" class="w-6 h-6"></i>
+          </div>
+          <div class="text-xl font-black text-slate-900">Job Finance</div>
+          <p class="text-sm text-slate-600 mt-1">Salary, Expenses, Donut Breakdown, Bank Strip, Savings & Family Support.</p>
+          <div class="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-blue-700"><i data-lucide="lock" class="w-4 h-4"></i> Unlock Job Vault →</div>
+        </button>
+        <button onclick="openVaultModal('trading')" class="text-left rounded-2xl border-2 border-emerald-200 hover:border-emerald-600 bg-emerald-50/70 p-5 transition">
+          <div class="w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center mb-3 shadow">
+            <i data-lucide="trending-up" class="w-6 h-6"></i>
+          </div>
+          <div class="text-xl font-black text-slate-900">Trading Finance</div>
+          <p class="text-sm text-slate-600 mt-1">PayOuts, Profit Withdrawals, Account Balance Panel, Last PayOut & AI Assistant.</p>
+          <div class="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700"><i data-lucide="lock" class="w-4 h-4"></i> Unlock Trading Vault →</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VAULT LOCK MODAL -->
+  <div id="vaultLockModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 id="vaultLockTitle" class="font-black text-slate-900 text-lg">Vault Lock</h3>
+          <p id="vaultLockSlogan" class="text-sm text-slate-500">Enter workspace credentials</p>
+        </div>
+        <button onclick="closeVaultModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="vaultLockForm" class="space-y-3">
+        <div>
+          <label class="block text-sm font-semibold text-slate-600 mb-1">Username</label>
+          <input id="vaultUser" type="text" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-600 mb-1">Password / PIN</label>
+          <input id="vaultPass" type="password" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <p id="vaultLockErr" class="hidden text-sm text-red-600 font-semibold"></p>
+        <button type="submit" class="w-full rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 text-sm">Unlock Vault</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- OPENING BALANCE PASSWORD MODAL -->
+  <div id="obPasswordModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+            <i data-lucide="lock" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-black text-slate-900 text-base">Unlock Opening Balances</h3>
+            <p class="text-xs text-slate-500">Enter Master Password / PIN to edit</p>
+          </div>
+        </div>
+        <button onclick="closeOBModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="verifyOBPassword(event)" class="space-y-3 mt-2">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Password / PIN</label>
+          <input id="obUnlockPassInput" type="password" required placeholder="Enter Master Password" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <p id="obUnlockErr" class="hidden text-xs text-red-600 font-bold"></p>
+        <button type="submit" class="w-full rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 text-sm flex items-center justify-center gap-1.5">
+          <i data-lucide="unlock" class="w-4 h-4"></i> Unlock to Edit
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- APP SHELL -->
+  <div id="appShell" class="hidden min-h-screen flex">
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-[262px] shrink-0 sidebar-shell text-white flex flex-col justify-between p-4 overflow-y-auto scroll-thin">
+      <div class="relative z-10">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2.5">
+            <div id="brandLogoWrap"></div>
+            <div>
+              <div id="brandName" class="font-black text-[19px] leading-none tracking-tight">Trading Finance</div>
+              <div id="brandTag" class="text-[11px] font-bold text-amber-300 mt-1">Plan • Track • Grow</div>
+            </div>
+          </div>
+          <button class="lg:hidden" onclick="toggleMobileSidebar()"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1 bg-white/10 p-1 rounded-xl mb-3 text-sm font-extrabold">
+          <button id="wsBtnJob" onclick="openVaultModal('job')" class="py-1.5 rounded-lg">Job</button>
+          <button id="wsBtnTrading" onclick="openVaultModal('trading')" class="py-1.5 rounded-lg">Trading</button>
+        </div>
+
+        <nav id="sidebarNav" class="space-y-1 text-[14px] font-semibold"></nav>
+      </div>
+
+      <div class="relative z-10 space-y-2.5 mt-4">
+        <div class="rounded-2xl bg-white/10 border border-white/15 p-3 text-center">
+          <div class="relative w-16 h-16 mx-auto">
+            <svg viewBox="0 0 80 80" class="w-16 h-16 -rotate-90">
+              <circle cx="40" cy="40" r="31" stroke="rgba(255,255,255,0.16)" stroke-width="8" fill="none"/>
+              <circle id="ringArc" cx="40" cy="40" r="31" stroke="#22c55e" stroke-width="8" stroke-linecap="round" fill="none" stroke-dasharray="195" stroke-dashoffset="62"/>
+              <circle id="ringArc2" cx="40" cy="40" r="31" stroke="#facc15" stroke-width="8" stroke-linecap="round" fill="none" stroke-dasharray="32 195" stroke-dashoffset="-130"/>
+            </svg>
+            <div id="ringPct" class="absolute inset-0 flex items-center justify-center text-sm font-black">0%</div>
+          </div>
+          <div id="ringTitle" class="text-xs font-bold text-white mt-1">Savings Rate</div>
+          <div class="text-[11px] text-blue-200">(YTD)</div>
+        </div>
+
+        <div id="sidebarPayoutBox" class="hidden rounded-2xl bg-[#051842]/90 border border-amber-400/50 p-2.5 text-center">
+          <div class="flex items-center justify-center gap-1 text-[11px] font-extrabold text-amber-300" id="lastPayoutHeader">
+            <i data-lucide="trophy" class="w-3.5 h-3.5"></i> Last PayOut Received
+          </div>
+          <div id="lastPayoutAmt" class="text-xl font-black text-emerald-400 leading-tight">₹0</div>
+          <div id="lastPayoutMeta" class="text-[11px] text-blue-200">No PayOut yet</div>
+        </div>
+
+        <div class="rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-[11px] text-blue-200">
+          <div class="flex justify-between"><span>Drive Status</span><span id="driveStatusBadge" class="font-bold text-amber-300">Offline</span></div>
+          <div id="driveLastSync" class="text-blue-300/80 truncate">Last Sync: Never</div>
+        </div>
+
+        <div id="sidebarQuote" class="text-xs italic font-bold text-amber-300 text-center leading-tight"></div>
+        <div id="sidebarArt"></div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="flex-1 min-w-0 flex flex-col relative overflow-x-hidden">
+      <svg id="candleWatermark" viewBox="0 0 420 120" class="hidden pointer-events-none absolute top-0 left-56 w-[420px] h-[115px] opacity-35 z-0">
+        <g stroke-width="2">
+          <line x1="25" y1="70" x2="25" y2="115" stroke="#16a34a"/><rect x="20" y="82" width="10" height="22" fill="#22c55e"/>
+          <line x1="50" y1="55" x2="50" y2="105" stroke="#ef4444"/><rect x="45" y="68" width="10" height="24" fill="#ef4444"/>
+          <line x1="75" y1="45" x2="75" y2="95" stroke="#16a34a"/><rect x="70" y="54" width="10" height="28" fill="#22c55e"/>
+          <line x1="100" y1="35" x2="100" y2="85" stroke="#16a34a"/><rect x="95" y="42" width="10" height="30" fill="#22c55e"/>
+          <line x1="125" y1="48" x2="125" y2="92" stroke="#ef4444"/><rect x="120" y="56" width="10" height="25" fill="#ef4444"/>
+          <line x1="150" y1="20" x2="150" y2="75" stroke="#16a34a"/><rect x="145" y="28" width="10" height="34" fill="#22c55e"/>
+          <line x1="175" y1="8" x2="175" y2="62" stroke="#16a34a"/><rect x="170" y="16" width="10" height="32" fill="#22c55e"/>
+          <line x1="200" y1="14" x2="200" y2="68" stroke="#ef4444"/><rect x="195" y="24" width="10" height="30" fill="#ef4444"/>
+          <line x1="225" y1="4" x2="225" y2="54" stroke="#16a34a"/><rect x="220" y="10" width="10" height="30" fill="#22c55e"/>
+          <line x1="250" y1="16" x2="250" y2="70" stroke="#ef4444"/><rect x="245" y="28" width="10" height="28" fill="#ef4444"/>
+        </g>
+      </svg>
+
+      <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-blue-100 px-4 lg:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button class="lg:hidden p-2 rounded-lg border border-slate-200 bg-white" onclick="toggleMobileSidebar()"><i data-lucide="menu" class="w-5 h-5"></i></button>
+          <div class="flex items-center gap-2.5">
+            <div id="headerBrandBadge" class="hidden sm:flex items-center justify-center"></div>
+            <div>
+              <h1 id="pageTitle" class="text-xl lg:text-[24px] font-black text-[#0a2359] tracking-tight leading-none">Trading Finance Dashboard</h1>
+              <p id="pageSub" class="text-[13px] text-slate-600 mt-1">Track your trading performance and grow your wealth</p>
+            </div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-[13px] font-bold">
+          <select id="fySelect" onchange="renderAll()" class="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5">
+            <option value="2026-27">Apr 2026 – Mar 2027</option>
+            <option value="2025-26">Apr 2025 – Mar 2026</option>
+            <option value="2024-25">FY 2024-25</option>
+          </select>
+          <select id="monthSelect" onchange="renderAll()" class="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5"></select>
+          <div class="flex items-center bg-blue-50 border border-blue-200 rounded-full p-0.5">
+            <button id="langEnBtn" onclick="setLang('en')" class="px-2.5 py-1 rounded-full">EN</button>
+            <button id="langMrBtn" onclick="setLang('mr')" class="px-2.5 py-1 rounded-full">मराठी</button>
+          </div>
+          <button onclick="connectGoogleDrive()" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="cloud" class="w-4 h-4"></i> Drive Sync
+          </button>
+          <div class="relative">
+            <button onclick="toggleProfileMenu()" class="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-2 py-1">
+              <img id="headerAvatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%231d63dc'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='26' font-family='Arial'%3EV%3C/text%3E%3C/svg%3E" class="w-7 h-7 rounded-full object-cover" />
+              <span id="headerUserName" class="hidden sm:inline">Owner</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
+            </button>
+            <div id="profileMenu" class="hidden absolute right-0 mt-2 w-60 rounded-2xl bg-white shadow-xl border py-1.5 z-50 text-[13px] font-semibold">
+              <button onclick="openSection('setup');toggleProfileMenu();" class="w-full text-left px-3.5 py-2 hover:bg-slate-50">Edit Profile, Icons & Passwords</button>
+              <hr class="my-1" />
+              <button onclick="exportFullBackup();toggleProfileMenu();" class="w-full text-left px-3.5 py-2 text-emerald-700 hover:bg-emerald-50">📦 Export Full Backup (Data + Icons)</button>
+              <label class="block w-full text-left px-3.5 py-2 text-emerald-700 hover:bg-emerald-50 cursor-pointer">📥 Import Full Backup (Data + Icons) <input type="file" accept=".json" class="hidden" onchange="importFullBackup(event);toggleProfileMenu();" /></label>
+              <button onclick="exportBackupJSON();toggleProfileMenu();" class="w-full text-left px-3.5 py-2 hover:bg-slate-50">Export Data Only (JSON)</button>
+              <hr class="my-1" />
+              <button onclick="backToWorkspaceGate()" class="w-full text-left px-3.5 py-2 text-blue-700 hover:bg-blue-50">Switch Workspace (Lock)</button>
+              <button onclick="lockApp()" class="w-full text-left px-3.5 py-2 text-red-600 hover:bg-red-50">Lock Master Vault</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main id="mainContent" class="relative z-10 p-4 lg:p-5 space-y-4 flex-1"></main>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 rounded-xl bg-slate-900 text-white px-4 py-2.5 text-sm font-semibold shadow-xl"></div>
+
+<script>
+const STORAGE_KEY = 'dual_finance_final_v6';
+const ICON_DB_NAME = 'DualFinanceIconsDB';
+const ICON_STORE = 'icons';
+const DRIVE_DATA_FILE = 'dual_finance_backup.json';
+const DRIVE_ICONS_FILE = 'dual_finance_icons.json';
+const DEFAULT_CLIENT_ID = '599955574219-iegnbchkjviqssau92c27er8op9mla6t.apps.googleusercontent.com';
+const ACCOUNTS = ['Axis Bank', 'HDFC Bank', 'Bank of Maharashtra', 'Cash'];
+const PAYMENT_METHODS = ['UPI', 'Bank Transfer', 'Card', 'Cash', 'Debit Card', 'Credit Card', 'NEFT/IMPS', 'Cheque', 'Other'];
+const FAMILY_MEMBERS = ['Mother', 'Father', 'Sister', 'Brother', 'Spouse', 'Family', 'Other'];
+const EXPENSE_CATEGORIES = ['Food & Dining','Groceries','Travel','Fuel - Petrol','Fuel - Diesel','Bills & Recharge','Shopping','Medical','Rent','Electricity','Other Expense'];
+const DEFAULT_BILL_GROUPS = {
+  'Household Bills': ['Electricity Bill','Water Bill','LPG / Gas Cylinder','Piped Natural Gas (PNG)','Society Maintenance','House Rent','Home Maintenance / Repair','Property Tax'],
+  'Mobile & Internet': ['Mobile Recharge','Mobile Postpaid Bill','Internet / Broadband','Landline Bill','DTH / Cable TV'],
+  'OTT & Digital Subscriptions': ['Netflix','Amazon Prime','Disney+ / JioHotstar','YouTube Premium','Spotify / Music Subscription','OTT Subscription – Other','Software / App Subscription','Cloud Storage Subscription'],
+  'Insurance': ['Health Insurance Premium','Life Insurance Premium','Vehicle Insurance Premium','Term Insurance Premium','Other Insurance Premium'],
+  'Education': ['School Fees','College Fees','Tuition / Coaching Fees','Online Course / Learning Subscription','Other Education Fees'],
+  'Vehicle & Travel': ['Vehicle Loan EMI','FASTag Recharge','Parking Subscription / Fees','Other Travel Subscription'],
+  'Bank & Financial Payments': ['Credit Card Bill','Bank Charges / Fees','Other Financial Payment'],
+  'Other Bills': ['Medical / Hospital Bill','Newspaper / Magazine Subscription','Gym Membership','Club Membership','Donation / Charity Payment','Other Bill']
+};
+
+/* ==================== INDEXEDDB ICON STORE (1.5MB+ PNG SAFE) ==================== */
+const iconObjectUrls = {}; // slotKey -> objectURL
+const iconMetaCache = {};  // slotKey -> { name, size, type }
+let iconDbPromise = null;
+
+function openIconDB() {
+  if (iconDbPromise) return iconDbPromise;
+  iconDbPromise = new Promise((resolve, reject) => {
+    const req = indexedDB.open(ICON_DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(ICON_STORE)) {
+        db.createObjectStore(ICON_STORE);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+  return iconDbPromise;
+}
+
+async function saveIconBlobToIDB(slotKey, file) {
+  const db = await openIconDB();
+  const tx = db.transaction(ICON_STORE, 'readwrite');
+  const payload = { blob: file, name: file.name || slotKey, size: file.size || 0, type: file.type || 'image/png' };
+  tx.objectStore(ICON_STORE).put(payload, slotKey);
+  await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+  if (iconObjectUrls[slotKey]) URL.revokeObjectURL(iconObjectUrls[slotKey]);
+  const url = URL.createObjectURL(file);
+  iconObjectUrls[slotKey] = url;
+  iconMetaCache[slotKey] = { name: payload.name, size: payload.size, type: payload.type };
+  state.customIconKeys = state.customIconKeys || {};
+  state.customIconKeys[slotKey] = { name: payload.name, size: payload.size, updatedAt: Date.now() };
+  saveState();
+  return url;
+}
+
+async function deleteIconFromIDB(slotKey) {
+  const db = await openIconDB();
+  const tx = db.transaction(ICON_STORE, 'readwrite');
+  tx.objectStore(ICON_STORE).delete(slotKey);
+  await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+  if (iconObjectUrls[slotKey]) {
+    URL.revokeObjectURL(iconObjectUrls[slotKey]);
+    delete iconObjectUrls[slotKey];
+  }
+  delete iconMetaCache[slotKey];
+  if (state.customIconKeys && state.customIconKeys[slotKey]) {
+    delete state.customIconKeys[slotKey];
+    saveState();
+  }
+}
+
+async function restoreAllCustomIconsFromIDB() {
+  try {
+    const db = await openIconDB();
+    const tx = db.transaction(ICON_STORE, 'readonly');
+    const store = tx.objectStore(ICON_STORE);
+    const keys = await new Promise((res, rej) => {
+      const r = store.getAllKeys();
+      r.onsuccess = () => res(r.result || []);
+      r.onerror = () => rej(r.error);
+    });
+    for (const k of keys) {
+      const val = await new Promise((res, rej) => {
+        const r = store.get(k);
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+      });
+      const blob = val && val.blob ? val.blob : val;
+      if (blob instanceof Blob) {
+        if (iconObjectUrls[k]) URL.revokeObjectURL(iconObjectUrls[k]);
+        iconObjectUrls[k] = URL.createObjectURL(blob);
+        iconMetaCache[k] = { name: val.name || k, size: blob.size || 0, type: blob.type || 'image/png' };
+      }
+    }
+  } catch (err) {
+    console.warn('IDB restore skipped:', err);
+  }
+}
+
+function blobToDataURL(blob) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+    r.readAsDataURL(blob);
+  });
+}
+
+async function dataURLToBlob(dataUrl) {
+  const res = await fetch(dataUrl);
+  return await res.blob();
+}
+
+async function exportAllIconsAsBundle() {
+  const db = await openIconDB();
+  const tx = db.transaction(ICON_STORE, 'readonly');
+  const store = tx.objectStore(ICON_STORE);
+  const keys = await new Promise((res, rej) => {
+    const r = store.getAllKeys();
+    r.onsuccess = () => res(r.result || []);
+    r.onerror = () => rej(r.error);
+  });
+  const bundle = {};
+  for (const k of keys) {
+    const val = await new Promise((res, rej) => {
+      const r = store.get(k);
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+    const blob = val && val.blob ? val.blob : val;
+    if (blob instanceof Blob) {
+      bundle[k] = {
+        name: val.name || k,
+        size: blob.size || 0,
+        type: blob.type || 'image/png',
+        dataUrl: await blobToDataURL(blob)
+      };
+    }
+  }
+  return bundle;
+}
+
+async function importIconsFromBundle(bundle) {
+  if (!bundle || typeof bundle !== 'object') return 0;
+  let count = 0;
+  for (const [slotKey, item] of Object.entries(bundle)) {
+    if (item && item.dataUrl) {
+      const blob = await dataURLToBlob(item.dataUrl);
+      const file = new File([blob], item.name || slotKey, { type: item.type || blob.type || 'image/png' });
+      await saveIconBlobToIDB(slotKey, file);
+      count++;
+    }
+  }
+  return count;
+}
+
+function getSlotImage(slotKey) {
+  return iconObjectUrls[slotKey] || '';
+}
+
+function formatMB(bytes) {
+  if (!bytes) return '';
+  return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+}
+
+/* ==================== CUSTOMIZABLE ICON HELPERS ==================== */
+function navIconEl(navKey, lucideName) {
+  const custom = getSlotImage('nav_' + navKey);
+  if (custom) {
+    return `<img src="${custom}" alt="${navKey}" loading="lazy" class="w-4 h-4 rounded object-contain bg-white/90 p-0.5 shrink-0"/>`;
+  }
+  return `<i data-lucide="${lucideName}" class="w-4 h-4 shrink-0"></i>`;
+}
+
+function kpiIcon(kind) {
+  const custom = getSlotImage('kpi_' + kind);
+  if (custom) {
+    return `<div class="w-12 h-12 rounded-2xl bg-white border border-slate-200 flex items-center justify-center shadow-md shrink-0 overflow-hidden p-1"><img src="${custom}" alt="${kind}" loading="lazy" class="w-full h-full object-contain rounded-xl"/></div>`;
+  }
+  const map = {
+    payout: `<div class="w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shadow-md shrink-0"><svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg></div>`,
+    pocket: `<div class="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-md shrink-0"><svg viewBox="0 0 32 32" class="w-7 h-7" fill="currentColor"><rect x="4" y="8" width="24" height="18" rx="4"/><rect x="19" y="13" width="9" height="8" rx="2" fill="#93c5fd"/><circle cx="22.5" cy="17" r="1.6" fill="#1e3a8a"/></svg></div>`,
+    basket: `<div class="w-12 h-12 rounded-2xl bg-orange-500 text-white flex items-center justify-center shadow-md shrink-0"><svg viewBox="0 0 32 32" class="w-7 h-7" fill="currentColor"><path d="M6 12h20l-2 13H8L6 12z"/><path d="M10 12l4-6m8 6l-4-6" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/><circle cx="13" cy="18" r="1.3" fill="#ffedd5"/><circle cx="19" cy="18" r="1.3" fill="#ffedd5"/></svg></div>`,
+    coins: `<div class="w-12 h-12 rounded-2xl bg-orange-500 text-white flex items-center justify-center shadow-md shrink-0"><svg viewBox="0 0 24 24" class="w-6 h-6" fill="currentColor"><ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></svg></div>`,
+    piggy: `<div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-md shrink-0"><svg viewBox="0 0 32 32" class="w-7 h-7" fill="currentColor"><ellipse cx="16" cy="18" rx="10" ry="7"/><circle cx="21" cy="16" r="1.4" fill="#064e3b"/><rect x="13" y="10" width="6" height="2.4" rx="1" fill="#d1fae5"/><path d="M10 24v4M21 24v4" stroke="#059669" stroke-width="2.6" stroke-linecap="round"/></svg></div>`,
+    trophy: `<div class="w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shadow-md shrink-0"><i data-lucide="trophy" class="w-6 h-6"></i></div>`,
+    percent: `<div class="w-12 h-12 rounded-2xl bg-purple-600 text-white flex items-center justify-center shadow-md shrink-0"><span class="text-xl font-black">%</span></div>`
+  };
+  return map[kind] || map.pocket;
+}
+
+function subKpiIcon(slotKey, fallbackEmoji) {
+  const custom = getSlotImage(slotKey);
+  if (custom) {
+    return `<div class="w-10 h-10 rounded-xl bg-white border border-blue-200 flex items-center justify-center shrink-0 overflow-hidden p-0.5"><img src="${custom}" alt="${slotKey}" loading="lazy" class="w-full h-full object-contain rounded-lg"/></div>`;
+  }
+  return `<div class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center text-xl shrink-0">${fallbackEmoji}</div>`;
+}
+
+function panelIcon(slotKey, fallbackEmoji) {
+  const custom = getSlotImage(slotKey);
+  if (custom) {
+    return `<img src="${custom}" alt="${slotKey}" loading="lazy" class="w-5 h-5 rounded object-contain bg-white/95 p-0.5 inline-block shrink-0"/>`;
+  }
+  return `<span>${fallbackEmoji}</span>`;
+}
+
+function insightIcon(kind, fallback) {
+  const custom = getSlotImage('insight_' + kind);
+  if (custom) {
+    return `<img src="${custom}" alt="${kind}" loading="lazy" class="w-7 h-7 rounded-lg object-contain bg-white border border-slate-200 p-0.5 shrink-0"/>`;
+  }
+  return fallback;
+}
+function actionIcon(kind, fallback) {
+  const custom = getSlotImage('action_' + kind);
+  if (custom) {
+    return `<img src="${custom}" alt="${kind}" loading="lazy" class="w-5 h-5 rounded object-contain bg-white/90 p-0.5 shrink-0"/>`;
+  }
+  return fallback;
+}
+function brandLogoEl(wsKey) {
+  const custom = getSlotImage('brand_' + wsKey);
+  if (custom) {
+    return `<img src="${custom}" alt="${wsKey} logo" loading="lazy" class="w-10 h-10 rounded-xl object-contain bg-white p-1 shrink-0 shadow"/>`;
+  }
+  return `<svg viewBox="0 0 48 48" class="w-10 h-10 shrink-0">
+    <rect x="4" y="28" width="7" height="15" rx="2" fill="#22c55e"/>
+    <rect x="14" y="21" width="7" height="22" rx="2" fill="#38bdf8"/>
+    <rect x="24" y="15" width="7" height="28" rx="2" fill="#facc15"/>
+    <rect x="34" y="10" width="7" height="33" rx="2" fill="#60a5fa"/>
+    <path d="M7 23 L19 14 L29 17 L43 5" fill="none" stroke="#4ade80" stroke-width="3.5" stroke-linecap="round"/>
+    <polygon points="43,5 35,6 41,13" fill="#4ade80"/>
+  </svg>`;
+}
+function sidebarArtEl(wsKey, fallbackHtml) {
+  const custom = getSlotImage('art_' + wsKey);
+  if (custom) {
+    return `<div class="rounded-2xl bg-white/5 border border-white/10 p-2 text-center">
+      <img src="${custom}" alt="${wsKey} art" loading="lazy" class="w-full h-[76px] object-contain rounded-xl bg-white/95 p-1"/>
+      <div class="text-[11px] font-bold text-emerald-300 mt-1 tracking-wide">${wsKey === 'trading' ? 'NIFTY • BANKNIFTY • SENSEX' : 'SALARY • BUDGET • SAVINGS'}</div>
+    </div>`;
+  }
+  return fallbackHtml;
+}
+
+function bankLogo(name) {
+  const custom = getSlotImage('bank_' + name);
+  if (custom) {
+    return `<img src="${custom}" alt="${name}" loading="lazy" class="w-8 h-8 rounded-lg object-contain bg-white border border-slate-200 p-0.5 shrink-0"/>`;
+  }
+  if (name === 'Axis Bank') return `<svg viewBox="0 0 36 36" class="w-8 h-8 shrink-0"><rect width="36" height="36" rx="8" fill="#97144d"/><polygon points="18,6 29,29 22.5,29 18,19.5 13.5,29 7,29" fill="#ffffff"/></svg>`;
+  if (name === 'HDFC Bank') return `<svg viewBox="0 0 36 36" class="w-8 h-8 shrink-0"><rect width="36" height="36" rx="8" fill="#004c8f"/><rect x="7" y="7" width="22" height="22" fill="none" stroke="#ffffff" stroke-width="3.2"/><rect x="15.2" y="7" width="5.6" height="22" fill="#ed232a"/><rect x="7" y="15.2" width="22" height="5.6" fill="#ed232a"/></svg>`;
+  if (name === 'Bank of Maharashtra') return `<svg viewBox="0 0 36 36" class="w-8 h-8 shrink-0"><circle cx="18" cy="18" r="17" fill="#0e549e"/><circle cx="18" cy="18" r="12" fill="none" stroke="#facc15" stroke-width="2.2"/><path d="M10 23 L18 10 L26 23 Z" fill="#ffffff"/><circle cx="18" cy="20" r="3" fill="#0e549e"/></svg>`;
+  return `<svg viewBox="0 0 36 36" class="w-8 h-8 shrink-0"><rect width="36" height="36" rx="8" fill="#16a34a"/><rect x="5" y="9" width="26" height="18" rx="3" fill="#bbf7d0"/><circle cx="18" cy="18" r="4.5" fill="#15803d"/></svg>`;
+}
+
+function aiRobot(wsKey) {
+  const custom = getSlotImage('ai_bot_' + (wsKey || state.activeWorkspace));
+  if (custom) {
+    return `<div class="w-full h-24 my-1 flex items-center justify-center"><img src="${custom}" alt="AI Assistant" loading="lazy" class="max-h-24 w-auto object-contain rounded-xl bg-white/95 p-1 shadow"/></div>`;
+  }
+  return `<svg viewBox="0 0 180 112" class="w-full h-24 my-1">
+    <defs><linearGradient id="botBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#dbeafe"/></linearGradient></defs>
+    <line x1="78" y1="8" x2="78" y2="24" stroke="#93c5fd" stroke-width="3.5"/><circle cx="78" cy="8" r="5" fill="#34d399"/>
+    <rect x="42" y="24" width="72" height="44" rx="18" fill="url(#botBody)" stroke="#60a5fa" stroke-width="3"/>
+    <rect x="51" y="34" width="54" height="24" rx="11" fill="#0f295c"/>
+    <circle cx="65" cy="46" r="6" fill="#38bdf8"/><circle cx="91" cy="46" r="6" fill="#38bdf8"/>
+    <path d="M72 52 Q78 57 84 52" stroke="#34d399" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <rect x="54" y="72" width="48" height="32" rx="11" fill="url(#botBody)" stroke="#60a5fa" stroke-width="2.5"/>
+    <polygon points="78,80 85,88 78,96 71,88" fill="#2563eb"/>
+    <rect x="122" y="64" width="9" height="36" rx="2" fill="#22c55e"/><rect x="135" y="48" width="9" height="52" rx="2" fill="#38bdf8"/><rect x="148" y="32" width="9" height="68" rx="2" fill="#facc15"/>
+    <path d="M116 54 L158 18" stroke="#4ade80" stroke-width="4" stroke-linecap="round"/><polygon points="158,18 145,20 154,30" fill="#4ade80"/>
+  </svg>`;
+}
+
+function bullBearArt() {
+  return `
+    <div class="rounded-2xl bg-white/5 border border-white/10 p-2.5">
+      <svg viewBox="0 0 220 76" class="w-full h-[72px]">
+        <rect x="18" y="42" width="12" height="22" rx="2" fill="#22c55e"/>
+        <line x1="24" y1="34" x2="24" y2="68" stroke="#4ade80" stroke-width="2"/>
+        <rect x="44" y="34" width="12" height="26" rx="2" fill="#ef4444"/>
+        <line x1="50" y1="28" x2="50" y2="65" stroke="#f87171" stroke-width="2"/>
+        <rect x="70" y="26" width="12" height="32" rx="2" fill="#22c55e"/>
+        <line x1="76" y1="18" x2="76" y2="62" stroke="#4ade80" stroke-width="2"/>
+        <rect x="96" y="30" width="12" height="24" rx="2" fill="#ef4444"/>
+        <line x1="102" y1="22" x2="102" y2="60" stroke="#f87171" stroke-width="2"/>
+        <path d="M126 54 L156 36 L176 42 L202 18" fill="none" stroke="#34d399" stroke-width="3.5" stroke-linecap="round"/>
+        <polygon points="202,18 189,20 198,30" fill="#34d399"/>
+      </svg>
+      <div class="text-[11px] font-bold text-emerald-300 text-center tracking-wide">NIFTY • BANKNIFTY • SENSEX</div>
+    </div>
+  `;
+}
+
+function jobWaveArt() {
+  return `
+    <div class="rounded-2xl bg-white/5 border border-white/10 p-2.5">
+      <svg viewBox="0 0 220 76" class="w-full h-[72px]">
+        <rect x="16" y="14" width="188" height="48" rx="12" fill="rgba(59,130,246,0.18)" stroke="rgba(147,197,253,0.45)" stroke-width="1.5"/>
+        <circle cx="48" cy="38" r="14" fill="#22c55e" fill-opacity="0.25" stroke="#4ade80" stroke-width="2"/>
+        <path d="M43 38 L47 42 L54 34" fill="none" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="76" y="25" width="94" height="8" rx="4" fill="#93c5fd"/>
+        <rect x="76" y="40" width="66" height="7" rx="3.5" fill="#38bdf8" opacity="0.8"/>
+        <circle cx="184" cy="38" r="6" fill="#facc15"/>
+      </svg>
+      <div class="text-[11px] font-bold text-sky-200 text-center tracking-wide">SALARY • BUDGET • SAVINGS</div>
+    </div>
+  `;
+}
+
+const lineLabelsPlugin = {
+  id: 'lineLabelsPlugin',
+  afterDatasetsDraw(chart) {
+    if (chart.config.type !== 'line') return;
+    const { ctx } = chart;
+    ctx.save(); ctx.font = '800 12px Inter, sans-serif'; ctx.textAlign = 'center';
+    chart.data.datasets.forEach((ds, di) => {
+      const meta = chart.getDatasetMeta(di);
+      ctx.fillStyle = di === 0 ? '#0f3f9e' : '#c2410c';
+      meta.data.forEach((pt, i) => {
+        const v = ds.data[i];
+        ctx.fillText('₹' + Math.round(v / 1000) + 'K', pt.x, di === 0 ? pt.y - 10 : pt.y + 18);
+      });
+    });
+    ctx.restore();
+  }
+};
+
+function makeDemoWorkspace(type) {
+  const isJob = type === 'job';
+  return {
+    openingBalances: { 'Axis Bank': isJob ? 35000 : 50000, 'HDFC Bank': isJob ? 25000 : 40000, 'Bank of Maharashtra': isJob ? 40000 : 30000, 'Cash': 4500 },
+    obLocked: false,
+    transactions: isJob ? [
+      { id:'J1', date:'2026-12-01', type:'Income', category:'Salary', person:'', description:'Monthly Salary', account:'Axis Bank', method:'Bank Transfer', amount:75000, notes:'Demo' },
+      { id:'J2', date:'2026-12-01', type:'Expense', category:'Food & Dining', person:'', description:'Dinner with Family', account:'HDFC Bank', method:'UPI', amount:9120, notes:'Demo' },
+      { id:'J3', date:'2026-11-28', type:'Expense', category:'Travel', person:'', description:'Goa Trip', account:'Bank of Maharashtra', method:'UPI', amount:6840, notes:'Demo' },
+      { id:'J4', date:'2026-11-22', type:'Expense', category:'Bills & Recharge', person:'', description:'Bill Type: Electricity Bill', account:'Axis Bank', method:'UPI', amount:5700, notes:'Demo' },
+      { id:'J5', date:'2026-11-18', type:'Expense', category:'Shopping', person:'', description:'Monthly Shopping', account:'HDFC Bank', method:'UPI', amount:4275, notes:'Demo' },
+      { id:'J6', date:'2026-11-15', type:'Expense', category:'Other Expense', person:'', description:'Misc', account:'Cash', method:'Cash', amount:2565, notes:'Demo' },
+      { id:'J7', date:'2026-11-05', type:'Family Support', category:'Family Support', person:'Mother', description:'Home support', account:'Cash', method:'Cash', amount:5000, notes:'Demo' }
+    ] : [
+      { id:'T1', date:'2026-12-14', type:'PayOut Received', category:'PayOut', person:'', description:'Profit Received', account:'Axis Bank', method:'Bank Transfer', amount:72850, notes:'Demo' },
+      { id:'T2', date:'2026-12-12', type:'Profit Withdrawal', category:'Withdrawal', person:'', description:'Profit Withdrawal', account:'HDFC Bank', method:'Bank Transfer', amount:60000, notes:'Demo' },
+      { id:'T3', date:'2026-12-10', type:'PayOut Received', category:'PayOut', person:'', description:'Profit Received', account:'Bank of Maharashtra', method:'Bank Transfer', amount:65000, notes:'Demo' },
+      { id:'T4', date:'2026-12-08', type:'Expense', category:'Bills & Recharge', person:'', description:'Bill Type: Internet / Broadband', account:'Cash', method:'UPI', amount:18250, notes:'Demo' },
+      { id:'T5', date:'2026-12-05', type:'Family Support', category:'Family Support', person:'Father', description:'Support', account:'Bank of Maharashtra', method:'Bank Transfer', amount:10000, notes:'Demo' }
+    ],
+    borrowedPeople: ['Father','Mother','Brother','Sister','Spouse','Other'].map(n => ({ name:n, openingOwe:0, openingOwed:0 })),
+    borrowedLogs: [],
+    bills: []
+  };
+}
+
+function emptyWorkspace() {
+  return {
+    openingBalances:{'Axis Bank':0,'HDFC Bank':0,'Bank of Maharashtra':0,'Cash':0},
+    obLocked: false,
+    transactions:[],
+    borrowedPeople:['Father','Mother','Brother','Sister','Spouse','Other'].map(n=>({name:n,openingOwe:0,openingOwed:0})),
+    borrowedLogs:[],
+    bills:[]
+  };
+}
+
+function defaultState(withDemo = true) {
+  return {
+    lang:'en', activeWorkspace:'trading', activeSection:'dashboard', trendMonths:6,
+    clientId: DEFAULT_CLIENT_ID, lastSync:null,
+    profile:{ name:'Owner', avatar:'' },
+    security:{ master:{user:'admin',pass:'1234'}, job:{user:'job',pass:'1234'}, trading:{user:'trade',pass:'1234'} },
+    customBillTypes:[],
+    customIconKeys:{},
+    customTaglines:{},
+    customQuotes:{},
+    lockWelcome:'Welcome back, Owner!',
+    lockSlogan:'Discipline • Capital • Growth',
+    txFilter:{ preset:'ALL', from:'', to:'' },
+    sharedTransfers: withDemo ? [{ id:'ST-DEMO', date:'2026-12-02', from:'Axis Bank', to:'HDFC Bank', amount:5000, notes:'Shared Demo Transfer', origin:'job' }] : [],
+    job: withDemo ? makeDemoWorkspace('job') : emptyWorkspace(),
+    trading: withDemo ? makeDemoWorkspace('trading') : emptyWorkspace()
+  };
+}
+
+let state = loadState();
+let pendingVault = null, trendChart = null, donutChart = null, gDriveToken = null;
+let obUnlockedThisSession = { job: false, trading: false };
+
+function loadState() {
+  try {
+    const r = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('dual_finance_final_v5');
+    const s = r ? { ...defaultState(false), ...JSON.parse(r) } : defaultState(true);
+    s.customIconKeys = s.customIconKeys || {};
+    s.customTaglines = s.customTaglines || {};
+    s.customQuotes = s.customQuotes || {};
+    s.lockWelcome = s.lockWelcome || 'Welcome back, Owner!';
+    s.lockSlogan = s.lockSlogan || 'Discipline • Capital • Growth';
+    s.txFilter = s.txFilter || { preset:'ALL', from:'', to:'' };
+    if (s.job && typeof s.job.obLocked !== 'boolean') s.job.obLocked = false;
+    if (s.trading && typeof s.trading.obLocked !== 'boolean') s.trading.obLocked = false;
+    return s;
+  } catch {
+    return defaultState(true);
+  }
+}
+
+function saveState() {
+  const lean = { ...state };
+  if (lean.profile && typeof lean.profile.avatar === 'string' && lean.profile.avatar.length > 250000) {
+    lean.profile = { ...lean.profile, avatar: '' };
+  }
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(lean));
+  } catch (err) {
+    toast('localStorage full — IDB icons remain safe.');
+  }
+}
+
+function ws() { return state[state.activeWorkspace]; }
+function fmtINR(n) { return '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN'); }
+function todayISO() { return new Date().toISOString().slice(0, 10); }
+function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.remove('hidden'); clearTimeout(window.__toastTimer); window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 3000); }
+function toggleMobileSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+function toggleProfileMenu() { document.getElementById('profileMenu').classList.toggle('hidden'); }
+
+function applyLockTexts() {
+  const wEl = document.getElementById('masterWelcomeText');
+  const sEl = document.getElementById('masterSloganText');
+  const gwEl = document.getElementById('gateWelcomeText');
+  const gsEl = document.getElementById('gateSloganText');
+  const welcome = state.lockWelcome || 'Welcome back, Owner!';
+  const slogan = state.lockSlogan || 'Discipline • Capital • Growth';
+  if (wEl) wEl.textContent = welcome;
+  if (sEl) sEl.textContent = slogan;
+  if (gwEl) gwEl.textContent = welcome + ' Each workspace has its own independent Tier 2 / Tier 3 password lock.';
+  if (gsEl) gsEl.textContent = slogan;
+}
+
+document.getElementById('masterLockForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if (masterUser.value.trim() === state.security.master.user && masterPass.value === state.security.master.pass) {
+    masterLockScreen.classList.add('hidden');
+    workspaceGateScreen.classList.remove('hidden');
+    applyLockTexts();
+    lucide.createIcons();
+  } else {
+    masterLockErr.textContent = 'Invalid Master credentials';
+    masterLockErr.classList.remove('hidden');
+  }
+});
+
+function openVaultModal(target) {
+  pendingVault = target;
+  vaultLockTitle.textContent = target === 'job' ? 'Job Finance Vault (Tier 2)' : 'Trading Finance Vault (Tier 3)';
+  const tag = (state.customTaglines && state.customTaglines[target]) || (target === 'job' ? 'Plan • Track • Save • Grow' : 'Plan • Track • Grow');
+  vaultLockSlogan.textContent = tag;
+  vaultUser.value = state.security[target].user;
+  vaultPass.value = '';
+  vaultLockErr.classList.add('hidden');
+  vaultLockModal.classList.remove('hidden');
+}
+function closeVaultModal() { vaultLockModal.classList.add('hidden'); pendingVault = null; }
+
+document.getElementById('vaultLockForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const c = state.security[pendingVault];
+  if (vaultUser.value.trim() === c.user && vaultPass.value === c.pass) {
+    state.activeWorkspace = pendingVault;
+    state.activeSection = 'dashboard';
+    obUnlockedThisSession[pendingVault] = false; // always lock OB again on fresh login
+    saveState();
+    closeVaultModal();
+    workspaceGateScreen.classList.add('hidden');
+    appShell.classList.remove('hidden');
+    initSelectors();
+    renderAll();
+  } else {
+    vaultLockErr.textContent = 'Invalid username or password';
+    vaultLockErr.classList.remove('hidden');
+  }
+});
+
+function backToWorkspaceGate() {
+  obUnlockedThisSession = { job: false, trading: false };
+  appShell.classList.add('hidden');
+  workspaceGateScreen.classList.remove('hidden');
+  applyLockTexts();
+  lucide.createIcons();
+}
+function lockApp() {
+  obUnlockedThisSession = { job: false, trading: false };
+  appShell.classList.add('hidden');
+  workspaceGateScreen.classList.add('hidden');
+  masterLockScreen.classList.remove('hidden');
+  masterPass.value = '';
+  applyLockTexts();
+}
+
+function initSelectors() {
+  monthSelect.innerHTML = `<option value="ALL">All Periods</option><option value="2026-12">Dec 2026</option><option value="2026-11">Nov 2026</option><option value="2026-10">Oct 2026</option>`;
+  monthSelect.value = 'ALL';
+}
+
+function getAccountBalances(key) {
+  const d = state[key], bal = {};
+  ACCOUNTS.forEach(a => bal[a] = Number(d.openingBalances[a] || 0));
+  d.transactions.forEach(t => {
+    const amt = Number(t.amount || 0);
+    if (['Income','PayOut Received','Profit Withdrawal'].includes(t.type)) bal[t.account] += amt;
+    else if (['Expense','Family Support'].includes(t.type)) bal[t.account] -= amt;
+  });
+  state.sharedTransfers.forEach(st => { bal[st.from] -= Number(st.amount||0); bal[st.to] += Number(st.amount||0); });
+  d.borrowedLogs.forEach(b => {
+    const amt = Number(b.amount || 0);
+    if (['I Borrowed','Received Back'].includes(b.activity)) bal[b.account] += amt;
+    else bal[b.account] -= amt;
+  });
+  return bal;
+}
+
+function getSummary(key, mSel) {
+  const d = state[key], isJob = key === 'job';
+  const incTypes = isJob ? ['Income'] : ['PayOut Received','Profit Withdrawal'];
+  const mTx = mSel === 'ALL' ? d.transactions : d.transactions.filter(t => (t.date||'').startsWith(mSel));
+  const mIncome = mTx.filter(t => incTypes.includes(t.type)).reduce((s,t)=>s+Number(t.amount||0),0);
+  const mPayoutOnly = mTx.filter(t => t.type === 'PayOut Received').reduce((s,t)=>s+Number(t.amount||0),0);
+  const mExpense = mTx.filter(t => t.type === 'Expense').reduce((s,t)=>s+Number(t.amount||0),0);
+  const mFamily = mTx.filter(t => t.type === 'Family Support').reduce((s,t)=>s+Number(t.amount||0),0);
+  const netSavings = mIncome - mExpense - mFamily;
+  const savingsRate = mIncome > 0 ? Math.round((netSavings / mIncome) * 100) : 0;
+  const fyIncome = d.transactions.filter(t => incTypes.includes(t.type)).reduce((s,t)=>s+Number(t.amount||0),0);
+  const fyExpense = d.transactions.filter(t => t.type === 'Expense').reduce((s,t)=>s+Number(t.amount||0),0);
+  const lifetimeFamily = d.transactions.filter(t => t.type === 'Family Support').reduce((s,t)=>s+Number(t.amount||0),0);
+  const payouts = d.transactions.filter(t => t.type === 'PayOut Received').sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const withdrawals = d.transactions.filter(t => t.type === 'Profit Withdrawal').sort((a,b)=>Number(b.amount)-Number(a.amount));
+  return { mIncome, mPayoutOnly, mExpense, mFamily, netSavings, savingsRate, fyIncome, fyExpense, lifetimeFamily, lastPayout: payouts[0]||null, biggestWithdrawal: withdrawals[0]||null };
+}
+
+function setLang(l) { state.lang = l; saveState(); renderAll(); }
+function openSection(sec) { state.activeSection = sec; saveState(); if (window.innerWidth < 1024) sidebar.classList.remove('open'); renderAll(); }
+
+function renderChrome() {
+  const isTrade = state.activeWorkspace === 'trading', mr = state.lang === 'mr';
+  brandName.textContent = isTrade ? 'Trading Finance' : 'Job Finance';
+  const defTag = isTrade ? 'Plan • Track • Grow' : 'Plan • Track • Save • Grow';
+  brandTag.textContent = (state.customTaglines && state.customTaglines[state.activeWorkspace]) || defTag;
+  brandLogoWrap.innerHTML = brandLogoEl(state.activeWorkspace);
+  const customBrand = getSlotImage('brand_' + state.activeWorkspace);
+  if (customBrand) {
+    headerBrandBadge.innerHTML = `<img src="${customBrand}" alt="Header logo" loading="lazy" class="w-9 h-9 rounded-xl object-contain bg-white border border-blue-200 p-0.5 shadow-sm"/>`;
+    headerBrandBadge.classList.remove('hidden');
+  } else {
+    headerBrandBadge.innerHTML = '';
+    headerBrandBadge.classList.add('hidden');
+  }
+  pageTitle.textContent = isTrade ? (mr?'ट्रेडिंग फायनान्स डॅशबोर्ड':'Trading Finance Dashboard') : (mr?'पर्सनल फायनान्स डॅशबोर्ड':'Personal Finance Dashboard');
+  pageSub.textContent = isTrade ? 'Track your trading performance and grow your wealth' : 'Take control of your finances with smart insights';
+
+  candleWatermark.classList.toggle('hidden', !isTrade);
+  sidebarPayoutBox.classList.toggle('hidden', !isTrade);
+  const defQuote = isTrade ? 'Trade Smart…<br/>Grow Wealth…' : '“Smart Money Today…<br/>Secure Tomorrow…”';
+  const customQ = state.customQuotes && state.customQuotes[state.activeWorkspace];
+  sidebarQuote.innerHTML = customQ ? customQ.replace(/\n/g, '<br/>') : defQuote;
+  sidebarArt.innerHTML = isTrade ? sidebarArtEl('trading', bullBearArt()) : sidebarArtEl('job', jobWaveArt());
+
+  wsBtnJob.className = !isTrade ? 'py-1.5 rounded-lg bg-emerald-500 text-white shadow' : 'py-1.5 rounded-lg text-blue-100 hover:bg-white/10';
+  wsBtnTrading.className = isTrade ? 'py-1.5 rounded-lg bg-blue-500 text-white shadow' : 'py-1.5 rounded-lg text-blue-100 hover:bg-white/10';
+  langEnBtn.className = state.lang==='en'?'px-2.5 py-1 rounded-full bg-blue-600 text-white':'px-2.5 py-1 rounded-full text-slate-700';
+  langMrBtn.className = state.lang==='mr'?'px-2.5 py-1 rounded-full bg-blue-600 text-white':'px-2.5 py-1 rounded-full text-slate-700';
+
+  headerUserName.textContent = state.profile.name || 'Owner';
+  const avUrl = getSlotImage('profile_avatar') || state.profile.avatar;
+  if (avUrl) headerAvatar.src = avUrl;
+
+  const nav = [
+    ['dashboard','home',mr?'डॅशबोर्ड':'Dashboard'],
+    ['quickEntry','zap',mr?'क्विक एंट्री':'Quick Entry'],
+    ['transactions','list',mr?'ट्रान्झॅक्शन':'Transactions'],
+    ['selfTransfer','repeat',mr?'सेल्फ ट्रान्सफर':'Self Transfer'],
+    ['borrowedLent','handshake',mr?'उधार व देणे-घेणे':'Borrowed & Lent'],
+    ['bills','calendar-check',mr?'बिले व सबस्क्रिप्शन':'Bills & Subscriptions'],
+    ['setup','settings',mr?'सेटअप व खाती':'Setup & Accounts'],
+    ['help','help-circle',mr?'रीड मी / मदत':'Read Me / Help']
+  ];
+  sidebarNav.innerHTML = nav.map(([k,ic,lb]) => `<button onclick="openSection('${k}')" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl ${state.activeSection===k?'nav-active':'text-blue-100/90 hover:bg-white/10'}">${navIconEl(k, ic)}<span>${lb}</span></button>`).join('');
+
+  const sum = getSummary(state.activeWorkspace, monthSelect.value);
+  const pct = Math.max(0, Math.min(100, sum.savingsRate));
+  ringPct.textContent = pct + '%';
+  ringArc.setAttribute('stroke-dashoffset', Math.round(195 - (195 * pct / 100)));
+  ringTitle.textContent = isTrade ? 'Trading Savings Rate' : 'Savings Rate';
+
+  if (isTrade) {
+    lastPayoutHeader.innerHTML = `${panelIcon('panel_payout_trophy', '<i data-lucide="trophy" class="w-3.5 h-3.5"></i>')} <span>Last PayOut Received</span>`;
+    lastPayoutAmt.textContent = sum.lastPayout ? fmtINR(sum.lastPayout.amount) : '₹0';
+    lastPayoutMeta.textContent = sum.lastPayout ? `${sum.lastPayout.date} • from ${sum.lastPayout.account}` : 'No PayOut yet';
+  }
+  if (state.lastSync) {
+    driveLastSync.textContent = 'Last Sync: ' + state.lastSync;
+  }
+}
+
+function renderAll() {
+  renderChrome();
+  if (state.activeSection === 'dashboard') { mainContent.innerHTML = renderDashboard(); initCharts(); }
+  else if (state.activeSection === 'quickEntry') mainContent.innerHTML = renderQuickEntry();
+  else if (state.activeSection === 'transactions') mainContent.innerHTML = renderTransactions();
+  else if (state.activeSection === 'selfTransfer') mainContent.innerHTML = renderSelfTransfer();
+  else if (state.activeSection === 'borrowedLent') mainContent.innerHTML = renderBorrowedLent();
+  else if (state.activeSection === 'bills') mainContent.innerHTML = renderBills();
+  else if (state.activeSection === 'setup') mainContent.innerHTML = renderSetup();
+  else mainContent.innerHTML = renderHelp();
+  lucide.createIcons();
+}
+
+function renderDashboard() {
+  const isTrade = state.activeWorkspace === 'trading';
+  const sum = getSummary(state.activeWorkspace, monthSelect.value);
+  const bals = getAccountBalances(state.activeWorkspace);
+  const totalFunds = ACCOUNTS.reduce((s,a)=>s+(bals[a]||0),0);
+  const recent = [...ws().transactions].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,5);
+
+  const kpiTop = isTrade ? [
+    ['t-kpi-1', 'payout', 'Monthly PayOut', fmtINR(sum.mPayoutOnly), '▲ Live trading payouts', 'text-emerald-700', '#10b981'],
+    ['t-kpi-2', 'coins', 'Monthly Expenses', fmtINR(sum.mExpense), 'Normal expenses', 'text-orange-600', '#f97316'],
+    ['t-kpi-3', 'trophy', 'Net Savings', fmtINR(sum.netSavings), 'Income − Exp − Family', 'text-emerald-700', '#16a34a'],
+    ['t-kpi-4', 'percent', 'Savings Rate', sum.savingsRate + '%', 'Of total income', 'text-purple-700', '#9333ea']
+  ] : [
+    ['j-kpi-1', 'pocket', 'Monthly Income', fmtINR(sum.mIncome), '▲ Live job income', 'text-emerald-700', '#2563eb'],
+    ['j-kpi-2', 'basket', 'Monthly Expenses', fmtINR(sum.mExpense), 'Normal expenses', 'text-rose-600', '#f97316'],
+    ['j-kpi-3', 'piggy', 'Net Savings', fmtINR(sum.netSavings), 'Income − Exp − Family', 'text-emerald-700', '#16a34a'],
+    ['j-kpi-4', 'percent', 'Savings Rate', sum.savingsRate + '%', 'Of total income', 'text-emerald-700', '#8b5cf6']
+  ];
+
+  const kpiSub = [
+    ['sub_fytd_inc', '📅', 'FYTD Income', fmtINR(sum.fyIncome)],
+    ['sub_fytd_exp', '👛', 'FYTD Expenses', fmtINR(sum.fyExpense)],
+    ['sub_life_inc', '🏆', isTrade ? 'Lifetime Trading Income' : 'Lifetime Job Income', fmtINR(sum.fyIncome)],
+    ['sub_life_fam', '👥', 'Lifetime Family Support', fmtINR(sum.lifetimeFamily)]
+  ];
+
+  return `
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+      ${kpiTop.map(([cls,ic,t,v,tr,tc,bc]) => `
+        <div class="${cls} rounded-2xl px-4 py-4 flex items-end justify-between shadow-sm">
+          <div class="flex items-center gap-3">
+            ${kpiIcon(ic)}
+            <div>
+              <div class="text-[13px] font-bold text-slate-700">${t}</div>
+              <div class="text-[26px] font-black text-[#0a2359] leading-tight">${v}</div>
+              <div class="text-xs font-extrabold ${tc}">${tr}</div>
+            </div>
+          </div>
+          <div class="flex items-end gap-1 h-9">${[28,42,56,74,94].map((h,i)=>`<span class="w-1.5 rounded-t" style="height:${Math.round(h*0.36)}px;background:${bc};opacity:${0.45+i*0.13}"></span>`).join('')}</div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="grid grid-cols-2 xl:grid-cols-4 gap-3.5">
+      ${kpiSub.map(([sk,em,t,v]) => `
+        <div class="t-kpi-sub rounded-2xl px-4 py-3.5 flex items-center gap-3 shadow-sm">
+          ${subKpiIcon(sk, em)}
+          <div><div class="text-xs font-bold text-slate-600">${t}</div><div class="text-[21px] font-black text-[#0a2359] leading-tight">${v}</div></div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-3.5">
+      <div class="xl:col-span-5 card-elev rounded-2xl overflow-hidden">
+        <div class="hdr-bar text-white px-4 py-2.5 flex items-center justify-between text-[13px] font-extrabold">
+          <span class="flex items-center gap-2">${panelIcon('panel_trend', '📈')} Income vs Expenses Trend</span>
+          <div class="flex gap-1"><button onclick="state.trendMonths=6;renderAll()" class="px-2 py-0.5 rounded ${state.trendMonths===6?'bg-white text-blue-900':'bg-white/20'}">6M</button><button onclick="state.trendMonths=12;renderAll()" class="px-2 py-0.5 rounded ${state.trendMonths===12?'bg-white text-blue-900':'bg-white/20'}">12M</button></div>
+        </div>
+        <div class="p-3 h-[230px]"><canvas id="trendCanvas"></canvas></div>
+      </div>
+
+      ${isTrade ? `
+        <div class="xl:col-span-4 card-elev rounded-2xl overflow-hidden">
+          <div class="hdr-bar text-white px-4 py-2.5 flex justify-between text-[13px] font-extrabold"><span class="flex items-center gap-2">${panelIcon('panel_accounts', '🏠')} Account Balance</span><button onclick="openSection('setup')" class="underline">Manage →</button></div>
+          <div class="p-3 space-y-2">
+            ${ACCOUNTS.map(a=>`<div class="flex items-center justify-between rounded-xl bg-slate-50 border border-slate-200/80 px-3 py-2 text-[13px]"><div class="flex items-center gap-2.5">${bankLogo(a)}<span class="font-extrabold text-slate-800">${a}</span></div><span class="font-black text-[#0a2359]">${fmtINR(bals[a])}</span></div>`).join('')}
+            <div class="funds-box text-white rounded-xl px-3.5 py-2.5 flex items-center justify-between">
+              <div class="flex items-center gap-2.5">${subKpiIcon('panel_total_funds', '💼')}<div><div class="text-[11px] text-blue-100 font-bold">Total Available Funds</div><div class="text-[24px] font-black text-amber-300 leading-none">${fmtINR(totalFunds)}</div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="xl:col-span-3 ai-trade-bg text-white rounded-2xl p-3.5 flex flex-col justify-between shadow-lg">
+          <div>
+            <div class="flex items-center justify-between text-[13px] font-extrabold"><span class="flex items-center gap-1.5">${panelIcon('panel_ai_badge', '🤖')} AI Trading Assistant</span><span class="text-emerald-300">● Online</span></div>
+            ${aiRobot('trading')}
+            <div class="text-center text-[13px] font-extrabold leading-tight">Savings Rate: ${sum.savingsRate}%</div>
+            <div class="text-center text-[11px] text-blue-100">Keep disciplined!</div>
+          </div>
+          <div class="space-y-1.5 text-[13px] font-extrabold mt-2">
+            <button onclick="openSection('transactions')" class="w-full text-left rounded-xl bg-blue-500/80 hover:bg-blue-400/80 border border-white/25 px-3 py-1.5">📈 Review Profits</button>
+            <button onclick="openSection('quickEntry')" class="w-full text-left rounded-xl bg-blue-500/80 hover:bg-blue-400/80 border border-white/25 px-3 py-1.5">🔔 Check PayOuts</button>
+            <button onclick="openSection('transactions')" class="w-full text-left rounded-xl bg-blue-500/80 hover:bg-blue-400/80 border border-white/25 px-3 py-1.5">📊 Analyze Performance</button>
+          </div>
+        </div>
+      ` : `
+        <div class="xl:col-span-4 card-elev rounded-2xl overflow-hidden">
+          <div class="hdr-bar text-white px-4 py-2.5 text-[13px] font-extrabold flex items-center gap-2">${panelIcon('panel_donut', '🕒')} Expense Breakdown</div>
+          <div class="p-3 h-[230px] relative flex items-center">
+            <canvas id="donutCanvas"></canvas>
+            <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center pr-24">
+              <div class="text-base font-black text-[#0a2359]">${fmtINR(sum.mExpense)}</div>
+              <div class="text-[10px] font-bold text-slate-500">Total Expenses</div>
+            </div>
+          </div>
+        </div>
+        <div class="xl:col-span-3 ai-job-bg text-white rounded-2xl p-3.5 flex flex-col justify-between shadow-lg">
+          <div>
+            <div class="flex items-center justify-between text-[13px] font-extrabold"><span class="flex items-center gap-1.5">${panelIcon('panel_ai_badge', '🤖')} AI Financial Assistant</span><span class="bg-emerald-400 text-slate-950 px-2 py-0.5 rounded-full text-[11px]">Online</span></div>
+            <div class="mt-2 rounded-xl bg-white text-slate-800 p-2.5 text-xs font-semibold shadow">Net Savings: <b>${fmtINR(sum.netSavings)}</b> (${sum.savingsRate}%). Great job!</div>
+            <div class="mt-2 space-y-1 text-xs font-bold">
+              <button onclick="openSection('bills')" class="w-full text-left rounded-lg bg-white/95 text-blue-900 px-2.5 py-1.5">📅 Track upcoming bills</button>
+              <button onclick="openSection('transactions')" class="w-full text-left rounded-lg bg-white/95 text-blue-900 px-2.5 py-1.5">📄 View monthly report</button>
+            </div>
+          </div>
+          ${aiRobot('job')}
+        </div>
+      `}
+    </div>
+
+    ${!isTrade ? `
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-3.5">
+        <div class="xl:col-span-8 card-elev rounded-2xl overflow-hidden">
+          <div class="hdr-bar text-white px-4 py-2.5 flex justify-between text-[13px] font-extrabold"><span class="flex items-center gap-2">${panelIcon('panel_accounts', '🏛')} Account Balances</span><button onclick="openSection('setup')" class="underline">View All →</button></div>
+          <div class="p-3 grid grid-cols-2 md:grid-cols-4 gap-2.5">
+            ${ACCOUNTS.map(a=>`<div class="rounded-xl border border-blue-100 bg-slate-50 p-2.5 flex items-center gap-2">${bankLogo(a)}<div class="min-w-0"><div class="text-[11px] font-bold text-slate-600 truncate">${a}</div><div class="text-[15px] font-black text-[#0a2359]">${fmtINR(bals[a])}</div></div></div>`).join('')}
+          </div>
+        </div>
+        <div class="xl:col-span-4 funds-box text-white rounded-2xl px-4 py-3 flex items-center justify-between shadow-lg">
+          <div class="flex items-center gap-3">${subKpiIcon('panel_total_funds', '💼')}<div><div class="text-xs font-bold text-blue-100">Total Available Funds</div><div class="text-[30px] font-black text-amber-300 leading-none">${fmtINR(totalFunds)}</div><div class="mt-1 inline-block text-[11px] font-extrabold bg-emerald-500/30 border border-emerald-300/40 px-2 py-0.5 rounded-full">Shared Self Transfers synced once</div></div></div>
+        </div>
+      </div>
+    ` : ''}
+
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-3.5">
+      <div class="xl:col-span-5 card-elev rounded-2xl overflow-hidden">
+        <div class="hdr-bar text-white px-4 py-2.5 flex justify-between text-[13px] font-extrabold"><span class="flex items-center gap-2">${panelIcon('panel_recent', isTrade?'🏠':'📋')} ${isTrade?'Recent Trades':'Recent Transactions'}</span><button onclick="openSection('transactions')" class="underline">View All →</button></div>
+        <div class="p-3 text-[13px] overflow-x-auto">
+          <div class="grid grid-cols-5 font-extrabold text-slate-500 border-b pb-1.5 min-w-[400px]"><span>Date</span><span>${isTrade?'Type':'Category'}</span><span>Description</span><span>Account</span><span class="text-right">Amount</span></div>
+          ${recent.length ? recent.map(t=>{const pos=['Income','PayOut Received','Profit Withdrawal'].includes(t.type);return`<div class="grid grid-cols-5 items-center py-2 border-b last:border-0 font-semibold min-w-[400px]"><span class="text-slate-600">${t.date}</span><span class="${pos?'text-emerald-600':'text-rose-600'} font-bold truncate">${isTrade?t.type:(t.category||t.type)}</span><span class="truncate pr-1">${t.description||t.type}</span><span class="truncate pr-1">${t.account}</span><span class="text-right font-black ${pos?'text-emerald-600':'text-rose-600'}">${pos?'+':'-'}${fmtINR(t.amount)}</span></div>`;}).join('') : `<div class="py-5 text-center text-slate-400">No entries yet</div>`}
+        </div>
+      </div>
+
+      <div class="xl:col-span-4 card-elev rounded-2xl p-3.5 flex flex-col justify-between">
+        <div class="flex justify-between items-center text-[13px] font-black mb-2"><span class="flex items-center gap-1.5">${panelIcon('panel_insights', '💡')} Smart Insights</span><button onclick="openSection('transactions')" class="text-blue-600">View All →</button></div>
+        ${isTrade ? `
+          <div class="space-y-2 text-[13px] font-bold">
+            <div class="rounded-xl bg-emerald-50/90 border border-emerald-200 px-3 py-2.5 flex items-center gap-3">
+              ${insightIcon('trade_payout', '<span class="w-7 h-7 rounded-lg bg-emerald-500 text-white flex items-center justify-center text-sm shrink-0">📈</span>')}
+              <div class="leading-snug text-slate-800">Your PayOut is active — <b>${fmtINR(sum.mPayoutOnly)}</b> received this month.</div>
+            </div>
+            <div class="rounded-xl bg-blue-50/90 border border-blue-200 px-3 py-2.5 flex items-center gap-3">
+              ${insightIcon('trade_income', '<span class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center text-sm font-black shrink-0">i</span>')}
+              <div class="leading-snug text-slate-800">Total Trading Income: <b>${fmtINR(sum.fyIncome)}</b> (FYTD).</div>
+            </div>
+            <div class="rounded-xl bg-amber-50/90 border border-amber-200 px-3 py-2.5 flex items-center gap-3">
+              ${insightIcon('trade_withdraw', '<span class="w-7 h-7 rounded-lg bg-amber-500 text-white flex items-center justify-center text-sm shrink-0">★</span>')}
+              <div class="leading-snug text-slate-800">Your biggest withdrawal was <b>${fmtINR(sum.biggestWithdrawal?sum.biggestWithdrawal.amount:0)}</b>.</div>
+            </div>
+          </div>
+        ` : `
+          <div class="grid grid-cols-3 gap-2.5 text-center flex-1 items-stretch">
+            <div class="rounded-2xl bg-gradient-to-b from-emerald-50 to-emerald-100/60 border border-emerald-200 p-2.5 flex flex-col items-center justify-center gap-1.5">
+              ${insightIcon('job_expenses', '<div class="w-9 h-9 rounded-full bg-emerald-500/15 text-emerald-600 flex items-center justify-center text-lg">📈</div>')}
+              <div class="text-[11px] font-bold text-slate-600 leading-tight">Monthly Expenses</div>
+              <div class="text-sm font-black text-emerald-700">${fmtINR(sum.mExpense)}</div>
+            </div>
+            <div class="rounded-2xl bg-gradient-to-b from-sky-50 to-blue-100/60 border border-blue-200 p-2.5 flex flex-col items-center justify-center gap-1.5">
+              ${insightIcon('job_savings', '<div class="w-9 h-9 rounded-full bg-blue-500/15 text-blue-600 flex items-center justify-center text-lg">🐷</div>')}
+              <div class="text-[11px] font-bold text-slate-600 leading-tight">You saved</div>
+              <div class="text-sm font-black text-blue-800">${fmtINR(sum.netSavings)}</div>
+            </div>
+            <div class="rounded-2xl bg-gradient-to-b from-purple-50 to-purple-100/60 border border-purple-200 p-2.5 flex flex-col items-center justify-center gap-1.5">
+              ${insightIcon('job_rate', '<div class="w-9 h-9 rounded-full bg-purple-500/15 text-purple-600 flex items-center justify-center text-lg">★</div>')}
+              <div class="text-[11px] font-bold text-slate-600 leading-tight">Savings Rate</div>
+              <div class="text-sm font-black text-purple-700">${sum.savingsRate}% - well done!</div>
+            </div>
+          </div>
+        `}
+      </div>
+
+      <div class="xl:col-span-3 card-elev rounded-2xl p-3.5 flex flex-col justify-between">
+        <div class="flex items-center justify-between text-[13px] font-black mb-2">
+          <span class="flex items-center gap-1.5">${panelIcon('panel_quick', '⚡')} Quick Actions</span>
+          <span class="text-[11px] font-bold text-blue-600">${isTrade?'Trade':'Job'}</span>
+        </div>
+        ${isTrade ? `
+          <div class="space-y-2 text-[13px] font-extrabold text-white flex-1 flex flex-col justify-center">
+            <button onclick="openSection('quickEntry')" class="act-green rounded-xl py-2.5 px-3.5 flex items-center gap-2.5 shadow hover:brightness-105 transition">
+              ${actionIcon('add', '<span class="text-base leading-none">+</span>')}<span>Add Transaction</span>
+            </button>
+            <button onclick="openSection('bills')" class="act-blue rounded-xl py-2.5 px-3.5 flex items-center gap-2.5 shadow hover:brightness-105 transition">
+              ${actionIcon('bill', '<span class="text-base leading-none">📅</span>')}<span>Add Bill Payment</span>
+            </button>
+            <button onclick="openSection('transactions')" class="act-purp rounded-xl py-2.5 px-3.5 flex items-center gap-2.5 shadow hover:brightness-105 transition">
+              ${actionIcon('reports', '<span class="text-base leading-none">📊</span>')}<span>View Reports</span>
+            </button>
+          </div>
+        ` : `
+          <div class="grid grid-cols-3 gap-2 text-[12px] font-extrabold text-white flex-1 items-stretch">
+            <button onclick="openSection('quickEntry')" class="rounded-2xl bg-gradient-to-b from-blue-500 to-blue-700 p-2.5 flex flex-col items-center justify-center gap-1.5 shadow hover:brightness-105 transition">
+              ${actionIcon('add', '<span class="text-xl leading-none">+</span>')}<span class="text-center leading-tight">Add<br/>Transaction</span>
+            </button>
+            <button onclick="openSection('bills')" class="rounded-2xl bg-gradient-to-b from-teal-500 to-cyan-700 p-2.5 flex flex-col items-center justify-center gap-1.5 shadow hover:brightness-105 transition">
+              ${actionIcon('bill', '<span class="text-xl leading-none">🧾</span>')}<span class="text-center leading-tight">Add<br/>Bill Payment</span>
+            </button>
+            <button onclick="openSection('transactions')" class="rounded-2xl bg-gradient-to-b from-purple-500 to-indigo-700 p-2.5 flex flex-col items-center justify-center gap-1.5 shadow hover:brightness-105 transition">
+              ${actionIcon('reports', '<span class="text-xl leading-none">📊</span>')}<span class="text-center leading-tight">View<br/>Reports</span>
+            </button>
+          </div>
+        `}
+      </div>
+    </div>
+  `;
+}
+
+function initCharts() {
+  if (trendChart) trendChart.destroy();
+  const isTrade = state.activeWorkspace === 'trading';
+  const incTypes = isTrade ? ['PayOut Received','Profit Withdrawal'] : ['Income'];
+  const ymKeys = ['2026-07','2026-08','2026-09','2026-10','2026-11','2026-12'];
+  const labels = ['Jul 26','Aug 26','Sep 26','Oct 26','Nov 26','Dec 26'];
+  const inc = ymKeys.map((k,i) => { const v = ws().transactions.filter(t=>(t.date||'').startsWith(k)&&incTypes.includes(t.type)).reduce((s,t)=>s+Number(t.amount||0),0); return v || (isTrade?[78000,85000,92000,70000,88000,73000][i]:[50000,75000,60000,80000,75000,78000][i]); });
+  const exp = ymKeys.map((k,i) => { const v = ws().transactions.filter(t=>(t.date||'').startsWith(k)&&t.type==='Expense').reduce((s,t)=>s+Number(t.amount||0),0); return v || (isTrade?[18000,20000,22000,19000,21000,18000][i]:[22000,28000,25000,27000,29000,28000][i]); });
+
+  trendChart = new Chart(document.getElementById('trendCanvas'), {
+    type: 'line', plugins: [lineLabelsPlugin],
+    data: {
+      labels,
+      datasets: [
+        { label: isTrade?'PayOut':'Income', data: inc, borderColor:'#1d72f3', backgroundColor:'rgba(29,114,243,0.12)', pointRadius:4.5, pointBackgroundColor:'#1d72f3', tension:0.22, fill:true },
+        { label: 'Expenses', data: exp, borderColor:'#f97316', backgroundColor:'rgba(249,115,22,0.08)', pointRadius:4.5, pointBackgroundColor:'#f97316', tension:0.22, fill:true }
+      ]
+    },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'top',labels:{boxWidth:10,font:{weight:'bold',size:12}}}}, scales:{y:{beginAtZero:true,ticks:{callback:v=>'₹'+v.toLocaleString('en-IN'),font:{size:11}}}} }
+  });
+
+  if (donutChart) donutChart.destroy();
+  const dEl = document.getElementById('donutCanvas');
+  if (dEl) {
+    const map = {};
+    ws().transactions.filter(t=>t.type==='Expense').forEach(t=>{ map[t.category||'Other'] = (map[t.category||'Other']||0) + Number(t.amount||0); });
+    const ls = Object.keys(map).length ? Object.keys(map) : ['Food & Dining','Travel','Bills & Recharge','Shopping','Other'];
+    const vs = Object.keys(map).length ? Object.values(map) : [32,24,20,15,9];
+    donutChart = new Chart(dEl, {
+      type: 'doughnut',
+      data: { labels: ls, datasets: [{ data: vs, backgroundColor:['#2563eb','#f97316','#16a34a','#8b5cf6','#94a3b8'], borderWidth:2, borderColor:'#fff' }] },
+      options: { responsive:true, maintainAspectRatio:false, cutout:'66%', plugins:{legend:{position:'right',labels:{boxWidth:10,font:{size:12,weight:'bold'}}}} }
+    });
+  }
+}
+
+/* ==================== TRANSACTIONS WITH CUSTOM DATE RANGE + EXCEL/PDF EXPORT ==================== */
+function getFilteredTransactions() {
+  const f = state.txFilter || { preset:'ALL', from:'', to:'' };
+  let rows = [...ws().transactions].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  if (f.preset === 'CUSTOM') {
+    if (f.from) rows = rows.filter(t => (t.date||'') >= f.from);
+    if (f.to) rows = rows.filter(t => (t.date||'') <= f.to);
+  } else if (f.preset && f.preset !== 'ALL') {
+    rows = rows.filter(t => (t.date||'').startsWith(f.preset));
+  }
+  return rows;
+}
+
+function getTxFilterLabel() {
+  const f = state.txFilter || { preset:'ALL', from:'', to:'' };
+  if (f.preset === 'CUSTOM') {
+    return `${f.from || 'Start'} to ${f.to || 'Today'}`;
+  }
+  if (f.preset && f.preset !== 'ALL') return f.preset;
+  return 'All Periods';
+}
+
+function setTxPreset(val) {
+  state.txFilter = state.txFilter || { preset:'ALL', from:'', to:'' };
+  state.txFilter.preset = val;
+  if (val !== 'CUSTOM') {
+    state.txFilter.from = '';
+    state.txFilter.to = '';
+  }
+  saveState();
+  renderAll();
+}
+
+function applyTxCustomDates() {
+  const fromEl = document.getElementById('txFromDate');
+  const toEl = document.getElementById('txToDate');
+  state.txFilter = {
+    preset: 'CUSTOM',
+    from: fromEl ? fromEl.value : '',
+    to: toEl ? toEl.value : ''
+  };
+  saveState();
+  renderAll();
+}
+
+function renderTransactions() {
+  const f = state.txFilter || { preset:'ALL', from:'', to:'' };
+  const rows = getFilteredTransactions();
+  const isJob = state.activeWorkspace === 'job';
+  const incTypes = isJob ? ['Income'] : ['PayOut Received','Profit Withdrawal'];
+  const totInc = rows.filter(t => incTypes.includes(t.type)).reduce((s,t)=>s+Number(t.amount||0),0);
+  const totExp = rows.filter(t => ['Expense','Family Support'].includes(t.type)).reduce((s,t)=>s+Number(t.amount||0),0);
+  const net = totInc - totExp;
+
+  // Build unique YYYY-MM months present in workspace transactions
+  const monthsSet = new Set(['2026-12','2026-11','2026-10']);
+  ws().transactions.forEach(t => { if (t.date && t.date.length >= 7) monthsSet.add(t.date.slice(0,7)); });
+  const monthsList = [...monthsSet].sort((a,b)=>b.localeCompare(a));
+
+  return `
+    <div class="card-elev rounded-2xl p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-black text-xl text-[#0a2359]">Transactions (${rows.length})</h2>
+          <p class="text-xs text-slate-500 font-semibold">Showing: <b>${getTxFilterLabel()}</b></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-[13px] font-bold">
+          <button onclick="exportTransactionsExcel()" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Export Excel
+          </button>
+          <button onclick="exportTransactionsPDF()" class="rounded-xl bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-2 flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="file-text" class="w-4 h-4"></i> Export PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Custom Filter Bar -->
+      <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 flex flex-wrap items-end gap-3 text-[13px]">
+        <div>
+          <label class="block text-xs font-extrabold text-slate-500 mb-1">Month / Preset</label>
+          <select id="txPresetSel" onchange="setTxPreset(this.value)" class="rounded-xl border border-slate-300 bg-white px-3 py-2 font-semibold">
+            <option value="ALL" ${f.preset==='ALL'?'selected':''}>All Transactions</option>
+            ${monthsList.map(m=>`<option value="${m}" ${f.preset===m?'selected':''}>${m}</option>`).join('')}
+            <option value="CUSTOM" ${f.preset==='CUSTOM'?'selected':''}>Custom Date Range</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-slate-500 mb-1">From Date</label>
+          <input id="txFromDate" type="date" value="${f.from||''}" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 font-semibold" />
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-slate-500 mb-1">To Date</label>
+          <input id="txToDate" type="date" value="${f.to||''}" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 font-semibold" />
+        </div>
+        <button onclick="applyTxCustomDates()" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2 shadow-sm">Apply Range</button>
+        <button onclick="setTxPreset('ALL')" class="rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-bold px-3 py-2">Reset</button>
+      </div>
+
+      <!-- Filtered Summary Chips -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[13px]">
+        <div class="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2.5 flex justify-between items-center">
+          <span class="font-bold text-emerald-800">Total Income / PayOut</span>
+          <span class="font-black text-emerald-700 text-base">${fmtINR(totInc)}</span>
+        </div>
+        <div class="rounded-xl bg-rose-50 border border-rose-200 px-4 py-2.5 flex justify-between items-center">
+          <span class="font-bold text-rose-800">Total Expense / Support</span>
+          <span class="font-black text-rose-700 text-base">${fmtINR(totExp)}</span>
+        </div>
+        <div class="rounded-xl bg-blue-50 border border-blue-200 px-4 py-2.5 flex justify-between items-center">
+          <span class="font-bold text-blue-800">Net Amount</span>
+          <span class="font-black text-[#0a2359] text-base">${fmtINR(net)}</span>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-[13px]">
+          <thead>
+            <tr class="border-b bg-slate-50 text-left">
+              <th class="p-2.5">Date</th>
+              <th class="p-2.5">Type</th>
+              <th class="p-2.5">Category</th>
+              <th class="p-2.5">Person</th>
+              <th class="p-2.5">Description</th>
+              <th class="p-2.5">Account</th>
+              <th class="p-2.5">Method</th>
+              <th class="p-2.5 text-right">Amount</th>
+              <th class="p-2.5">Notes</th>
+              <th class="p-2.5">Del</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y">
+            ${rows.length ? rows.map(t=>{
+              const pos=['Income','PayOut Received','Profit Withdrawal'].includes(t.type);
+              return `<tr>
+                <td class="p-2.5 whitespace-nowrap">${t.date}</td>
+                <td class="p-2.5 whitespace-nowrap font-semibold">${t.type}</td>
+                <td class="p-2.5">${t.category||t.type}</td>
+                <td class="p-2.5">${t.person||'—'}</td>
+                <td class="p-2.5">${t.description||t.type}</td>
+                <td class="p-2.5 whitespace-nowrap">${t.account}</td>
+                <td class="p-2.5 whitespace-nowrap">${t.method}</td>
+                <td class="p-2.5 text-right font-bold whitespace-nowrap ${pos?'text-emerald-600':'text-rose-600'}">${pos?'+':'-'}${fmtINR(t.amount)}</td>
+                <td class="p-2.5">${t.notes||''}</td>
+                <td class="p-2.5"><button onclick="delTx('${t.id}')" class="text-rose-500 font-bold hover:underline">Delete</button></td>
+              </tr>`;
+            }).join('') : `<tr><td colspan="10" class="p-6 text-center text-slate-400 font-semibold">No transactions found for the selected filter.</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function exportTransactionsExcel() {
+  const rows = getFilteredTransactions();
+  if (!rows.length) { toast('No transactions to export!'); return; }
+  const isJob = state.activeWorkspace === 'job';
+  const incTypes = isJob ? ['Income'] : ['PayOut Received','Profit Withdrawal'];
+  const totInc = rows.filter(t => incTypes.includes(t.type)).reduce((s,t)=>s+Number(t.amount||0),0);
+  const totExp = rows.filter(t => ['Expense','Family Support'].includes(t.type)).reduce((s,t)=>s+Number(t.amount||0),0);
+  const label = getTxFilterLabel().replace(/[^a-zA-Z0-9_-]/g, '_');
+
+  const data = rows.map(t => ({
+    Date: t.date,
+    Type: t.type,
+    Category: t.category || t.type,
+    Person: t.person || '',
+    Description: t.description || '',
+    Account: t.account,
+    Method: t.method,
+    Amount: ['Income','PayOut Received','Profit Withdrawal'].includes(t.type) ? Number(t.amount||0) : -Number(t.amount||0),
+    Notes: t.notes || ''
+  }));
+  data.push({ Date:'SUMMARY', Type:'Total Income', Amount:totInc });
+  data.push({ Date:'SUMMARY', Type:'Total Expense', Amount:-totExp });
+  data.push({ Date:'SUMMARY', Type:'Net Amount', Amount:(totInc - totExp) });
+
+  if (window.XLSX) {
+    const wsObj = XLSX.utils.json_to_sheet(data);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, wsObj, 'Transactions');
+    XLSX.writeFile(wb, `${state.activeWorkspace}_transactions_${label}.xlsx`);
+    toast('Excel file downloaded!');
+  } else {
+    // CSV fallback if CDN unavailable
+    const headers = Object.keys(data[0]);
+    const csv = [headers.join(','), ...data.map(r => headers.map(h => `"${String(r[h]??'').replace(/"/g,'""')}"`).join(','))].join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv' }));
+    a.download = `${state.activeWorkspace}_transactions_${label}.csv`;
+    a.click();
+    toast('CSV file downloaded!');
+  }
+}
+
+function exportTransactionsPDF() {
+  const rows = getFilteredTransactions();
+  if (!rows.length) { toast('No transactions to export!'); return; }
+  if (!window.jspdf || !window.jspdf.jsPDF) {
+    toast('PDF library loading, please try again in a second.');
+    return;
+  }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation:'landscape', unit:'pt', format:'a4' });
+  const isJob = state.activeWorkspace === 'job';
+  const wsTitle = isJob ? 'Job Finance' : 'Trading Finance';
+  const filterLabel = getTxFilterLabel();
+  const incTypes = isJob ? ['Income'] : ['PayOut Received','Profit Withdrawal'];
+  const totInc = rows.filter(t => incTypes.includes(t.type)).reduce((s,t)=>s+Number(t.amount||0),0);
+  const totExp = rows.filter(t => ['Expense','Family Support'].includes(t.type)).reduce((s,t)=>s+Number(t.amount||0),0);
+  const net = totInc - totExp;
+
+  doc.setFontSize(16);
+  doc.text(`${wsTitle} — Transaction Statement`, 40, 40);
+  doc.setFontSize(10);
+  doc.setTextColor(80);
+  doc.text(`Period: ${filterLabel}   |   Entries: ${rows.length}   |   Generated: ${todayISO()}`, 40, 58);
+  doc.setTextColor(15, 23, 42);
+  doc.text(`Total Income: Rs. ${Math.round(totInc).toLocaleString('en-IN')}   |   Total Expense: Rs. ${Math.round(totExp).toLocaleString('en-IN')}   |   Net: Rs. ${Math.round(net).toLocaleString('en-IN')}`, 40, 76);
+
+  const tableRows = rows.map(t => [
+    t.date,
+    t.type,
+    t.category || t.type,
+    t.person || '-',
+    t.description || '-',
+    t.account,
+    t.method,
+    (`${['Income','PayOut Received','Profit Withdrawal'].includes(t.type)?'+':'-'}Rs. ${Math.round(Number(t.amount||0)).toLocaleString('en-IN')}`),
+    t.notes || ''
+  ]);
+
+  doc.autoTable({
+    startY: 92,
+    head: [['Date','Type','Category','Person','Description','Account','Method','Amount','Notes']],
+    body: tableRows,
+    styles: { fontSize: 8.5, cellPadding: 4 },
+    headStyles: { fillColor: [9, 55, 138], textColor: 255, fontStyle: 'bold' },
+    alternateRowStyles: { fillColor: [241, 245, 249] }
+  });
+
+  const safeLabel = filterLabel.replace(/[^a-zA-Z0-9_-]/g, '_');
+  doc.save(`${state.activeWorkspace}_statement_${safeLabel}.pdf`);
+  toast('PDF statement downloaded!');
+}
+
+/* ==================== OTHER SECTIONS ==================== */
+function renderQuickEntry() {
+  const isJob = state.activeWorkspace === 'job', types = isJob ? ['Income','Expense','Family Support'] : ['PayOut Received','Profit Withdrawal','Expense','Family Support'];
+  return `<div class="card-elev rounded-2xl p-5 max-w-3xl"><h2 class="font-black text-lg mb-3">Quick Entry</h2><form onsubmit="handleQE(event)" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-[13px]">
+    <div><label class="font-semibold block mb-1">Date</label><input id="qeDate" type="date" value="${todayISO()}" class="w-full rounded-xl border px-3 py-2"/></div>
+    <div><label class="font-semibold block mb-1">Type</label><select id="qeType" class="w-full rounded-xl border px-3 py-2">${types.map(t=>`<option>${t}</option>`).join('')}</select></div>
+    <div><label class="font-semibold block mb-1">Category</label><select id="qeCat" class="w-full rounded-xl border px-3 py-2"><option>Salary / PayOut</option>${EXPENSE_CATEGORIES.map(c=>`<option>${c}</option>`).join('')}</select></div>
+    <div><label class="font-semibold block mb-1">Person</label><select id="qePerson" class="w-full rounded-xl border px-3 py-2"><option value="">— Optional —</option>${FAMILY_MEMBERS.map(m=>`<option>${m}</option>`).join('')}</select></div>
+    <div><label class="font-semibold block mb-1">Account</label><select id="qeAcc" class="w-full rounded-xl border px-3 py-2">${ACCOUNTS.map(a=>`<option>${a}</option>`).join('')}</select></div>
+    <div><label class="font-semibold block mb-1">Payment Method</label><select id="qeMeth" class="w-full rounded-xl border px-3 py-2">${PAYMENT_METHODS.map(m=>`<option>${m}</option>`).join('')}</select></div>
+    <div><label class="font-semibold block mb-1">Amount (₹)</label><input id="qeAmt" type="number" step="0.01" required class="w-full rounded-xl border px-3 py-2"/></div>
+    <div><label class="font-semibold block mb-1">Description</label><input id="qeDesc" type="text" class="w-full rounded-xl border px-3 py-2"/></div>
+    <div class="md:col-span-2"><label class="font-semibold block mb-1">Notes</label><input id="qeNotes" type="text" class="w-full rounded-xl border px-3 py-2"/></div>
+    <div class="md:col-span-2"><button class="rounded-xl bg-blue-600 text-white font-bold px-5 py-2.5">Save Entry</button></div>
+  </form></div>`;
+}
+function handleQE(e){e.preventDefault();ws().transactions.push({id:'TX-'+Date.now(),date:qeDate.value||todayISO(),type:qeType.value,category:qeCat.value,person:qePerson.value,description:qeDesc.value.trim(),account:qeAcc.value,method:qeMeth.value,amount:Number(qeAmt.value)||0,notes:qeNotes.value.trim()});saveState();autoSyncDriveQuiet();qeAmt.value='';qeDesc.value='';qeNotes.value='';toast('Entry saved!');renderChrome();}
+function delTx(id){if(!confirm('Delete?'))return;ws().transactions=ws().transactions.filter(t=>t.id!==id);saveState();autoSyncDriveQuiet();renderAll();}
+
+function renderSelfTransfer() {
+  return `<div class="space-y-4"><div class="card-elev rounded-2xl p-5 max-w-3xl"><h2 class="font-black text-lg mb-1">Shared Self Transfer <span class="text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">Synced Once</span></h2><form onsubmit="handleST(event)" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-[13px] mt-3">
+    <input id="stDate" type="date" value="${todayISO()}" class="rounded-xl border px-3 py-2"/><input id="stAmt" type="number" required placeholder="Amount (₹)" class="rounded-xl border px-3 py-2"/>
+    <select id="stFrom" class="rounded-xl border px-3 py-2">${ACCOUNTS.map(a=>`<option>${a}</option>`).join('')}</select><select id="stTo" class="rounded-xl border px-3 py-2">${ACCOUNTS.map((a,i)=>`<option ${i===1?'selected':''}>${a}</option>`).join('')}</select>
+    <input id="stNotes" placeholder="Notes" class="md:col-span-2 rounded-xl border px-3 py-2"/><button class="md:col-span-2 rounded-xl bg-blue-600 text-white font-bold py-2.5">Save Shared Transfer</button>
+  </form></div><div class="card-elev rounded-2xl p-5 text-[13px]"><h3 class="font-bold mb-2">Shared Transfers (${state.sharedTransfers.length})</h3>${state.sharedTransfers.map(s=>`<div class="flex justify-between py-2 border-b"><span>${s.date} • ${s.from} → ${s.to} (${s.origin})</span><b>${fmtINR(s.amount)}</b></div>`).join('')}</div></div>`;
+}
+function handleST(e){e.preventDefault();if(stFrom.value===stTo.value){toast('Accounts must differ');return;}state.sharedTransfers.push({id:'ST-'+Date.now(),date:stDate.value||todayISO(),from:stFrom.value,to:stTo.value,amount:Number(stAmt.value)||0,notes:stNotes.value.trim(),origin:state.activeWorkspace});saveState();autoSyncDriveQuiet();renderAll();toast('Shared transfer saved!');}
+
+function renderBorrowedLent() {
+  return `<div class="card-elev rounded-2xl p-5 max-w-3xl text-[13px]"><h2 class="font-black text-lg mb-3">Borrowed & Lent</h2><form onsubmit="handleBL(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+    <input id="blDate" type="date" value="${todayISO()}" class="rounded-xl border px-3 py-2"/><select id="blPerson" class="rounded-xl border px-3 py-2">${ws().borrowedPeople.map(p=>`<option>${p.name}</option>`).join('')}</select>
+    <select id="blAct" class="rounded-xl border px-3 py-2"><option>I Borrowed</option><option>I Returned</option><option>I Lent</option><option>Received Back</option></select>
+    <input id="blAmt" type="number" required placeholder="Amount" class="rounded-xl border px-3 py-2"/><select id="blAcc" class="rounded-xl border px-3 py-2">${ACCOUNTS.map(a=>`<option>${a}</option>`).join('')}</select>
+    <input id="blNotes" placeholder="Notes" class="rounded-xl border px-3 py-2"/><button class="rounded-xl bg-blue-600 text-white font-bold py-2">Save</button>
+  </form></div>`;
+}
+function handleBL(e){e.preventDefault();ws().borrowedLogs.push({id:'BL-'+Date.now(),date:blDate.value||todayISO(),person:blPerson.value,activity:blAct.value,amount:Number(blAmt.value)||0,account:blAcc.value,notes:blNotes.value.trim()});saveState();autoSyncDriveQuiet();renderAll();toast('Saved!');}
+
+function renderBills() {
+  let opts=''; for(const[g,arr]of Object.entries(DEFAULT_BILL_GROUPS)) opts+=`<optgroup label="${g}">${arr.map(x=>`<option>${x}</option>`).join('')}</optgroup>`;
+  if(state.customBillTypes.length) opts+=`<optgroup label="Custom">${state.customBillTypes.map(x=>`<option>${x}</option>`).join('')}</optgroup>`;
+  return `<div class="space-y-4"><div class="card-elev rounded-2xl p-5 max-w-3xl text-[13px]"><h2 class="font-black text-lg mb-3">Bills & Subscriptions</h2><form onsubmit="handleBill(event)" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+    <input id="bDate" type="date" value="${todayISO()}" class="rounded-xl border px-3 py-2"/><select id="bType" class="rounded-xl border px-3 py-2">${opts}</select>
+    <input id="bAmt" type="number" required placeholder="Amount" class="rounded-xl border px-3 py-2"/><select id="bAcc" class="rounded-xl border px-3 py-2">${ACCOUNTS.map(a=>`<option>${a}</option>`).join('')}</select>
+    <select id="bMeth" class="rounded-xl border px-3 py-2">${PAYMENT_METHODS.map(m=>`<option>${m}</option>`).join('')}</select><input id="bNotes" placeholder="Notes" class="rounded-xl border px-3 py-2"/>
+    <button class="md:col-span-2 rounded-xl bg-emerald-600 text-white font-bold py-2.5">Save Bill & Post Expense</button>
+  </form></div><div class="card-elev rounded-2xl p-5 text-[13px]">${ws().bills.map(b=>`<div class="flex justify-between py-2 border-b"><span>${b.date} • ${b.type} (${b.account})</span><b>${fmtINR(b.amount)}</b></div>`).join('')}</div></div>`;
+}
+function handleBill(e){e.preventDefault();const b={id:'B-'+Date.now(),date:bDate.value||todayISO(),type:bType.value,amount:Number(bAmt.value)||0,account:bAcc.value,method:bMeth.value,notes:bNotes.value.trim()};ws().bills.push(b);if(!['Credit Card Bill','Vehicle Loan EMI'].includes(b.type))ws().transactions.push({id:'TX-'+b.id,date:b.date,type:'Expense',category:'Bills & Recharge',person:'',description:'Bill Type: '+b.type,account:b.account,method:b.method,amount:b.amount,notes:b.notes});saveState();autoSyncDriveQuiet();renderAll();toast('Bill saved!');}
+
+/* ==================== OPENING BALANCE PASSWORD PROTECTION ==================== */
+function openOBUnlockModal() {
+  document.getElementById('obUnlockPassInput').value = '';
+  document.getElementById('obUnlockErr').classList.add('hidden');
+  document.getElementById('obPasswordModal').classList.remove('hidden');
+  lucide.createIcons();
+}
+function closeOBModal() {
+  document.getElementById('obPasswordModal').classList.add('hidden');
+}
+function verifyOBPassword(e) {
+  e.preventDefault();
+  const entered = document.getElementById('obUnlockPassInput').value;
+  if (entered === state.security.master.pass) {
+    obUnlockedThisSession[state.activeWorkspace] = true;
+    closeOBModal();
+    renderAll();
+    toast('Opening Balances unlocked for editing!');
+  } else {
+    const err = document.getElementById('obUnlockErr');
+    err.textContent = 'Invalid Master password!';
+    err.classList.remove('hidden');
+  }
+}
+
+function saveOB() {
+  if (ws().obLocked && !obUnlockedThisSession[state.activeWorkspace]) {
+    openOBUnlockModal();
+    return;
+  }
+  ACCOUNTS.forEach(a => {
+    const el = document.getElementById('ob_' + a.replace(/\s/g, '_'));
+    if (el) ws().openingBalances[a] = Number(el.value) || 0;
+  });
+  ws().obLocked = true; // lock after saving!
+  obUnlockedThisSession[state.activeWorkspace] = false;
+  saveState();
+  autoSyncDriveQuiet();
+  renderAll();
+  toast('Opening balances saved & locked with Master Password!');
+}
+
+/* ==================== SETUP: FULL ICON CUSTOMIZATION (NO 162 BLOAT) ==================== */
+function slotRowHtml(slotKey, label, fallbackHtml) {
+  const imgUrl = getSlotImage(slotKey);
+  const meta = iconMetaCache[slotKey] || (state.customIconKeys && state.customIconKeys[slotKey]);
+  const sizeBadge = meta && meta.size ? `<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">${formatMB(meta.size)}</span>` : '';
+  const preview = imgUrl
+    ? `<img src="${imgUrl}" alt="${label}" loading="lazy" class="w-8 h-8 rounded-lg object-contain bg-white border border-slate-200 p-0.5 shrink-0"/>`
+    : fallbackHtml;
+  return `
+    <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        ${preview}
+        <span class="font-bold text-slate-800 truncate">${label}</span>
+        ${sizeBadge}
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <label class="inline-flex items-center gap-1 rounded-lg bg-white hover:bg-blue-50 border border-blue-300 text-blue-700 font-bold px-3 py-1.5 cursor-pointer text-xs shadow-sm transition">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i> Change
+          <input type="file" accept="image/png,image/*" class="hidden" onchange="uploadSlotIcon(event, '${slotKey}')"/>
+        </label>
+        <button onclick="resetSlotIcon('${slotKey}')" class="rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 font-bold px-2.5 py-1.5 text-xs shadow-sm transition">Reset</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderSetup() {
+  const ob = ws().openingBalances;
+  const isOBLocked = !!ws().obLocked && !obUnlockedThisSession[state.activeWorkspace];
+  const avatarSrc = getSlotImage('profile_avatar') || state.profile.avatar || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%231d63dc'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='26' font-family='Arial'%3EV%3C/text%3E%3C/svg%3E";
+  const customCount = Object.keys(state.customIconKeys || {}).length;
+
+  return `<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-[13px]">
+    <!-- 1. Opening Balances (NO DATE + PASSWORD LOCKED) -->
+    <div class="card-elev rounded-2xl overflow-hidden flex flex-col">
+      <div class="hdr-bar text-white px-4 py-3 flex items-center justify-between font-extrabold text-[14px]">
+        <div class="flex items-center gap-2"><i data-lucide="landmark" class="w-4 h-4"></i><span>1. Opening Balances</span></div>
+        ${isOBLocked ? `<span class="text-[11px] bg-amber-400/25 border border-amber-200/60 text-amber-100 px-2 py-0.5 rounded-full flex items-center gap-1"><i data-lucide="lock" class="w-3 h-3"></i> Locked</span>` : `<span class="text-[11px] bg-emerald-400/25 border border-emerald-200/60 text-emerald-100 px-2 py-0.5 rounded-full flex items-center gap-1"><i data-lucide="unlock" class="w-3 h-3"></i> Editable</span>`}
+      </div>
+      <div class="p-5 space-y-3 flex-1 flex flex-col justify-between">
+        <div class="space-y-3">
+          ${ACCOUNTS.map(a=>`<div class="flex justify-between items-center bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5">
+            <div class="flex items-center gap-2.5">${bankLogo(a)}<span class="font-bold text-slate-800">${a}</span></div>
+            <input id="ob_${a.replace(/\s/g,'_')}" type="number" value="${ob[a]||0}" ${isOBLocked ? 'disabled' : ''} class="w-36 rounded-xl border border-slate-300 ${isOBLocked ? 'bg-slate-200 text-slate-500 cursor-not-allowed' : 'bg-white'} px-3 py-1.5 text-right font-bold outline-none focus:ring-2 focus:ring-blue-500"/>
+          </div>`).join('')}
+        </div>
+        ${isOBLocked ? `
+          <button onclick="openOBUnlockModal()" class="mt-4 w-full rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold px-4 py-2.5 flex items-center justify-center gap-2 shadow">
+            <i data-lucide="lock" class="w-4 h-4"></i> Unlock to Edit (Password Required)
+          </button>
+        ` : `
+          <button onclick="saveOB()" class="mt-4 w-full rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2.5 flex items-center justify-center gap-2 shadow">
+            <i data-lucide="save" class="w-4 h-4"></i> Save Opening Balances (Auto-Lock)
+          </button>
+        `}
+      </div>
+    </div>
+
+    <!-- 2. Profile Settings -->
+    <div class="card-elev rounded-2xl overflow-hidden flex flex-col">
+      <div class="hdr-bar text-white px-4 py-3 flex items-center gap-2 font-extrabold text-[14px]"><i data-lucide="user-circle" class="w-4 h-4"></i><span>2. Profile Settings</span></div>
+      <div class="p-5 space-y-4 flex-1 flex flex-col justify-between">
+        <div class="space-y-4">
+          <div class="flex items-center gap-4 bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5">
+            <img id="setupAvatarPreview" src="${avatarSrc}" class="w-16 h-16 rounded-full object-cover border-2 border-blue-500 shadow shrink-0"/>
+            <div class="space-y-1.5">
+              <div class="font-bold text-slate-800">Profile Photo (IndexedDB + Drive)</div>
+              <label class="inline-flex items-center gap-1.5 rounded-xl bg-white hover:bg-blue-50 border border-blue-300 text-blue-700 font-bold px-3.5 py-1.5 cursor-pointer shadow-sm transition">
+                <i data-lucide="camera" class="w-4 h-4"></i> Change Photo
+                <input type="file" accept="image/*" class="hidden" onchange="upAvatar(event)"/>
+              </label>
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1.5">Enter Username</label>
+            <input id="pName" type="text" value="${state.profile.name}" placeholder="Enter Username" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-semibold outline-none focus:ring-2 focus:ring-blue-500"/>
+          </div>
+        </div>
+        <button onclick="saveProfile()" class="mt-4 w-full rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2.5 flex items-center justify-center gap-2 shadow"><i data-lucide="check-circle" class="w-4 h-4"></i> Save Profile</button>
+      </div>
+    </div>
+
+    <!-- 3. Passwords & Security -->
+    <div class="card-elev rounded-2xl overflow-hidden flex flex-col">
+      <div class="hdr-bar text-white px-4 py-3 flex items-center gap-2 font-extrabold text-[14px]"><i data-lucide="lock" class="w-4 h-4"></i><span>3. Passwords & Security (3-Tier Lock)</span></div>
+      <div class="p-5 space-y-3 flex-1 flex flex-col justify-between">
+        <div class="space-y-3">
+          <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
+            <div class="text-xs font-extrabold text-slate-500 mb-1.5 uppercase tracking-wide">Master Vault (Tier 1 & OB Lock)</div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="mU" value="${state.security.master.user}" class="border border-slate-300 bg-white rounded-xl px-3 py-2 font-semibold"/>
+              <input id="mP" value="${state.security.master.pass}" class="border border-slate-300 bg-white rounded-xl px-3 py-2 font-semibold"/>
+            </div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
+            <div class="text-xs font-extrabold text-blue-600 mb-1.5 uppercase tracking-wide">Job Finance Vault (Tier 2)</div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="jU" value="${state.security.job.user}" class="border border-slate-300 bg-white rounded-xl px-3 py-2 font-semibold"/>
+              <input id="jP" value="${state.security.job.pass}" class="border border-slate-300 bg-white rounded-xl px-3 py-2 font-semibold"/>
+            </div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
+            <div class="text-xs font-extrabold text-emerald-600 mb-1.5 uppercase tracking-wide">Trading Finance Vault (Tier 3)</div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="tU" value="${state.security.trading.user}" class="border border-slate-300 bg-white rounded-xl px-3 py-2 font-semibold"/>
+              <input id="tP" value="${state.security.trading.pass}" class="border border-slate-300 bg-white rounded-xl px-3 py-2 font-semibold"/>
+            </div>
+          </div>
+        </div>
+        <button onclick="saveSec()" class="mt-4 w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 flex items-center justify-center gap-2 shadow"><i data-lucide="shield-check" class="w-4 h-4"></i> Save Passwords</button>
+      </div>
+    </div>
+
+    <!-- 4. Full Backup (Data + Icons) & Drive Sync -->
+    <div class="card-elev rounded-2xl overflow-hidden flex flex-col">
+      <div class="hdr-bar text-white px-4 py-3 flex items-center gap-2 font-extrabold text-[14px]"><i data-lucide="database" class="w-4 h-4"></i><span>4. Backup, Drive Sync & Demo Data</span></div>
+      <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+        <div class="rounded-2xl bg-blue-50 border border-blue-200 p-4 text-slate-700 space-y-1.5">
+          <div class="font-extrabold text-blue-900 flex items-center gap-1.5"><i data-lucide="cloud" class="w-4 h-4"></i> Full Backup (Data + All Custom Icons)</div>
+          <p class="leading-relaxed text-xs">Active Custom Icons: <b>${customCount}</b>. Google Drive syncs both <b>dual_finance_backup.json</b> and <b>dual_finance_icons.json</b> automatically when connected.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button onclick="exportFullBackup()" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-2.5 flex items-center justify-center gap-1.5 shadow"><i data-lucide="download" class="w-4 h-4"></i> Export Full Backup</button>
+          <label class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-2.5 flex items-center justify-center gap-1.5 shadow cursor-pointer"><i data-lucide="upload" class="w-4 h-4"></i> Import Full Backup <input type="file" accept=".json" class="hidden" onchange="importFullBackup(event)" /></label>
+          <button onclick="syncIconsToDriveNow()" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-2.5 flex items-center justify-center gap-1.5 shadow sm:col-span-2"><i data-lucide="refresh-cw" class="w-4 h-4"></i> Sync Data & Icons to Google Drive Now</button>
+          <button onclick="clearDemoData()" class="rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold px-3 py-2.5 flex items-center justify-center gap-1.5 shadow"><i data-lucide="trash-2" class="w-4 h-4"></i> Clear Demo Data</button>
+          <button onclick="restoreDemoData()" class="rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-bold px-3 py-2.5 flex items-center justify-center gap-1.5 shadow"><i data-lucide="rotate-ccw" class="w-4 h-4"></i> Load Demo Data</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. EVERY DASHBOARD ICON, LOGO & ELEMENT (Change / Reset) -->
+    <div class="card-elev rounded-2xl overflow-hidden flex flex-col lg:col-span-2">
+      <div class="hdr-bar text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 font-extrabold text-[14px]">
+        <div class="flex items-center gap-2"><i data-lucide="image" class="w-4 h-4"></i><span>5. Every Dashboard Logo, Icon & Graphic (Change / Reset • IndexedDB + Drive Sync)</span></div>
+        <span class="text-[11px] bg-emerald-400/25 border border-emerald-200/50 text-emerald-100 px-2.5 py-0.5 rounded-full">Active Custom Slots: ${customCount}</span>
+      </div>
+      <div class="p-5 grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Banks -->
+        <div class="space-y-2.5">
+          <div class="text-xs font-extrabold text-slate-500 uppercase tracking-wide mb-2">Bank & Cash Logos</div>
+          ${ACCOUNTS.map(a => slotRowHtml('bank_' + a, a, bankLogo(a))).join('')}
+        </div>
+
+        <!-- Primary KPIs -->
+        <div class="space-y-2.5">
+          <div class="text-xs font-extrabold text-slate-500 uppercase tracking-wide mb-2">Primary KPI Icons</div>
+          ${[
+            ['pocket', 'Monthly Income (Job)'],
+            ['payout', 'Monthly PayOut (Trading)'],
+            ['basket', 'Monthly Expenses (Job)'],
+            ['coins', 'Monthly Expenses (Trading)'],
+            ['piggy', 'Net Savings (Job)'],
+            ['trophy', 'Net Savings (Trading)'],
+            ['percent', 'Savings Rate']
+          ].map(([k, label]) => slotRowHtml('kpi_' + k, label, `<div class="scale-75 origin-left -mr-2">${kpiIcon(k)}</div>`)).join('')}
+        </div>
+
+        <!-- Sub-KPI Cards -->
+        <div class="space-y-2.5 lg:col-span-2 pt-2 border-t border-slate-200">
+          <div class="text-xs font-extrabold text-slate-500 uppercase tracking-wide mb-2">Sub-KPI Card Icons</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            ${[
+              ['sub_fytd_inc', 'Sub-KPI: FYTD Income', '📅'],
+              ['sub_fytd_exp', 'Sub-KPI: FYTD Expenses', '👛'],
+              ['sub_life_inc', 'Sub-KPI: Lifetime Income', '🏆'],
+              ['sub_life_fam', 'Sub-KPI: Lifetime Family Support', '👥']
+            ].map(([key, label, fb]) => slotRowHtml(key, label, `<span class="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center text-base shrink-0">${fb}</span>`)).join('')}
+          </div>
+        </div>
+
+        <!-- Sidebar Menu Icons (All 8) -->
+        <div class="space-y-2.5 lg:col-span-2 pt-2 border-t border-slate-200">
+          <div class="text-xs font-extrabold text-slate-500 uppercase tracking-wide mb-2">Sidebar Menu Icons (All 8)</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            ${[
+              ['nav_dashboard', 'Menu: Dashboard', '🏠'],
+              ['nav_quickEntry', 'Menu: Quick Entry', '⚡'],
+              ['nav_transactions', 'Menu: Transactions', '📋'],
+              ['nav_selfTransfer', 'Menu: Self Transfer', '🔁'],
+              ['nav_borrowedLent', 'Menu: Borrowed & Lent', '🤝'],
+              ['nav_bills', 'Menu: Bills & Subscriptions', '📅'],
+              ['nav_setup', 'Menu: Setup & Accounts', '⚙️'],
+              ['nav_help', 'Menu: Read Me / Help', '❓']
+            ].map(([key, label, fb]) => slotRowHtml(key, label, `<span class="w-8 h-8 rounded-lg bg-slate-900 text-amber-300 flex items-center justify-center text-xs shrink-0">${fb}</span>`)).join('')}
+          </div>
+        </div>
+
+        <!-- Brand, AI Assistants, Panel Headers & Bottom Art -->
+        <div class="space-y-2.5 lg:col-span-2 pt-2 border-t border-slate-200">
+          <div class="text-xs font-extrabold text-slate-500 uppercase tracking-wide mb-2">Brand, AI Assistants, Panel Headers & Graphics</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            ${[
+              ['brand_trading', 'Sidebar & Header Logo: Trading Finance', '📈'],
+              ['brand_job', 'Sidebar & Header Logo: Job Finance', '💼'],
+              ['art_trading', 'Sidebar Bottom Graphic: Trading Candles', '🕯️'],
+              ['art_job', 'Sidebar Bottom Graphic: Job Vault', '🏦'],
+              ['ai_bot_trading', 'AI Assistant Graphic: Trading', '🤖'],
+              ['ai_bot_job', 'AI Assistant Graphic: Job', '🤖'],
+              ['panel_ai_badge', 'AI Card Header Icon', '🤖'],
+              ['panel_payout_trophy', 'Sidebar Last PayOut Trophy', '🏆'],
+              ['panel_trend', 'Card Icon: Income vs Expenses Trend', '📈'],
+              ['panel_accounts', 'Card Icon: Account Balances', '🏛'],
+              ['panel_total_funds', 'Card Icon: Total Available Funds', '💼'],
+              ['panel_donut', 'Card Icon: Expense Breakdown', '🕒'],
+              ['panel_recent', 'Card Icon: Recent Trades / Transactions', '📋'],
+              ['panel_insights', 'Card Icon: Smart Insights', '💡'],
+              ['panel_quick', 'Card Icon: Quick Actions', '⚡']
+            ].map(([key, label, fb]) => slotRowHtml(key, label, `<span class="w-8 h-8 rounded-lg bg-slate-900 text-amber-300 flex items-center justify-center text-xs shrink-0">${fb}</span>`)).join('')}
+          </div>
+        </div>
+
+        <!-- Smart Insights & Quick Actions -->
+        <div class="space-y-2.5 lg:col-span-2 pt-2 border-t border-slate-200">
+          <div class="text-xs font-extrabold text-slate-500 uppercase tracking-wide mb-2">Smart Insights & Quick Action Buttons</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            ${[
+              ['insight_trade_payout', 'Trading Insight: PayOut Received', '📈'],
+              ['insight_trade_income', 'Trading Insight: Total Income', 'i'],
+              ['insight_trade_withdraw', 'Trading Insight: Biggest Withdrawal', '★'],
+              ['insight_job_expenses', 'Job Insight: Monthly Expenses', '📈'],
+              ['insight_job_savings', 'Job Insight: Family & Net Savings', '🐷'],
+              ['insight_job_rate', 'Job Insight: Savings Rate', '★'],
+              ['action_add', 'Quick Action: Add Transaction', '+'],
+              ['action_bill', 'Quick Action: Add Bill Payment', '📅'],
+              ['action_reports', 'Quick Action: View Reports', '📊']
+            ].map(([key, label, fb]) => slotRowHtml(key, label, `<span class="w-8 h-8 rounded-lg bg-slate-900 text-amber-300 font-black flex items-center justify-center text-xs shrink-0">${fb}</span>`)).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. Slogans, Quotes & Lock Screen Welcome -->
+    <div class="card-elev rounded-2xl overflow-hidden flex flex-col lg:col-span-2">
+      <div class="hdr-bar text-white px-4 py-3 flex items-center justify-between font-extrabold text-[14px]">
+        <div class="flex items-center gap-2"><i data-lucide="message-square-quote" class="w-4 h-4"></i><span>6. Slogans, Sidebar Quotes & Lock Screen Welcome</span></div>
+        <span class="text-[11px] bg-white/20 px-2.5 py-0.5 rounded-full">Change & Reset</span>
+      </div>
+      <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-2">
+          <div class="text-xs font-extrabold text-slate-500 uppercase">Master Lock Welcome Message</div>
+          <div class="flex items-center gap-2">
+            <input id="inpLockWelcome" type="text" value="${state.lockWelcome || 'Welcome back, Owner!'}" class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 font-semibold"/>
+            <button onclick="saveLockWelcome()" class="rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-2 text-xs">Change</button>
+            <button onclick="resetLockWelcome()" class="rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 font-bold px-2.5 py-2 text-xs">Reset</button>
+          </div>
+        </div>
+        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-2">
+          <div class="text-xs font-extrabold text-slate-500 uppercase">Lock Screen Slogan</div>
+          <div class="flex items-center gap-2">
+            <input id="inpLockSlogan" type="text" value="${state.lockSlogan || 'Discipline • Capital • Growth'}" class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 font-semibold"/>
+            <button onclick="saveLockSlogan()" class="rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-2 text-xs">Change</button>
+            <button onclick="resetLockSlogan()" class="rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 font-bold px-2.5 py-2 text-xs">Reset</button>
+          </div>
+        </div>
+        ${[
+          ['trading', 'Trading Tagline (Sidebar Top)', 'Plan • Track • Grow', 'inpTagTrading', 'saveTagline', 'resetTagline'],
+          ['job', 'Job Tagline (Sidebar Top)', 'Plan • Track • Save • Grow', 'inpTagJob', 'saveTagline', 'resetTagline'],
+          ['trading', 'Trading Quote (Sidebar Bottom)', 'Trade Smart… Grow Wealth…', 'inpQuoteTrading', 'saveQuote', 'resetQuote'],
+          ['job', 'Job Quote (Sidebar Bottom)', '“Smart Money Today… Secure Tomorrow…”', 'inpQuoteJob', 'saveQuote', 'resetQuote']
+        ].map(([wsKey, lbl, defVal, inpId, fnSave, fnReset]) => {
+          const curVal = fnSave === 'saveTagline'
+            ? ((state.customTaglines && state.customTaglines[wsKey]) || defVal)
+            : ((state.customQuotes && state.customQuotes[wsKey]) || defVal);
+          return `
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-2">
+              <div class="text-xs font-extrabold text-slate-500 uppercase">${lbl}</div>
+              <div class="flex items-center gap-2">
+                <input id="${inpId}" type="text" value="${curVal.replace(/"/g, '&quot;')}" class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 font-semibold"/>
+                <button onclick="${fnSave}('${wsKey}', '${inpId}')" class="rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-2 text-xs">Change</button>
+                <button onclick="${fnReset}('${wsKey}')" class="rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 font-bold px-2.5 py-2 text-xs">Reset</button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+async function uploadSlotIcon(e, slotKey) {
+  const f = e.target.files[0];
+  if (!f) return;
+  toast('Saving icon to IndexedDB...');
+  try {
+    await saveIconBlobToIDB(slotKey, f);
+    renderAll();
+    autoSyncIconsDriveQuiet();
+    toast(`${slotKey} updated (${formatMB(f.size)})!`);
+  } catch (err) {
+    toast('Could not save icon to IndexedDB.');
+  }
+}
+
+async function resetSlotIcon(slotKey) {
+  await deleteIconFromIDB(slotKey);
+  renderAll();
+  autoSyncIconsDriveQuiet();
+  toast(`${slotKey} reset to default!`);
+}
+
+function saveLockWelcome(){state.lockWelcome=(document.getElementById('inpLockWelcome')?.value||'').trim()||'Welcome back, Owner!';saveState();autoSyncDriveQuiet();applyLockTexts();toast('Lock welcome updated!');}
+function resetLockWelcome(){state.lockWelcome='Welcome back, Owner!';saveState();autoSyncDriveQuiet();applyLockTexts();renderAll();toast('Lock welcome reset!');}
+function saveLockSlogan(){state.lockSlogan=(document.getElementById('inpLockSlogan')?.value||'').trim()||'Discipline • Capital • Growth';saveState();autoSyncDriveQuiet();applyLockTexts();toast('Lock slogan updated!');}
+function resetLockSlogan(){state.lockSlogan='Discipline • Capital • Growth';saveState();autoSyncDriveQuiet();applyLockTexts();renderAll();toast('Lock slogan reset!');}
+function saveTagline(wsKey, inpId){const v=(document.getElementById(inpId)?.value||'').trim();state.customTaglines=state.customTaglines||{};if(v)state.customTaglines[wsKey]=v;else delete state.customTaglines[wsKey];saveState();autoSyncDriveQuiet();renderChrome();toast('Tagline updated!');}
+function resetTagline(wsKey){if(state.customTaglines&&state.customTaglines[wsKey])delete state.customTaglines[wsKey];saveState();autoSyncDriveQuiet();renderAll();toast('Tagline reset to default!');}
+function saveQuote(wsKey, inpId){const v=(document.getElementById(inpId)?.value||'').trim();state.customQuotes=state.customQuotes||{};if(v)state.customQuotes[wsKey]=v;else delete state.customQuotes[wsKey];saveState();autoSyncDriveQuiet();renderChrome();toast('Sidebar quote updated!');}
+function resetQuote(wsKey){if(state.customQuotes&&state.customQuotes[wsKey])delete state.customQuotes[wsKey];saveState();autoSyncDriveQuiet();renderAll();toast('Sidebar quote reset to default!');}
+
+async function upAvatar(e){
+  const f=e.target.files[0]; if(!f) return;
+  await saveIconBlobToIDB('profile_avatar', f);
+  renderChrome();
+  const prev=document.getElementById('setupAvatarPreview');
+  if(prev) prev.src=getSlotImage('profile_avatar');
+  autoSyncIconsDriveQuiet();
+  toast('Photo updated in IndexedDB!');
+}
+function saveProfile(){state.profile.name=pName.value.trim()||'Owner';saveState();autoSyncDriveQuiet();renderChrome();toast('Profile saved!');}
+function saveSec(){state.security.master={user:mU.value.trim(),pass:mP.value};state.security.job={user:jU.value.trim(),pass:jP.value};state.security.trading={user:tU.value.trim(),pass:tP.value};saveState();autoSyncDriveQuiet();renderChrome();toast('Passwords updated!');}
+function clearDemoData(){if(!confirm('Clear all demo transactions & balances?'))return;state.sharedTransfers=[];state.job=emptyWorkspace();state.trading=emptyWorkspace();saveState();renderAll();toast('Cleared!');}
+function restoreDemoData(){state=defaultState(true);saveState();renderAll();toast('Demo loaded!');}
+
+function renderHelp() {
+  const sections = [
+    {
+      num: '1',
+      title: '3-Tier Security & Dual Workspaces',
+      titleMr: '३-स्तरीय सुरक्षा आणि दोन स्वतंत्र कार्यक्षेत्रे',
+      icon: 'shield-check',
+      color: 'blue',
+      en: [
+        '<b>Tier 1 — Master Vault:</b> First lock screen (Default: <code>admin</code> / <code>1234</code>). Also used as the master password to unlock Opening Balances.',
+        '<b>Tier 2 — Job Finance Vault:</b> Independent lock (Default: <code>job</code> / <code>1234</code>) for salary, daily expenses, savings, donut breakdown, and family support.',
+        '<b>Tier 3 — Trading Finance Vault:</b> Independent lock (Default: <code>trade</code> / <code>1234</code>) for payouts, profit withdrawals, trading capital, and account balances.',
+        'You can change all usernames and passwords anytime under <b>Setup & Accounts → Section 3</b>.'
+      ],
+      mr: [
+        '<b>Tier 1 — Master Vault:</b> पहिली लॉक स्क्रीन (डिफॉल्ट: <code>admin</code> / <code>1234</code>). Opening Balance एडिट करण्यासाठी अनलॉक करतानाही हाच पासवर्ड लागतो.',
+        '<b>Tier 2 — Job Finance Vault:</b> पगार, दैनंदिन खर्च, बचत, डोनट चार्ट आणि फॅमिली सपोर्ट ट्रॅक करण्यासाठी स्वतंत्र लॉक (डिफॉल्ट: <code>job</code> / <code>1234</code>).',
+        '<b>Tier 3 — Trading Finance Vault:</b> ट्रेडिंग पेआऊट्स, प्रॉफिट विथड्रॉअल आणि कॅपिटलसाठी स्वतंत्र लॉक (डिफॉल्ट: <code>trade</code> / <code>1234</code>).',
+        '<b>Setup & Accounts → Section 3</b> मधून तुम्ही तीनही लॉकचे युझरनेम व पासवर्ड कधीही बदलू शकता.'
+      ]
+    },
+    {
+      num: '2',
+      title: 'Dashboard — Cards, Charts & Panels',
+      titleMr: 'डॅशबोर्ड — सर्व कार्ड्स, चार्ट्स आणि पॅनेल्स',
+      icon: 'layout-dashboard',
+      color: 'emerald',
+      en: [
+        '<b>Primary KPI Cards:</b> Monthly Income/PayOut, Monthly Expenses, Net Savings (<code>Income − Expenses − Family Support</code>), and Savings Rate %.',
+        '<b>Sub-KPI Cards:</b> FYTD Income, FYTD Expenses, Lifetime Income, and Lifetime Family Support.',
+        '<b>Income vs Expenses Trend (6M/12M):</b> Interactive line chart comparing monthly inflows against expenses with live rupee labels.',
+        '<b>Account Balances (All 4 Accounts):</b> Real-time balance across <code>Axis Bank</code>, <code>HDFC Bank</code>, <code>Bank of Maharashtra</code>, and <code>Cash</code> plus Total Available Funds.',
+        '<b>Expense Breakdown Donut (Job):</b> Category-wise visual breakdown of expenses with total displayed in the center.',
+        '<b>Last PayOut Box (Trading Sidebar):</b> Automatically highlights your most recent PayOut Received amount, date, and bank account.',
+        '<b>AI Assistant, Smart Insights & Quick Actions:</b> Automated savings feedback and one-click shortcuts to Add Transaction, Add Bill Payment, and View Reports.',
+        '<b>Language Switcher (EN / मराठी):</b> Instantly switch UI labels between English and Marathi from the top header.'
+      ],
+      mr: [
+        '<b>मुख्य KPI कार्ड्स:</b> मासिक उत्पन्न/पेआऊट, मासिक खर्च, निव्वळ बचत (<code>उत्पन्न − खर्च − फॅमिली सपोर्ट</code>) आणि बचत दर (%).',
+        '<b>Sub-KPI कार्ड्स:</b> या आर्थिक वर्षातील (FYTD) एकूण उत्पन्न, खर्च, Lifetime Income आणि Lifetime Family Support.',
+        '<b>Income vs Expenses Trend (6M/12M):</b> ६ किंवा १२ महिन्यांच्या उत्पन्न आणि खर्चाची तुलना करणारा लाईन चार्ट.',
+        '<b>Account Balances (चारही खाती):</b> <code>Axis Bank</code>, <code>HDFC Bank</code>, <code>Bank of Maharashtra</code> आणि <code>Cash</code> मधील चालू बॅलन्स व एकूण उपलब्ध रक्कम.',
+        '<b>Expense Breakdown Donut (Job):</b> कोणत्या कॅटेगरीत किती खर्च झाला याचा डोनट चार्ट आणि मध्यभागी एकूण खर्च.',
+        '<b>Last PayOut Box (Trading Sidebar):</b> शेवटचा मिळालेला ट्रेडिंग पेआऊट, तारीख आणि बँक खाते आपोआप दाखवते.',
+        '<b>AI Assistant, Smart Insights व Quick Actions:</b> आर्थिक स्थितीवर आधारित त्वरित माहिती आणि एका क्लिकवर व्यवहार, बिल किंवा रिपोर्ट उघडण्याची सोय.',
+        '<b>भाषा बदल (EN / मराठी):</b> वरच्या हेडरमधून कधीही इंग्लिश किंवा मराठी भाषा निवडता येते.'
+      ]
+    },
+    {
+      num: '3',
+      title: 'Quick Entry (Adding Transactions)',
+      titleMr: 'क्विक एंट्री (नवीन व्यवहार नोंदवणे)',
+      icon: 'zap',
+      color: 'amber',
+      en: [
+        'Record <code>Income</code>, <code>PayOut Received</code>, <code>Profit Withdrawal</code>, <code>Expense</code>, or <code>Family Support</code> in seconds.',
+        'Select Date, Type, Category, Person (optional for Family Support), Account, Payment Method (<code>UPI</code>, <code>Bank Transfer</code>, <code>Card</code>, <code>Cash</code>, etc.), Amount, Description, and Notes.',
+        'Every saved entry immediately updates KPIs, charts, Recent Transactions, and your bank/cash balances.'
+      ],
+      mr: [
+        '<code>Income</code>, <code>PayOut Received</code>, <code>Profit Withdrawal</code>, <code>Expense</code> किंवा <code>Family Support</code> काही सेकंदांत नोंदवा.',
+        'तारीख, प्रकार, कॅटेगरी, व्यक्ती (ऐच्छिक), बँक खाते, पेमेंट पद्धत (<code>UPI</code>, <code>Bank Transfer</code>, <code>Card</code>, <code>Cash</code> इ.), रक्कम, वर्णन आणि नोट्स भरा.',
+        'एंट्री सेव्ह करताच डॅशबोर्डवरील सर्व कार्ड्स, चार्ट्स, Recent Transactions आणि बँक बॅलन्स आपोआप अपडेट होतात.'
+      ]
+    },
+    {
+      num: '4',
+      title: 'Transactions, Custom Filter, Excel & PDF Export',
+      titleMr: 'ट्रान्झॅक्शन, कस्टम फिल्टर आणि Excel / PDF डाउनलोड',
+      icon: 'file-spreadsheet',
+      color: 'purple',
+      en: [
+        'View all entries of the active workspace in a clean table with delete option.',
+        '<b>Month / Preset Filter:</b> Quickly choose <code>All Transactions</code> or any specific month (e.g., <code>2026-11</code>).',
+        '<b>Custom Date Range:</b> Select any <b>From Date</b> and <b>To Date</b> and click <b>Apply Range</b>.',
+        '<b>Live Summary Chips:</b> Displays Total Income/PayOut, Total Expense/Support, and Net Amount strictly for the filtered period.',
+        '<b>Export Excel (<code>.xlsx</code>):</b> Downloads a spreadsheet of only the filtered rows plus summary totals (with automatic CSV fallback if offline).',
+        '<b>Export PDF (<code>.pdf</code>):</b> Generates a clean landscape statement with workspace name, selected date range, summary totals, and transaction table.'
+      ],
+      mr: [
+        'सध्याच्या वर्कस्पेसचे सर्व व्यवहार एकाच टेबलमध्ये पाहता व गरज पडल्यास डिलीट करता येतात.',
+        '<b>Month / Preset फिल्टर:</b> <code>All Transactions</code> किंवा कोणताही ठराविक महिना (उदा. <code>2026-11</code>) एका क्लिकवर निवडा.',
+        '<b>Custom Date Range:</b> तुम्हाला हवी ती <b>From Date</b> आणि <b>To Date</b> निवडून <b>Apply Range</b> वर क्लिक करा.',
+        '<b>Summary Chips:</b> निवडलेल्या कालावधीतील एकूण उत्पन्न, एकूण खर्च आणि निव्वळ रक्कम लगेच वर दिसते.',
+        '<b>Export Excel (<code>.xlsx</code>):</b> फक्त निवडलेल्या तारीख/महिन्याचेच ट्रान्झॅक्शन आणि शेवटी Total असलेली स्प्रेडशीट फाइल डाउनलोड होते.',
+        '<b>Export PDF (<code>.pdf</code>):</b> वर्कस्पेस नाव, तारीख, एकूण सारांश आणि स्वच्छ टेबल असलेले PDF स्टेटमेंट थेट डाउनलोड होते.'
+      ]
+    },
+    {
+      num: '5',
+      title: 'Self Transfer (Shared Transfers)',
+      titleMr: 'सेल्फ ट्रान्सफर (शेअर्ड ट्रान्सफर)',
+      icon: 'repeat',
+      color: 'indigo',
+      en: [
+        'Move funds between your own accounts (e.g., <code>Axis Bank</code> → <code>HDFC Bank</code> or ATM cash withdrawal to <code>Cash</code>).',
+        'Self transfers are <b>Shared & Synced Once</b> across both Job and Trading workspaces so total funds are never double-counted.',
+        'Source and destination accounts cannot be the same.'
+      ],
+      mr: [
+        'स्वतःच्या एका खात्यातून दुसऱ्या खात्यात पैसे ट्रान्सफर करण्यासाठी (उदा. <code>Axis Bank</code> → <code>HDFC Bank</code> किंवा ATM मधून <code>Cash</code> काढणे).',
+        'हे ट्रान्सफर दोन्ही वर्कस्पेसमध्ये <b>एकदाच सिंक</b> होतात, त्यामुळे तुमची एकूण रक्कम (Total Funds) कधीही डबल काउंट होत नाही.',
+        'पैसे पाठवणारे आणि स्वीकारणारे खाते एकच असू शकत नाही.'
+      ]
+    },
+    {
+      num: '6',
+      title: 'Borrowed & Lent (Personal Ledger)',
+      titleMr: 'उधार व देणे-घेणे (Borrowed & Lent)',
+      icon: 'handshake',
+      color: 'teal',
+      en: [
+        'Track money with family or friends using 4 activities: <code>I Borrowed</code> (adds to account), <code>I Returned</code> (deducts), <code>I Lent</code> (deducts), and <code>Received Back</code> (adds).',
+        'Keeps personal lending separate from your normal income and expense KPIs while keeping bank balances 100% accurate.'
+      ],
+      mr: [
+        'नातेवाईक किंवा मित्रांसोबतचे देणे-घेणे ४ प्रकारांत नोंदवा: <code>I Borrowed</code> (पैसे घेतले — खात्यात जमा), <code>I Returned</code> (परत केले — वजा), <code>I Lent</code> (दिले — वजा), <code>Received Back</code> (परत मिळाले — जमा).',
+        'यामुळे तुमचे उत्पन्न व खर्चाचे आकडे न बिघडता बँक बॅलन्स १००% अचूक राहतो.'
+      ]
+    },
+    {
+      num: '7',
+      title: 'Bills & Subscriptions',
+      titleMr: 'बिले व सबस्क्रिप्शन',
+      icon: 'calendar-check',
+      color: 'rose',
+      en: [
+        'Categorized list covering Household Bills, Mobile & Internet, OTT & Digital Subscriptions, Insurance, Education, Vehicle & Travel, Bank Charges, and Other Bills.',
+        'Saving a regular bill automatically posts an <code>Expense</code> transaction under <code>Bills & Recharge</code>.',
+        '<b>Double-Count Protection:</b> <code>Credit Card Bill</code> and <code>Vehicle Loan EMI</code> are recorded in the Bills log without creating a duplicate expense transaction.'
+      ],
+      mr: [
+        'घरगुती बिले, मोबाईल/इंटरनेट, OTT सबस्क्रिप्शन, विमा, शिक्षण, वाहन व इतर बिलांसाठी स्वतंत्र विभाग दिले आहेत.',
+        'सामान्य बिल सेव्ह करताच ते आपोआप <code>Bills & Recharge</code> या कॅटेगरीत खर्चाची एन्ट्री म्हणून जोडले जाते.',
+        '<b>डबल-काउंटिंग टाळण्यासाठी:</b> <code>Credit Card Bill</code> आणि <code>Vehicle Loan EMI</code> फक्त बिलांच्या यादीत सेव्ह होतात, त्यांची दुबार खर्चाची नोंद होत नाही.'
+      ]
+    },
+    {
+      num: '8',
+      title: 'Setup & Accounts — Security, Icons & Branding',
+      titleMr: 'सेटअप व खाती — सुरक्षा, आयकॉन्स आणि ब्रँडिंग',
+      icon: 'settings',
+      color: 'slate',
+      en: [
+        '<b>1. Opening Balances (Password Locked):</b> No date label is shown. Once you click <b>Save Opening Balances (Auto-Lock)</b>, fields lock automatically. To edit again later, click <b>Unlock to Edit</b> and enter your <b>Master Password</b>.',
+        '<b>2. Profile Settings:</b> Change your display name and profile photo (stored safely in IndexedDB).',
+        '<b>3. Passwords & Security:</b> Update Master, Job, and Trading vault credentials.',
+        '<b>4. Backup & Drive Sync:</b> Export/Import full JSON backup (Data + Icons), manually trigger Google Drive sync, or clear/load demo data.',
+        '<b>5. Every Dashboard Logo & Icon:</b> Individual <b>Change</b> & <b>Reset</b> controls for all 4 bank/cash logos, 7 primary KPIs, 4 Sub-KPIs, all 8 sidebar menu items, brand logos, AI assistant graphics, panel header icons, Smart Insights, and Quick Actions.',
+        '<b>6. Slogans, Quotes & Welcome Text:</b> Customize the Master Lock welcome message, slogans, and sidebar taglines/quotes.'
+      ],
+      mr: [
+        '<b>१. Opening Balances (पासवर्ड लॉक):</b> येथे कोणतीही तारीख दिसणार नाही. एकदा बॅलन्स सेव्ह केल्यावर तो <b>आपोआप लॉक</b> होतो. नंतर बदल करायचा असल्यास <b>Master Password</b> टाकूनच अनलॉक करता येतो.',
+        '<b>२. Profile Settings:</b> तुमचे नाव आणि प्रोफाइल फोटो (IndexedDB मध्ये सुरक्षित) बदलता येतो.',
+        '<b>३. Passwords & Security:</b> Master, Job आणि Trading तिन्ही लॉकचे युझरनेम व पासवर्ड बदला.',
+        '<b>४. Backup & Drive Sync:</b> फुल बॅकअप (डेटा + आयकॉन्स) Export/Import करा, Drive Sync करा किंवा डेमो डेटा साफ/लोड करा.',
+        '<b>५. प्रत्येक लोगो व आयकॉन बदला:</b> बँकांचे लोगो, मुख्य KPI, Sub-KPI, Sidebar चे ८ मेन्यू, ब्रँड लोगो, AI रोबोट, कार्ड हेडर्स, Smart Insights आणि Quick Actions अशा प्रत्येक घटकासाठी स्वतंत्र <b>Change / Reset</b> दिले आहे.',
+        '<b>६. Slogans व Quotes:</b> लॉक स्क्रीनवरील वेलकम मेसेज, स्लोगन आणि साइडबारमधील कोट तुमच्या आवडीनुसार बदला.'
+      ]
+    },
+    {
+      num: '9',
+      title: 'IndexedDB, Google Drive Sync & Full Backup',
+      titleMr: 'IndexedDB, Google Drive सिंक आणि फुल बॅकअप',
+      icon: 'cloud',
+      color: 'blue',
+      en: [
+        '<b>IndexedDB (<code>DualFinanceIconsDB</code>):</b> Stores large custom PNGs (1MB–5MB+) smoothly without hitting browser <code>localStorage</code> limits.',
+        '<b>Google Drive Sync:</b> Syncs <b>two separate files</b> to your Google Drive: <code>dual_finance_backup.json</code> (all financial data) and <code>dual_finance_icons.json</code> (all custom icons). When you sign in on a new browser/device, missing icons restore automatically.',
+        '<b>Offline Full Backup:</b> Use <b>Export Full Backup (Data + Icons)</b> from the profile menu or Setup to save a single portable <code>.json</code> file containing both data and images.'
+      ],
+      mr: [
+        '<b>IndexedDB (<code>DualFinanceIconsDB</code>):</b> मोठ्या आकाराचे (1MB+) कस्टम PNG लोगो ब्राउझरमध्ये कोणताही एरर न येता सुरक्षित साठवले जातात.',
+        '<b>Google Drive Sync:</b> तुमच्या Google Drive वर <b>दोन वेगळ्या फाइल्स</b> सेव्ह होतात: <code>dual_finance_backup.json</code> (सर्व डेटा) आणि <code>dual_finance_icons.json</code> (सर्व कस्टम लोगो). नवीन डिव्हाइसवर लॉगिन केल्यास लोगो आपोआप रिस्टोअर होतात.',
+        '<b>Offline Full Backup:</b> प्रोफाइल मेनूमधून एकाच <code>.json</code> फाइलमध्ये सर्व डेटा आणि लोगो सेव्ह व रिस्टोअर करता येतात.'
+      ]
+    },
+    {
+      num: '10',
+      title: 'Safe Launch Guide (Avoid OAuth “Access Blocked”)',
+      titleMr: 'फाइल सुरक्षितपणे कशी ओपन करावी (Access Blocked टाळण्यासाठी)',
+      icon: 'terminal',
+      color: 'emerald',
+      en: [
+        'Avoid opening <code>index.html</code> directly via <code>file://</code> when using Google Drive Sync, as Google OAuth blocks file origins.',
+        '<b>Option A (VS Code):</b> Install <i>Live Server</i> extension → Right-click <code>index.html</code> → <b>Open with Live Server</b> (e.g., <code>http://localhost:5500</code>).',
+        '<b>Option B (Terminal / CMD):</b> Inside the folder run <code>python -m http.server 8000</code> and open <code>http://localhost:8000</code> in Chrome.',
+        'Ensure your Google Cloud Console <b>Authorized JavaScript origins</b> includes the exact localhost URL and port you use.'
+      ],
+      mr: [
+        'Google Drive Sync वापरताना फाइल थेट डबल-क्लिक करून (<code>file://</code> वर) उघडू नका; त्यामुळे Google OAuth <b>Access Blocked</b> एरर देतो.',
+        '<b>पर्याय अ (VS Code):</b> <i>Live Server</i> वापरून <code>index.html</code> ओपन करा (उदा. <code>http://localhost:5500</code>).',
+        '<b>पर्याय ब (CMD / Terminal):</b> फाइलच्या फोल्डरमध्ये <code>python -m http.server 8000</code> कमांड चालवा आणि ब्राउझरमध्ये <code>http://localhost:8000</code> उघडा.',
+        'Google Cloud Console मधील <b>Authorized JavaScript origins</b> मध्ये तुमचा तोच localhost URL आणि पोर्ट जोडलेला असल्याची खात्री करा.'
+      ]
+    },
+    {
+      num: '11',
+      title: 'Golden Rules & FAQ',
+      titleMr: 'महत्त्वाच्या टिप्स व नेहमीचे प्रश्न (FAQ)',
+      icon: 'help-circle',
+      color: 'amber',
+      en: [
+        '<b>Q: Why did my Opening Balance fields turn grey/disabled?</b><br/>A: After saving once, they auto-lock for safety. Click <b>Unlock to Edit</b> and enter your Master Password.',
+        '<b>Q: Do I lose my custom icons if I clear browser cache?</b><br/>A: Keep Drive Sync active or download a Full Backup (Data + Icons) once a month so you can restore everything in one click.',
+        '<b>Q: Best habit for accurate tracking?</b><br/>A: Record Self Transfers only in the <b>Self Transfer</b> tab (never as Expense + Income), and export a monthly PDF/Excel statement at month-end.'
+      ],
+      mr: [
+        '<b>प्र: ओपनिंग बॅलन्सचे रकाने लॉक/बंद का झाले?</b><br/>उ: एकदा सेव्ह केल्यावर ते सुरक्षिततेसाठी आपोआप लॉक होतात. बदलायचे असल्यास <b>Unlock to Edit</b> दाबून Master Password टाका.',
+        '<b>प्र: ब्राउझर कॅशे क्लिअर केल्यास माझे लोगो जातील का?</b><br/>उ: <b>Drive Sync</b> चालू ठेवा किंवा महिन्याला एकदा <b>Export Full Backup (Data + Icons)</b> डाउनलोड करून ठेवा; एका क्लिकवर सर्व परत येते.',
+        '<b>प्र: अचूक हिशोबासाठी सर्वोत्तम सवय कोणती?</b><br/>उ: स्वतःच्या खात्यांमधील ट्रान्सफर नेहमी <b>Self Transfer</b> मधूनच करा आणि प्रत्येक महिन्याच्या शेवटी PDF किंवा Excel स्टेटमेंट डाउनलोड करून ठेवा.'
+      ]
+    }
+  ];
+
+  const badgeColors = {
+    blue: 'bg-blue-100 text-blue-700 border-blue-200',
+    emerald: 'bg-emerald-100 text-emerald-700 border-emerald-200',
+    amber: 'bg-amber-100 text-amber-700 border-amber-200',
+    purple: 'bg-purple-100 text-purple-700 border-purple-200',
+    indigo: 'bg-indigo-100 text-indigo-700 border-indigo-200',
+    teal: 'bg-teal-100 text-teal-700 border-teal-200',
+    rose: 'bg-rose-100 text-rose-700 border-rose-200',
+    slate: 'bg-slate-200 text-slate-800 border-slate-300'
+  };
+
+  return `
+    <div class="space-y-4">
+      <div class="card-elev rounded-2xl overflow-hidden">
+        <div class="hdr-bar text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+              <i data-lucide="book-open" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-xl font-black leading-tight">Read Me / Complete User Guide (English + मराठी)</h2>
+              <p class="text-xs text-blue-100 font-semibold mt-0.5">Everything you need to know about Dashboard, Transactions, Setup, Security, Icons & Drive Sync</p>
+            </div>
+          </div>
+          <span class="text-xs font-extrabold bg-emerald-400/25 border border-emerald-200/50 text-emerald-100 px-3 py-1 rounded-full">11 Complete Sections</span>
+        </div>
+        <div class="p-4 bg-blue-50/60 border-b border-blue-100 flex flex-wrap gap-2 text-xs font-bold">
+          ${sections.map(s => `<a href="#help-sec-${s.num}" class="px-2.5 py-1 rounded-lg bg-white border border-blue-200 text-blue-800 hover:bg-blue-600 hover:text-white transition">${s.num}. ${s.title.split('—')[0].split('(')[0].trim()}</a>`).join('')}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4">
+        ${sections.map(s => `
+          <div id="help-sec-${s.num}" class="card-elev rounded-2xl overflow-hidden">
+            <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-lg border flex items-center justify-center ${badgeColors[s.color] || badgeColors.blue}">
+                  <i data-lucide="${s.icon}" class="w-4 h-4"></i>
+                </span>
+                <div>
+                  <div class="font-black text-[#0a2359] text-[15px] leading-tight">${s.num}. ${s.title}</div>
+                  <div class="text-xs font-bold text-slate-600">${s.titleMr}</div>
+                </div>
+              </div>
+              <span class="text-[11px] font-bold text-slate-500">EN • मराठी</span>
+            </div>
+            <div class="p-5 grid grid-cols-1 lg:grid-cols-2 gap-5 text-[13px] leading-relaxed">
+              <div class="space-y-2">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-blue-700 bg-blue-50 border border-blue-100 inline-block px-2 py-0.5 rounded">English</div>
+                <ul class="space-y-1.5 list-disc pl-5 text-slate-700">
+                  ${s.en.map(line => `<li>${line}</li>`).join('')}
+                </ul>
+              </div>
+              <div class="space-y-2 lg:border-l lg:border-slate-200 lg:pl-5">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-100 inline-block px-2 py-0.5 rounded">मराठी</div>
+                <ul class="space-y-1.5 list-disc pl-5 text-slate-700">
+                  ${s.mr.map(line => `<li>${line}</li>`).join('')}
+                </ul>
+              </div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+/* ==================== BACKUP & RESTORE (DATA + ICONS) ==================== */
+function exportBackupJSON() {
+  const b = new Blob([JSON.stringify(state, null, 2)], { type:'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(b);
+  a.download = 'dual_finance_backup.json';
+  a.click();
+  toast('Data JSON exported!');
+}
+
+async function exportFullBackup() {
+  toast('Preparing Full Backup (Data + Icons)...');
+  try {
+    const iconsBundle = await exportAllIconsAsBundle();
+    const payload = { version: 6, exportedAt: new Date().toISOString(), data: state, icons: iconsBundle };
+    const blob = new Blob([JSON.stringify(payload)], { type:'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `dual_finance_FULL_backup_${todayISO()}.json`;
+    a.click();
+    toast(`Full Backup exported (${Object.keys(iconsBundle).length} icons included)!`);
+  } catch (err) {
+    toast('Failed to export full backup.');
+  }
+}
+
+async function importFullBackup(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  toast('Importing Full Backup...');
+  const r = new FileReader();
+  r.onload = async () => {
+    try {
+      const parsed = JSON.parse(r.result);
+      if (parsed && parsed.data && parsed.icons) {
+        state = { ...defaultState(false), ...parsed.data };
+        const count = await importIconsFromBundle(parsed.icons);
+        saveState();
+        renderAll();
+        toast(`Full Backup restored (${count} icons)!`);
+      } else {
+        state = { ...defaultState(false), ...parsed };
+        saveState();
+        renderAll();
+        toast('Data backup restored!');
+      }
+    } catch {
+      toast('Invalid backup JSON file.');
+    }
+  };
+  r.readAsText(f);
+}
+
+/* ==================== GOOGLE DRIVE SYNC (DATA + ICONS) ==================== */
+function connectGoogleDrive() {
+  if (!window.google?.accounts?.oauth2) { toast('Google script loading...'); return; }
+  if (gDriveToken) { pullAndSyncGoogleDrive(); return; }
+  google.accounts.oauth2.initTokenClient({
+    client_id: state.clientId || DEFAULT_CLIENT_ID,
+    scope: 'https://www.googleapis.com/auth/drive.file',
+    callback: async resp => {
+      if (resp?.access_token) {
+        gDriveToken = resp.access_token;
+        driveStatusBadge.textContent = 'Connected';
+        await pullAndSyncGoogleDrive();
+      }
+    }
+  }).requestAccessToken({ prompt: '' });
+}
+
+async function findDriveFileId(fileName) {
+  const q = await fetch(`https://www.googleapis.com/drive/v3/files?q=name='${fileName}' and trashed=false&fields=files(id,modifiedTime)`, {
+    headers: { Authorization: 'Bearer ' + gDriveToken }
+  }).then(r => r.json());
+  return q.files?.length ? q.files[0].id : null;
+}
+
+async function uploadJsonToDrive(fileName, obj) {
+  const fileId = await findDriveFileId(fileName);
+  const form = new FormData();
+  form.append('metadata', new Blob([JSON.stringify({ name: fileName, mimeType: 'application/json' })], { type: 'application/json' }));
+  form.append('file', new Blob([JSON.stringify(obj)], { type: 'application/json' }));
+  const url = fileId
+    ? `https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=multipart`
+    : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+  await fetch(url, { method: fileId ? 'PATCH' : 'POST', headers: { Authorization: 'Bearer ' + gDriveToken }, body: form });
+}
+
+async function downloadJsonFromDrive(fileName) {
+  const fileId = await findDriveFileId(fileName);
+  if (!fileId) return null;
+  const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
+    headers: { Authorization: 'Bearer ' + gDriveToken }
+  });
+  if (!res.ok) return null;
+  return await res.json();
+}
+
+async function pullAndSyncGoogleDrive() {
+  if (!gDriveToken) return;
+  toast('Syncing Data & Icons with Google Drive...');
+  try {
+    // 1. Pull icons from Drive if local IndexedDB is empty or missing them
+    const remoteIcons = await downloadJsonFromDrive(DRIVE_ICONS_FILE);
+    if (remoteIcons && typeof remoteIcons === 'object') {
+      const localCount = Object.keys(iconObjectUrls).length;
+      if (localCount === 0 && Object.keys(remoteIcons).length > 0) {
+        const restored = await importIconsFromBundle(remoteIcons);
+        toast(`Restored ${restored} custom icons from Drive!`);
+      }
+    }
+    // 2. Upload current state + icons bundle to keep Drive up to date
+    await uploadJsonToDrive(DRIVE_DATA_FILE, state);
+    const localBundle = await exportAllIconsAsBundle();
+    if (Object.keys(localBundle).length > 0) {
+      await uploadJsonToDrive(DRIVE_ICONS_FILE, localBundle);
+    }
+    state.lastSync = new Date().toLocaleTimeString('en-IN');
+    saveState();
+    driveStatusBadge.textContent = 'Connected';
+    driveLastSync.textContent = 'Last Sync: ' + state.lastSync;
+    renderAll();
+    toast('Google Drive synced (Data + Icons)!');
+  } catch (err) {
+    toast('Drive sync error. Please check connection.');
+  }
+}
+
+function autoSyncDriveQuiet() { if (gDriveToken) uploadJsonToDrive(DRIVE_DATA_FILE, state).then(() => { state.lastSync = new Date().toLocaleTimeString('en-IN'); saveState(); driveLastSync.textContent = 'Last Sync: ' + state.lastSync; }).catch(()=>{}); }
+function autoSyncIconsDriveQuiet() { if (gDriveToken) exportAllIconsAsBundle().then(b => uploadJsonToDrive(DRIVE_ICONS_FILE, b)).catch(()=>{}); }
+
+async function syncIconsToDriveNow() {
+  if (!gDriveToken) { connectGoogleDrive(); return; }
+  await pullAndSyncGoogleDrive();
+}
+
+restoreAllCustomIconsFromIDB().then(() => { lucide.createIcons(); applyLockTexts(); });
+</script>
+</body>
+</html>
