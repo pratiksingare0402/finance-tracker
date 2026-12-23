@@ -14,6 +14,7 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     * { box-sizing: border-box; }
@@ -66,68 +67,160 @@
 </head>
 <body class="antialiased">
 
+  <!-- TIER 0: SYNC-FIRST GATE (WHITE CARD FORMAT) -->
+  <div id="syncGateScreen" class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-gradient-to-b from-[#f4f7fb] via-[#eef3f9] to-[#e6eef8]">
+    <div class="w-full max-w-[440px] rounded-[28px] bg-white px-7 py-8 shadow-[0_24px_60px_rgba(15,23,42,0.10)] border border-slate-200/80">
+      <div class="flex flex-col items-center text-center mb-6">
+        <div class="w-16 h-16 rounded-2xl bg-[#2563eb] text-white flex items-center justify-center shadow-[0_10px_24px_rgba(37,99,235,0.32)] mb-4">
+          <i data-lucide="cloud" class="w-8 h-8"></i>
+        </div>
+        <h1 class="text-[28px] font-black text-slate-900 tracking-tight leading-tight">Finance Vault Sync</h1>
+        <div class="mt-2.5 inline-flex items-center gap-2 rounded-full bg-blue-50/90 border border-blue-100 px-3.5 py-1 text-[11px] font-extrabold tracking-wider text-blue-700 uppercase">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>Step 1 • Cloud Authentication</span>
+        </div>
+        <p id="syncGateStatusTitle" class="sr-only">Ready to sync from Google Drive</p>
+        <p id="syncGateStatusDesc" class="sr-only">Sync first to load your latest Master, Job & Trading passwords along with all transactions and opening balances from a single JSON bundle.</p>
+      </div>
+
+      <div class="space-y-3">
+        <button id="btnSyncGatePull" onclick="syncFirstFromDrive()" class="w-full rounded-2xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white px-4 py-3.5 flex items-center justify-between gap-3 shadow-[0_10px_24px_rgba(37,99,235,0.28)] transition">
+          <span class="flex items-center gap-3 min-w-0">
+            <span class="w-7 h-7 rounded-lg bg-white flex items-center justify-center shrink-0 shadow-sm">
+              <svg viewBox="0 0 24 24" class="w-4 h-4" aria-hidden="true">
+                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+              </svg>
+            </span>
+            <span class="text-left leading-tight">
+              <span class="block text-[15px] font-bold">Continue with Google Drive</span>
+              <span class="block text-[12px] font-medium text-blue-100">(Pull Latest)</span>
+            </span>
+          </span>
+          <span class="rounded-full bg-white text-[#2563eb] text-[10px] font-black tracking-wide px-2.5 py-1 shrink-0">RECOMMENDED</span>
+        </button>
+
+        <button onclick="continueOfflineFromGate()" class="w-full rounded-2xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200/90 py-3.5 px-4 font-bold text-[15px] flex items-center justify-center gap-2.5 shadow-sm transition">
+          <i data-lucide="wifi-off" class="w-4 h-4 text-slate-600"></i>
+          <span>Continue Offline (Local Cache)</span>
+        </button>
+
+        <button onclick="exportBackupJSON()" class="w-full rounded-2xl bg-emerald-50/70 hover:bg-emerald-50 text-emerald-700 border border-emerald-200/90 py-3 px-4 font-bold text-[14px] flex items-center justify-center gap-2 transition">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>Emergency Export Backup (JSON)</span>
+        </button>
+      </div>
+
+      <div class="mt-6 rounded-2xl bg-slate-50/90 border border-slate-200/70 px-4 py-3 flex items-center gap-3 text-left">
+        <i data-lucide="shield" class="w-5 h-5 text-slate-500 shrink-0"></i>
+        <p class="text-[12px] text-slate-600 leading-snug">
+          <strong class="font-extrabold text-slate-800">Push Guard Active</strong> — Offline mode prevents accidental overwrites on Google Drive.
+        </p>
+      </div>
+    </div>
+  </div>
+
   <!-- TIER 1: MASTER INDEX LOCK -->
-  <div id="masterLockScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 sidebar-shell">
-    <div class="w-full max-w-md rounded-3xl bg-white p-8 shadow-2xl border border-blue-100">
-      <div class="flex items-center gap-3 mb-6">
-        <div class="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-lg">
-          <i data-lucide="shield-check" class="w-7 h-7"></i>
+  <div id="masterLockScreen" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 sidebar-shell">
+    <div class="w-full max-w-[500px] rounded-[28px] bg-white p-7 sm:p-8 shadow-2xl border border-slate-200/80">
+      <div class="flex items-start justify-between gap-3 mb-5">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <div class="w-13 h-13 w-14 h-14 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-[0_10px_24px_rgba(37,99,235,0.28)] shrink-0">
+            <i data-lucide="shield-check" class="w-7 h-7"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight leading-tight">Master Finance Vault</h1>
+            <p class="text-[13px] font-semibold text-slate-500 mt-0.5">Master Index Lock</p>
+          </div>
         </div>
-        <div>
-          <h1 class="text-2xl font-black text-slate-900">Master Finance Vault</h1>
-          <p class="text-sm text-slate-500">Tier 1 • Master Index Lock</p>
-        </div>
+        <button onclick="returnToSyncGate()" class="inline-flex items-center gap-1.5 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-3 py-1.5 text-xs font-extrabold shrink-0 transition">
+          <i data-lucide="cloud" class="w-3.5 h-3.5"></i> Sync
+        </button>
       </div>
-      <div id="masterLockBanner" class="mb-4 rounded-2xl bg-blue-50 border border-blue-200 px-4 py-2.5 text-center">
-        <div id="masterWelcomeText" class="text-sm font-black text-blue-900">Welcome back, Owner!</div>
-        <div id="masterSloganText" class="text-xs font-semibold text-blue-700 mt-0.5">Discipline • Capital • Growth</div>
+
+      <div id="masterLockBanner" class="mb-3.5 rounded-2xl bg-blue-50/80 border border-blue-200/80 px-4 py-3 text-center">
+        <div id="masterWelcomeText" class="text-[15px] font-black text-blue-950">Welcome back, Owner!</div>
+        <div id="masterSloganText" class="text-xs font-bold text-blue-700 mt-0.5">Discipline • Capital • Growth</div>
       </div>
+
+      <div id="masterSyncPill" class="mb-5 rounded-xl px-3.5 py-2 text-xs font-extrabold text-center bg-amber-50 text-amber-800 border border-amber-200">
+        Offline / Local Cache Mode
+      </div>
+
       <form id="masterLockForm" class="space-y-4">
         <div>
-          <label class="block text-sm font-semibold text-slate-600 mb-1">Master Username</label>
-          <input id="masterUser" type="text" required value="admin" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+          <label class="block text-[13px] font-bold text-slate-700 mb-1.5">Master Username</label>
+          <input id="masterUser" type="text" required value="admin" class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-900 outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition" />
         </div>
         <div>
-          <label class="block text-sm font-semibold text-slate-600 mb-1">Password / PIN</label>
-          <input id="masterPass" type="password" required placeholder="Default: 1234" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+          <label class="block text-[13px] font-bold text-slate-700 mb-1.5">Password / PIN</label>
+          <input id="masterPass" type="password" required placeholder="Enter Password / PIN" class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-900 outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition" />
         </div>
         <p id="masterLockErr" class="hidden text-sm font-semibold text-red-600"></p>
-        <button type="submit" class="w-full rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 text-sm flex items-center justify-center gap-2 shadow">
+        <button type="submit" class="w-full rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 px-4 text-sm flex items-center justify-center gap-2 shadow-[0_10px_24px_rgba(37,99,235,0.28)] transition">
           <i data-lucide="unlock" class="w-4 h-4"></i> Continue to Workspace Selector
         </button>
       </form>
-      <p class="mt-4 text-xs text-slate-400 text-center">Default: Master <b>admin/1234</b> • Job <b>job/1234</b> • Trading <b>trade/1234</b></p>
     </div>
   </div>
 
   <!-- WORKSPACE GATE -->
   <div id="workspaceGateScreen" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 sidebar-shell">
-    <div class="w-full max-w-2xl rounded-3xl bg-white p-7 shadow-2xl border border-blue-100">
-      <div class="flex items-center justify-between mb-6">
-        <div>
-          <h2 class="text-2xl font-black text-slate-900">Select Finance Workspace</h2>
-          <p id="gateWelcomeText" class="text-sm text-slate-500">Welcome! Each workspace has its own independent Tier 2 / Tier 3 password lock.</p>
-          <p id="gateSloganText" class="text-xs font-bold text-blue-700 mt-0.5">Plan • Track • Save • Grow</p>
+    <div class="w-full max-w-[590px] rounded-[28px] bg-white p-6 sm:p-8 shadow-2xl border border-slate-200/80">
+      <div class="flex items-start sm:items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-2 min-w-0">
+          <h2 class="text-xl sm:text-[26px] font-black text-slate-900 tracking-tight leading-tight">Select Finance Workspace</h2>
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100 text-slate-500 border border-slate-200/80 shrink-0">
+            <i data-lucide="lock" class="w-4 h-4"></i>
+          </span>
         </div>
-        <button onclick="lockApp()" class="text-sm font-bold text-red-600 hover:underline">Lock Master</button>
+        <button onclick="lockApp()" class="inline-flex items-center gap-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-1.5 text-xs font-extrabold shrink-0 whitespace-nowrap transition">
+          <i data-lucide="lock" class="w-3.5 h-3.5 shrink-0"></i> Lock Master
+        </button>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <button onclick="openVaultModal('job')" class="text-left rounded-2xl border-2 border-blue-200 hover:border-blue-600 bg-blue-50/70 p-5 transition">
-          <div class="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center mb-3 shadow">
-            <i data-lucide="briefcase" class="w-6 h-6"></i>
+
+      <div class="mb-6 space-y-2">
+        <p id="gateWelcomeText" class="text-[17px] font-extrabold text-slate-800">Welcome back!</p>
+        <div class="inline-flex items-center rounded-full bg-slate-100 border border-slate-200 px-3 py-1 text-xs font-bold text-slate-600">
+          <span id="gateSloganText">Discipline • Capital • Growth</span>
+        </div>
+      </div>
+
+      <div class="text-[11px] font-extrabold tracking-widest uppercase text-slate-400 mb-3">Two Advanced Workspace Cards</div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
+        <button onclick="openVaultModal('job')" class="h-full text-left rounded-2xl border border-blue-200 hover:border-blue-500 bg-white hover:bg-blue-50/40 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-5">
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center mb-4 shadow-md">
+              <i data-lucide="briefcase" class="w-6 h-6"></i>
+            </div>
+            <div class="text-xl font-black text-slate-900">Job Finance</div>
           </div>
-          <div class="text-xl font-black text-slate-900">Job Finance</div>
-          <p class="text-sm text-slate-600 mt-1">Salary, Expenses, Donut Breakdown, Bank Strip, Savings & Family Support.</p>
-          <div class="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-blue-700"><i data-lucide="lock" class="w-4 h-4"></i> Unlock Job Vault →</div>
-        </button>
-        <button onclick="openVaultModal('trading')" class="text-left rounded-2xl border-2 border-emerald-200 hover:border-emerald-600 bg-emerald-50/70 p-5 transition">
-          <div class="w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center mb-3 shadow">
-            <i data-lucide="trending-up" class="w-6 h-6"></i>
+          <div class="w-full rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-3 text-[13px] inline-flex items-center justify-center gap-1.5 whitespace-nowrap shadow-sm transition">
+            <i data-lucide="lock" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>Unlock Job Vault →</span>
           </div>
-          <div class="text-xl font-black text-slate-900">Trading Finance</div>
-          <p class="text-sm text-slate-600 mt-1">PayOuts, Profit Withdrawals, Account Balance Panel, Last PayOut & AI Assistant.</p>
-          <div class="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700"><i data-lucide="lock" class="w-4 h-4"></i> Unlock Trading Vault →</div>
         </button>
+
+        <button onclick="openVaultModal('trading')" class="h-full text-left rounded-2xl border border-emerald-200 hover:border-emerald-500 bg-white hover:bg-emerald-50/40 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-5">
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center mb-4 shadow-md">
+              <i data-lucide="trending-up" class="w-6 h-6"></i>
+            </div>
+            <div class="text-xl font-black text-slate-900">Trading Finance</div>
+          </div>
+          <div class="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 text-[13px] inline-flex items-center justify-center gap-1.5 whitespace-nowrap shadow-sm transition">
+            <i data-lucide="lock" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>Unlock Trading Vault →</span>
+          </div>
+        </button>
+      </div>
+
+      <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-500">
+        <i data-lucide="lock" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+        <span>Multi-tier Vault Protection Active • Push Guard On</span>
       </div>
     </div>
   </div>
@@ -185,6 +278,132 @@
     </div>
   </div>
 
+  <!-- PUSH GUARD / CONFLICT MODAL -->
+  <div id="syncGuardModal" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-amber-200">
+      <div class="flex items-center gap-2.5 mb-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="font-black text-slate-900 text-base">Sync Guard — Safety Check</h3>
+          <p class="text-xs text-slate-500">Prevent accidental overwrite on Google Drive</p>
+        </div>
+      </div>
+      <p id="syncGuardMessage" class="text-sm text-slate-700 leading-relaxed mb-5"></p>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <button id="syncGuardPullBtn" onclick="guardActionPull()" class="flex-1 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 text-xs flex items-center justify-center gap-1.5">
+          <i data-lucide="download-cloud" class="w-4 h-4"></i> Pull Latest from Drive
+        </button>
+        <button id="syncGuardForceBtn" onclick="guardActionForcePush()" class="flex-1 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold py-2.5 text-xs flex items-center justify-center gap-1.5">
+          <i data-lucide="upload-cloud" class="w-4 h-4"></i> Force Push Local
+        </button>
+        <button onclick="closeSyncGuard()" class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 px-4 text-xs">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDIT TRANSACTION MODAL -->
+  <div id="editTxModal" class="hidden fixed inset-0 z-[72] flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
+            <i data-lucide="pencil" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="font-black text-slate-900 text-base">Edit Transaction</h3>
+            <p class="text-xs text-slate-500">Update details — balances & charts recalculate automatically</p>
+          </div>
+        </div>
+        <button onclick="closeEditTxModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="saveEditedTx(event)" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-[13px]">
+        <input id="edTxId" type="hidden" />
+        <div><label class="font-bold text-slate-700 block mb-1">Date</label><input id="edTxDate" type="date" required class="w-full rounded-xl border border-slate-300 px-3 py-2"/></div>
+        <div><label class="font-bold text-slate-700 block mb-1">Type</label><select id="edTxType" class="w-full rounded-xl border border-slate-300 px-3 py-2"></select></div>
+        <div><label class="font-bold text-slate-700 block mb-1">Category</label><select id="edTxCat" class="w-full rounded-xl border border-slate-300 px-3 py-2"></select></div>
+        <div><label class="font-bold text-slate-700 block mb-1">Person</label><select id="edTxPerson" class="w-full rounded-xl border border-slate-300 px-3 py-2"></select></div>
+        <div><label class="font-bold text-slate-700 block mb-1">Account</label><select id="edTxAcc" class="w-full rounded-xl border border-slate-300 px-3 py-2"></select></div>
+        <div><label class="font-bold text-slate-700 block mb-1">Payment Method</label><select id="edTxMeth" class="w-full rounded-xl border border-slate-300 px-3 py-2"></select></div>
+        <div><label class="font-bold text-slate-700 block mb-1">Amount (₹)</label><input id="edTxAmt" type="number" step="0.01" required class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold"/></div>
+        <div><label class="font-bold text-slate-700 block mb-1">Bill / Invoice No. (Optional)</label><input id="edTxBillNo" type="text" placeholder="e.g. INV-2026-045" class="w-full rounded-xl border border-slate-300 px-3 py-2"/></div>
+        <div class="md:col-span-2"><label class="font-bold text-slate-700 block mb-1">Description</label><input id="edTxDesc" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2"/></div>
+        <div class="md:col-span-2"><label class="font-bold text-slate-700 block mb-1">Notes</label><input id="edTxNotes" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2"/></div>
+        <div class="md:col-span-2 rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-slate-700 text-xs">Attached Bill / Receipt (Image or PDF)</span>
+            <label class="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 font-bold px-3 py-1 text-xs cursor-pointer">
+              <i data-lucide="paperclip" class="w-3.5 h-3.5"></i> Attach / Replace Receipt
+              <input id="edTxReceiptFile" type="file" accept="image/*,application/pdf" class="hidden" onchange="handleEditReceiptUpload(event)"/>
+            </label>
+          </div>
+          <div id="edTxReceiptStatus" class="text-xs text-slate-500">No receipt attached</div>
+        </div>
+        <div class="md:col-span-2 flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEditTxModal()" class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2">Cancel</button>
+          <button type="submit" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2 shadow">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- RECEIPT PREVIEW MODAL -->
+  <div id="receiptPreviewModal" class="hidden fixed inset-0 z-[75] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="w-full max-w-3xl rounded-2xl bg-white p-5 shadow-2xl border border-slate-200 max-h-[92vh] flex flex-col">
+      <div class="flex items-center justify-between gap-3 mb-3">
+        <div>
+          <h3 id="rpTitle" class="font-black text-slate-900 text-base">Receipt Preview</h3>
+          <p id="rpMeta" class="text-xs text-slate-500"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <a id="rpDownloadBtn" href="#" download="receipt" class="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 text-xs">Download</a>
+          <button id="rpDeleteBtn" onclick="" class="rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 font-bold px-3 py-1.5 text-xs">Delete</button>
+          <button onclick="closeReceiptPreview()" class="text-slate-400 hover:text-slate-700 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+      </div>
+      <div id="rpBody" class="flex-1 overflow-auto rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center min-h-[260px] p-2"></div>
+    </div>
+  </div>
+
+  <!-- CSV IMPORT MODAL -->
+  <div id="csvImportModal" class="hidden fixed inset-0 z-[74] flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-black text-slate-900 text-base">Import Bank Statement (CSV)</h3>
+          <p class="text-xs text-slate-500">Checks for duplicates and alerts you before importing</p>
+        </div>
+        <button onclick="closeCsvImportModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="text-xs bg-blue-50 border border-blue-200 rounded-xl p-3 text-slate-700 leading-relaxed">
+        Expected columns: <b>Date, Description, Amount, Type</b> (optional: Account, Category, Notes). Positive or Income rows are added as Income/PayOut; negative or Expense rows are added as Expense.
+      </div>
+      <div class="grid grid-cols-2 gap-3 text-[13px]">
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">Default Account</label>
+          <select id="csvDefAcc" class="w-full rounded-xl border border-slate-300 px-3 py-2">
+  <option>Axis Bank</option>
+  <option>HDFC Bank</option>
+  <option>Bank of Maharashtra</option>
+  <option>Cash</option>
+</select>
+        </div>
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">CSV File</label>
+          <input id="csvFileInput" type="file" accept=".csv,text/csv" class="w-full text-xs border border-slate-300 rounded-xl p-1.5 bg-white"/>
+        </div>
+      </div>
+      <div id="csvPreviewInfo" class="hidden text-xs font-bold rounded-xl p-3 bg-slate-50 border border-slate-200"></div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeCsvImportModal()" class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2 text-xs">Cancel</button>
+        <button onclick="processCsvImport()" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2 text-xs">Analyze & Import</button>
+      </div>
+    </div>
+  </div>
+
   <!-- APP SHELL -->
   <div id="appShell" class="hidden min-h-screen flex">
     <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-[262px] shrink-0 sidebar-shell text-white flex flex-col justify-between p-4 overflow-y-auto scroll-thin">
@@ -233,6 +452,7 @@
         <div class="rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-[11px] text-blue-200">
           <div class="flex justify-between"><span>Drive Status</span><span id="driveStatusBadge" class="font-bold text-amber-300">Offline</span></div>
           <div id="driveLastSync" class="text-blue-300/80 truncate">Last Sync: Never</div>
+          <div id="driveDeviceLabel" class="text-blue-300/70 truncate">Device: Laptop-Web</div>
         </div>
 
         <div id="sidebarQuote" class="text-xs italic font-bold text-amber-300 text-center leading-tight"></div>
@@ -242,6 +462,11 @@
 
     <!-- MAIN -->
     <div class="flex-1 min-w-0 flex flex-col relative overflow-x-hidden">
+      <div id="offlineBanner" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2 text-xs font-bold text-amber-900 flex flex-wrap items-center justify-between gap-2">
+        <span>⚠ Offline / Local Cache Mode — Drive वरून Pull झालेले नाही. Push करताना Sync Guard विचारेल.</span>
+        <button onclick="manualPullFromDrive()" class="rounded-lg bg-amber-600 hover:bg-amber-700 text-white px-2.5 py-1 text-[11px] font-bold">Pull Latest Now</button>
+      </div>
+
       <svg id="candleWatermark" viewBox="0 0 420 120" class="hidden pointer-events-none absolute top-0 left-56 w-[420px] h-[115px] opacity-35 z-0">
         <g stroke-width="2">
           <line x1="25" y1="70" x2="25" y2="115" stroke="#16a34a"/><rect x="20" y="82" width="10" height="22" fill="#22c55e"/>
@@ -269,6 +494,12 @@
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-[13px] font-bold">
+          <div id="liveClockPill" title="Live Date & Time (IST)" class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-50 via-sky-50 to-indigo-50 text-[#0a2359] border border-blue-200 px-3 py-1.5 shadow-sm tabular-nums select-none">
+            <span class="w-2 h-2 rounded-full bg-blue-600 shrink-0"></span>
+            <span id="liveDateText" class="text-[12px] font-bold text-blue-900">23 Dec 2026</span>
+            <span class="text-blue-400">•</span>
+            <span id="liveTimeText" class="text-[12px] font-extrabold text-[#1660e3] tracking-wide">12:54:00 AM</span>
+          </div>
           <select id="fySelect" onchange="renderAll()" class="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5">
             <option value="2026-27">Apr 2026 – Mar 2027</option>
             <option value="2025-26">Apr 2025 – Mar 2026</option>
@@ -279,8 +510,12 @@
             <button id="langEnBtn" onclick="setLang('en')" class="px-2.5 py-1 rounded-full">EN</button>
             <button id="langMrBtn" onclick="setLang('mr')" class="px-2.5 py-1 rounded-full">मराठी</button>
           </div>
-          <button onclick="connectGoogleDrive()" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 flex items-center gap-1.5 shadow-sm">
-            <i data-lucide="cloud" class="w-4 h-4"></i> Drive Sync
+          <span id="pendingSyncBadge" class="hidden rounded-full bg-amber-100 text-amber-800 border border-amber-300 px-2.5 py-1 text-[11px] font-extrabold">Pending Push</span>
+          <button id="btnHeaderPull" onclick="manualPullFromDrive()" title="Download latest data & passwords from Drive" class="rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 px-3 py-1.5 flex items-center gap-1.5 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed">
+            <i data-lucide="download-cloud" class="w-4 h-4"></i> Pull
+          </button>
+          <button id="btnHeaderPush" onclick="manualPushToDrive()" title="Save local data & passwords to Drive" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 flex items-center gap-1.5 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed">
+            <i data-lucide="upload-cloud" class="w-4 h-4"></i> Push
           </button>
           <div class="relative">
             <button onclick="toggleProfileMenu()" class="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-2 py-1">
@@ -295,28 +530,39 @@
               <label class="block w-full text-left px-3.5 py-2 text-emerald-700 hover:bg-emerald-50 cursor-pointer">📥 Import Full Backup (Data + Icons) <input type="file" accept=".json" class="hidden" onchange="importFullBackup(event);toggleProfileMenu();" /></label>
               <button onclick="exportBackupJSON();toggleProfileMenu();" class="w-full text-left px-3.5 py-2 hover:bg-slate-50">Export Data Only (JSON)</button>
               <hr class="my-1" />
-              <button onclick="backToWorkspaceGate()" class="w-full text-left px-3.5 py-2 text-blue-700 hover:bg-blue-50">Switch Workspace (Lock)</button>
-              <button onclick="lockApp()" class="w-full text-left px-3.5 py-2 text-red-600 hover:bg-red-50">Lock Master Vault</button>
+              <button onclick="returnToSyncGate();toggleProfileMenu();" class="w-full text-left px-3.5 py-2 text-indigo-700 hover:bg-indigo-50">Go to Sync Gate</button>
+              <button onclick="backToWorkspaceGate();toggleProfileMenu();" class="w-full text-left px-3.5 py-2 text-blue-700 hover:bg-blue-50">Switch Workspace (Lock)</button>
+              <button onclick="lockApp();toggleProfileMenu();" class="w-full text-left px-3.5 py-2 text-red-600 hover:bg-red-50">Lock Master Vault</button>
             </div>
           </div>
         </div>
       </header>
 
+      <div id="syncProgressBar" class="hidden bg-blue-950 text-white px-4 py-2 text-xs font-bold flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="syncProgressText">Syncing...</span>
+        </div>
+        <button id="btnRetryPush" onclick="retryLastPush()" class="hidden rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 px-2.5 py-0.5 text-[11px] font-black">Retry Push</button>
+      </div>
       <main id="mainContent" class="relative z-10 p-4 lg:p-5 space-y-4 flex-1"></main>
     </div>
   </div>
 
-  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 rounded-xl bg-slate-900 text-white px-4 py-2.5 text-sm font-semibold shadow-xl"></div>
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-[80] rounded-xl bg-slate-900 text-white px-4 py-2.5 text-sm font-semibold shadow-xl"></div>
 
 <script>
 const STORAGE_KEY = 'dual_finance_final_v6';
 const ICON_DB_NAME = 'DualFinanceIconsDB';
 const ICON_STORE = 'icons';
+const RECEIPT_DB_NAME = 'DualFinanceReceiptsDB';
+const RECEIPT_STORE = 'receipts';
 const DRIVE_DATA_FILE = 'dual_finance_backup.json';
 const DRIVE_ICONS_FILE = 'dual_finance_icons.json';
+const DRIVE_RECEIPTS_FILE = 'dual_finance_receipts.json';
 const DEFAULT_CLIENT_ID = '599955574219-iegnbchkjviqssau92c27er8op9mla6t.apps.googleusercontent.com';
 const ACCOUNTS = ['Axis Bank', 'HDFC Bank', 'Bank of Maharashtra', 'Cash'];
-const PAYMENT_METHODS = ['UPI', 'Bank Transfer', 'Card', 'Cash', 'Debit Card', 'Credit Card', 'NEFT/IMPS', 'Cheque', 'Other'];
+const PAYMENT_METHODS = ['UPI', 'Cash', 'Debit Card', 'Credit Card', 'NEFT/IMPS', 'RTGS', 'Cheque', 'Other'];
 const FAMILY_MEMBERS = ['Mother', 'Father', 'Sister', 'Brother', 'Spouse', 'Family', 'Other'];
 const EXPENSE_CATEGORIES = ['Food & Dining','Groceries','Travel','Fuel - Petrol','Fuel - Diesel','Bills & Recharge','Shopping','Medical','Rent','Electricity','Other Expense'];
 const DEFAULT_BILL_GROUPS = {
@@ -331,8 +577,8 @@ const DEFAULT_BILL_GROUPS = {
 };
 
 /* ==================== INDEXEDDB ICON STORE (1.5MB+ PNG SAFE) ==================== */
-const iconObjectUrls = {}; // slotKey -> objectURL
-const iconMetaCache = {};  // slotKey -> { name, size, type }
+const iconObjectUrls = {};
+const iconMetaCache = {};
 let iconDbPromise = null;
 
 function openIconDB() {
@@ -466,6 +712,244 @@ async function importIconsFromBundle(bundle) {
     }
   }
   return count;
+}
+
+
+/* ==================== RECEIPTS INDEXEDDB + COMPRESSION (SEPARATE FILE) ==================== */
+let receiptDbPromise = null;
+let receiptMetaCache = {};
+let receiptObjectUrls = {};
+let pendingQEReceipt = null;
+
+function openReceiptDB() {
+  if (receiptDbPromise) return receiptDbPromise;
+  receiptDbPromise = new Promise((resolve, reject) => {
+    const req = indexedDB.open(RECEIPT_DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(RECEIPT_STORE)) {
+        db.createObjectStore(RECEIPT_STORE);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+  return receiptDbPromise;
+}
+
+function formatSizeShort(bytes) {
+  if (!bytes) return '0 KB';
+  if (bytes < 1024 * 1024) return Math.round(bytes / 1024) + ' KB';
+  return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+}
+
+// Preserves EXACT aspect ratio: square stays square, rectangle stays rectangle!
+// Never stretches or overlaps text; gently lowers resolution (max side 1280px) & JPEG quality (0.78).
+async function compressImagePreserveAspect(file, maxSide = 1280, quality = 0.78) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        if (w > maxSide || h > maxSide) {
+          const ratio = Math.min(maxSide / w, maxSide / h);
+          w = Math.round(w * ratio);
+          h = Math.round(h * ratio);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+        resolve({
+          name: (file.name || 'receipt').replace(/\.[^.]+$/, '') + '.jpg',
+          type: 'image/jpeg',
+          origSize: file.size || 0,
+          size: Math.round((dataUrl.length * 3) / 4),
+          width: w,
+          height: h,
+          dataUrl
+        });
+      };
+      img.onerror = () => reject(new Error('Image load failed'));
+      img.src = reader.result;
+    };
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}
+
+// Mild automatic PDF optimization: keeps exact layout/pages/text intact, uses object streams
+async function compressPdfMildly(file) {
+  const arrayBuf = await file.arrayBuffer();
+  let finalBytes = new Uint8Array(arrayBuf);
+  let note = 'original';
+  try {
+    if (window.PDFLib && window.PDFLib.PDFDocument) {
+      const pdfDoc = await window.PDFLib.PDFDocument.load(arrayBuf, { ignoreEncryption: true });
+      pdfDoc.setProducer('');
+      pdfDoc.setCreator('');
+      const saved = await pdfDoc.save({ useObjectStreams: true, addDefaultPage: false });
+      if (saved && saved.length > 0 && saved.length < finalBytes.length) {
+        finalBytes = saved;
+        note = 'mildly compressed';
+      }
+    }
+  } catch (err) {
+    console.warn('PDF mild compression skipped:', err);
+  }
+  const blob = new Blob([finalBytes], { type: 'application/pdf' });
+  const dataUrl = await blobToDataURL(blob);
+  return {
+    name: file.name || 'receipt.pdf',
+    type: 'application/pdf',
+    origSize: file.size || 0,
+    size: blob.size || finalBytes.length,
+    note,
+    dataUrl
+  };
+}
+
+async function prepareReceiptPayload(file) {
+  if (!file) return null;
+  if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '')) {
+    return await compressPdfMildly(file);
+  }
+  if ((file.type || '').startsWith('image/')) {
+    return await compressImagePreserveAspect(file, 1280, 0.78);
+  }
+  const dataUrl = await blobToDataURL(file);
+  return { name: file.name || 'receipt', type: file.type || 'application/octet-stream', origSize: file.size || 0, size: file.size || 0, dataUrl };
+}
+
+async function saveReceiptToIDB(receiptId, payload) {
+  const db = await openReceiptDB();
+  const tx = db.transaction(RECEIPT_STORE, 'readwrite');
+  tx.objectStore(RECEIPT_STORE).put(payload, receiptId);
+  await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+  receiptMetaCache[receiptId] = { name: payload.name, type: payload.type, size: payload.size, origSize: payload.origSize };
+  return receiptId;
+}
+
+async function getReceiptFromIDB(receiptId) {
+  const db = await openReceiptDB();
+  const tx = db.transaction(RECEIPT_STORE, 'readonly');
+  return await new Promise((res, rej) => {
+    const r = tx.objectStore(RECEIPT_STORE).get(receiptId);
+    r.onsuccess = () => res(r.result || null);
+    r.onerror = () => rej(r.error);
+  });
+}
+
+async function deleteReceiptFromIDB(receiptId) {
+  if (!receiptId) return;
+  const db = await openReceiptDB();
+  const tx = db.transaction(RECEIPT_STORE, 'readwrite');
+  tx.objectStore(RECEIPT_STORE).delete(receiptId);
+  await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+  delete receiptMetaCache[receiptId];
+  if (receiptObjectUrls[receiptId]) {
+    URL.revokeObjectURL(receiptObjectUrls[receiptId]);
+    delete receiptObjectUrls[receiptId];
+  }
+}
+
+async function exportAllReceiptsAsBundle() {
+  const db = await openReceiptDB();
+  const tx = db.transaction(RECEIPT_STORE, 'readonly');
+  const store = tx.objectStore(RECEIPT_STORE);
+  const keys = await new Promise((res, rej) => {
+    const r = store.getAllKeys();
+    r.onsuccess = () => res(r.result || []);
+    r.onerror = () => rej(r.error);
+  });
+  const bundle = {};
+  for (const k of keys) {
+    const val = await new Promise((res, rej) => {
+      const r = store.get(k);
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+    if (val && val.dataUrl) bundle[k] = val;
+  }
+  return bundle;
+}
+
+async function importReceiptsFromBundle(bundle) {
+  if (!bundle || typeof bundle !== 'object') return 0;
+  let count = 0;
+  for (const [id, payload] of Object.entries(bundle)) {
+    if (payload && payload.dataUrl) {
+      await saveReceiptToIDB(id, payload);
+      count++;
+    }
+  }
+  return count;
+}
+
+async function handleQEReceiptSelect(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  const statusEl = document.getElementById('qeReceiptStatus');
+  if (statusEl) statusEl.textContent = 'Compressing safely (preserving aspect ratio)...';
+  try {
+    pendingQEReceipt = await prepareReceiptPayload(f);
+    if (statusEl) {
+      statusEl.innerHTML = `<span class="text-emerald-700 font-bold">Ready:</span> ${pendingQEReceipt.name} (${formatSizeShort(pendingQEReceipt.origSize)} → <b>${formatSizeShort(pendingQEReceipt.size)}</b>) <button type="button" onclick="clearPendingQEReceipt()" class="ml-2 text-rose-600 underline">Remove</button>`;
+    }
+  } catch (err) {
+    pendingQEReceipt = null;
+    if (statusEl) statusEl.textContent = 'Could not process file.';
+    toast('Receipt processing failed.');
+  }
+}
+
+function clearPendingQEReceipt() {
+  pendingQEReceipt = null;
+  const inp = document.getElementById('qeReceiptFile');
+  if (inp) inp.value = '';
+  const statusEl = document.getElementById('qeReceiptStatus');
+  if (statusEl) statusEl.textContent = 'Optional: Upload shop bill photo or PDF (auto-compressed gently).';
+}
+
+async function openReceiptPreview(txId) {
+  const tx = ws().transactions.find(t => t.id === txId);
+  if (!tx || !tx.receiptId) { toast('No receipt attached to this entry.'); return; }
+  const rec = await getReceiptFromIDB(tx.receiptId);
+  if (!rec || !rec.dataUrl) { toast('Receipt not synced locally yet. Pull from Drive or check background sync.'); return; }
+  document.getElementById('rpTitle').textContent = tx.description || tx.category || 'Bill Receipt';
+  document.getElementById('rpMeta').textContent = `${rec.name} • ${formatSizeShort(rec.size)} ${tx.billNo ? '• Bill No: ' + tx.billNo : ''}`;
+  const dl = document.getElementById('rpDownloadBtn');
+  dl.href = rec.dataUrl;
+  dl.download = rec.name || 'receipt';
+  const delBtn = document.getElementById('rpDeleteBtn');
+  delBtn.onclick = async () => {
+    if (!confirm('Remove this receipt from this transaction?')) return;
+    await deleteReceiptFromIDB(tx.receiptId);
+    delete tx.receiptId;
+    saveState(true);
+    closeReceiptPreview();
+    renderAll();
+    toast('Receipt removed.');
+  };
+  const body = document.getElementById('rpBody');
+  if (rec.type === 'application/pdf') {
+    body.innerHTML = `<iframe src="${rec.dataUrl}" class="w-full h-[65vh] rounded-lg bg-white"></iframe>`;
+  } else {
+    body.innerHTML = `<img src="${rec.dataUrl}" alt="Receipt" class="max-h-[70vh] max-w-full object-contain rounded-lg shadow"/>`;
+  }
+  document.getElementById('receiptPreviewModal').classList.remove('hidden');
+  lucide.createIcons();
+}
+
+function closeReceiptPreview() {
+  document.getElementById('receiptPreviewModal').classList.add('hidden');
+  document.getElementById('rpBody').innerHTML = '';
 }
 
 function getSlotImage(slotKey) {
@@ -675,14 +1159,32 @@ function emptyWorkspace() {
     transactions:[],
     borrowedPeople:['Father','Mother','Brother','Sister','Spouse','Other'].map(n=>({name:n,openingOwe:0,openingOwed:0})),
     borrowedLogs:[],
-    bills:[]
+    bills:[],
+    deletedLog:[]
   };
 }
+
+const DEVICE_ID = (() => {
+  try {
+    let id = localStorage.getItem('dual_finance_device_id');
+    if (!id) {
+      const ua = navigator.userAgent || '';
+      const plat = /Android/i.test(ua) ? 'Android-WebView' : (/Mac/i.test(ua) ? 'Mac' : 'Laptop-Web');
+      id = `${plat}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+      localStorage.setItem('dual_finance_device_id', id);
+    }
+    return id;
+  } catch { return 'Device-Local'; }
+})();
 
 function defaultState(withDemo = true) {
   return {
     lang:'en', activeWorkspace:'trading', activeSection:'dashboard', trendMonths:6,
     clientId: DEFAULT_CLIENT_ID, lastSync:null,
+    meta: { updatedAt: 0, revision: 0, schemaVersion: 8, deviceId: DEVICE_ID, lastPushedBy: '', remoteModifiedTime: '' },
+    hasUnsyncedChanges: false,
+    reconciliations: {},
+    budgets: { job: {}, trading: {} },
     profile:{ name:'Owner', avatar:'' },
     security:{ master:{user:'admin',pass:'1234'}, job:{user:'job',pass:'1234'}, trading:{user:'trade',pass:'1234'} },
     customBillTypes:[],
@@ -691,7 +1193,9 @@ function defaultState(withDemo = true) {
     customQuotes:{},
     lockWelcome:'Welcome back, Owner!',
     lockSlogan:'Discipline • Capital • Growth',
+    idleTimeoutMin: 0,
     txFilter:{ preset:'ALL', from:'', to:'' },
+    paymentInstruments: { debitCards: [], creditCards: [], sourceBanks: ['Bank of Maharashtra', 'HDFC Bank', 'Axis Bank'] },
     sharedTransfers: withDemo ? [{ id:'ST-DEMO', date:'2026-12-02', from:'Axis Bank', to:'HDFC Bank', amount:5000, notes:'Shared Demo Transfer', origin:'job' }] : [],
     job: withDemo ? makeDemoWorkspace('job') : emptyWorkspace(),
     trading: withDemo ? makeDemoWorkspace('trading') : emptyWorkspace()
@@ -701,26 +1205,69 @@ function defaultState(withDemo = true) {
 let state = loadState();
 let pendingVault = null, trendChart = null, donutChart = null, gDriveToken = null;
 let obUnlockedThisSession = { job: false, trading: false };
+let sessionPulledFromDrive = false;
+let isOfflineMode = true;
+let lastKnownRemoteUpdatedAt = 0;
+let lastKnownRemoteModifiedTime = '';
+let isPushing = false;
+let isPulling = false;
+let lastPushRetryPayload = null;
+
+function normalizeState(raw) {
+  const base = defaultState(false);
+  const src = raw && raw.data && raw.meta ? { ...raw.data, meta: raw.meta } : raw;
+  const merged = { ...base, ...(src || {}) };
+  merged.meta = { updatedAt: 0, revision: 0, schemaVersion: 8, deviceId: DEVICE_ID, lastPushedBy: '', remoteModifiedTime: '', ...(merged.meta || {}) };
+  merged.hasUnsyncedChanges = Boolean(merged.hasUnsyncedChanges);
+  merged.reconciliations = merged.reconciliations || {};
+  merged.budgets = { job: {}, trading: {}, ...(merged.budgets || {}) };
+  merged.security = {
+    master: { user:'admin', pass:'1234', ...(merged.security?.master || {}) },
+    job: { user:'job', pass:'1234', ...(merged.security?.job || {}) },
+    trading: { user:'trade', pass:'1234', ...(merged.security?.trading || {}) }
+  };
+  merged.customIconKeys = merged.customIconKeys || {};
+  merged.customTaglines = merged.customTaglines || {};
+  merged.customQuotes = merged.customQuotes || {};
+  merged.lockWelcome = merged.lockWelcome || 'Welcome back, Owner!';
+  merged.lockSlogan = merged.lockSlogan || 'Discipline • Capital • Growth';
+  merged.idleTimeoutMin = Number(merged.idleTimeoutMin || 0);
+  merged.txFilter = merged.txFilter || { preset:'ALL', from:'', to:'' };
+  merged.paymentInstruments = { debitCards: [], creditCards: [], sourceBanks: [], ...(merged.paymentInstruments || {}) };
+  merged.paymentInstruments.debitCards = Array.isArray(merged.paymentInstruments.debitCards) ? merged.paymentInstruments.debitCards : [];
+  merged.paymentInstruments.creditCards = Array.isArray(merged.paymentInstruments.creditCards) ? merged.paymentInstruments.creditCards : [];
+  merged.paymentInstruments.sourceBanks = Array.isArray(merged.paymentInstruments.sourceBanks) ? merged.paymentInstruments.sourceBanks : [];
+  merged.job = { ...emptyWorkspace(), ...(merged.job || {}) };
+  merged.trading = { ...emptyWorkspace(), ...(merged.trading || {}) };
+  if (typeof merged.job.obLocked !== 'boolean') merged.job.obLocked = false;
+  if (typeof merged.trading.obLocked !== 'boolean') merged.trading.obLocked = false;
+  const baseOB = { 'Axis Bank': 0, 'HDFC Bank': 0, 'Bank of Maharashtra': 0, 'Cash': 0 };
+  const mergedOB = { ...baseOB, ...(merged.trading.openingBalances || {}), ...(merged.job.openingBalances || {}) };
+  merged.job.openingBalances = { ...mergedOB };
+  merged.trading.openingBalances = { ...mergedOB };
+  const locked = Boolean(merged.job.obLocked || merged.trading.obLocked);
+  merged.job.obLocked = locked;
+  merged.trading.obLocked = locked;
+  return merged;
+}
 
 function loadState() {
   try {
     const r = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('dual_finance_final_v5');
-    const s = r ? { ...defaultState(false), ...JSON.parse(r) } : defaultState(true);
-    s.customIconKeys = s.customIconKeys || {};
-    s.customTaglines = s.customTaglines || {};
-    s.customQuotes = s.customQuotes || {};
-    s.lockWelcome = s.lockWelcome || 'Welcome back, Owner!';
-    s.lockSlogan = s.lockSlogan || 'Discipline • Capital • Growth';
-    s.txFilter = s.txFilter || { preset:'ALL', from:'', to:'' };
-    if (s.job && typeof s.job.obLocked !== 'boolean') s.job.obLocked = false;
-    if (s.trading && typeof s.trading.obLocked !== 'boolean') s.trading.obLocked = false;
-    return s;
+    return r ? normalizeState(JSON.parse(r)) : defaultState(true);
   } catch {
     return defaultState(true);
   }
 }
 
-function saveState() {
+function saveState(markDirty = true) {
+  if (markDirty) {
+    state.meta = state.meta || { updatedAt: 0, revision: 0, schemaVersion: 8 };
+    state.meta.updatedAt = Date.now();
+    state.meta.revision = Number(state.meta.revision || 0) + 1;
+    state.meta.deviceId = DEVICE_ID;
+    state.hasUnsyncedChanges = true;
+  }
   const lean = { ...state };
   if (lean.profile && typeof lean.profile.avatar === 'string' && lean.profile.avatar.length > 250000) {
     lean.profile = { ...lean.profile, avatar: '' };
@@ -735,9 +1282,44 @@ function saveState() {
 function ws() { return state[state.activeWorkspace]; }
 function fmtINR(n) { return '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN'); }
 function todayISO() { return new Date().toISOString().slice(0, 10); }
-function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.remove('hidden'); clearTimeout(window.__toastTimer); window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 3000); }
+function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.remove('hidden'); clearTimeout(window.__toastTimer); window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 3200); }
 function toggleMobileSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
 function toggleProfileMenu() { document.getElementById('profileMenu').classList.toggle('hidden'); }
+
+function updateSyncBadges() {
+  const pill = document.getElementById('masterSyncPill');
+  const banner = document.getElementById('offlineBanner');
+  const statusBadge = document.getElementById('driveStatusBadge');
+  const lastSyncEl = document.getElementById('driveLastSync');
+  const revEl = document.getElementById('driveRevLabel');
+
+  if (sessionPulledFromDrive && !isOfflineMode) {
+    if (pill) {
+      pill.className = 'mb-3 rounded-xl px-3 py-1.5 text-xs font-bold text-center bg-emerald-50 text-emerald-800 border border-emerald-200';
+      pill.textContent = 'Synced from Drive';
+    }
+    if (banner) banner.classList.add('hidden');
+    if (statusBadge) { statusBadge.textContent = 'Synced'; statusBadge.className = 'font-bold text-emerald-400'; }
+  } else {
+    if (pill) {
+      pill.className = 'mb-3 rounded-xl px-3 py-1.5 text-xs font-bold text-center bg-amber-50 text-amber-800 border border-amber-200';
+      pill.textContent = 'Offline / Local Cache Mode (Pull First Recommended)';
+    }
+    if (banner) banner.classList.remove('hidden');
+    if (statusBadge) { statusBadge.textContent = gDriveToken ? 'Connected (No Pull)' : 'Offline'; statusBadge.className = 'font-bold text-amber-300'; }
+  }
+  if (lastSyncEl) lastSyncEl.textContent = 'Last Sync: ' + (state.lastSync || 'Never');
+  const devEl = document.getElementById('driveDeviceLabel');
+  if (devEl) devEl.textContent = `Device: ${state.meta?.lastPushedBy || DEVICE_ID}`;
+  const pBadge = document.getElementById('pendingSyncBadge');
+  if (pBadge) pBadge.classList.toggle('hidden', !state.hasUnsyncedChanges);
+  const bPush = document.getElementById('btnHeaderPush');
+  const bPull = document.getElementById('btnHeaderPull');
+  const bGate = document.getElementById('btnSyncGatePull');
+  if (bPush) bPush.disabled = isPushing || isPulling;
+  if (bPull) bPull.disabled = isPushing || isPulling;
+  if (bGate) bGate.disabled = isPushing || isPulling;
+}
 
 function applyLockTexts() {
   const wEl = document.getElementById('masterWelcomeText');
@@ -748,8 +1330,37 @@ function applyLockTexts() {
   const slogan = state.lockSlogan || 'Discipline • Capital • Growth';
   if (wEl) wEl.textContent = welcome;
   if (sEl) sEl.textContent = slogan;
-  if (gwEl) gwEl.textContent = welcome + ' Each workspace has its own independent Tier 2 / Tier 3 password lock.';
+  if (gwEl) gwEl.textContent = 'Welcome back!';
   if (gsEl) gsEl.textContent = slogan;
+  updateSyncBadges();
+}
+
+/* ==================== SYNC-FIRST GATE NAVIGATION ==================== */
+function showMasterLockScreen() {
+  document.getElementById('syncGateScreen').classList.add('hidden');
+  document.getElementById('workspaceGateScreen').classList.add('hidden');
+  document.getElementById('appShell').classList.add('hidden');
+  document.getElementById('masterLockScreen').classList.remove('hidden');
+  document.getElementById('masterUser').value = state.security.master.user || 'admin';
+  document.getElementById('masterPass').value = '';
+  document.getElementById('masterLockErr').classList.add('hidden');
+  applyLockTexts();
+  lucide.createIcons();
+}
+
+function returnToSyncGate() {
+  document.getElementById('appShell').classList.add('hidden');
+  document.getElementById('workspaceGateScreen').classList.add('hidden');
+  document.getElementById('masterLockScreen').classList.add('hidden');
+  document.getElementById('syncGateScreen').classList.remove('hidden');
+  lucide.createIcons();
+}
+
+function continueOfflineFromGate() {
+  isOfflineMode = true;
+  sessionPulledFromDrive = false;
+  toast('Offline mode: Push Guard is active.');
+  showMasterLockScreen();
 }
 
 document.getElementById('masterLockForm').addEventListener('submit', e => {
@@ -783,8 +1394,8 @@ document.getElementById('vaultLockForm').addEventListener('submit', e => {
   if (vaultUser.value.trim() === c.user && vaultPass.value === c.pass) {
     state.activeWorkspace = pendingVault;
     state.activeSection = 'dashboard';
-    obUnlockedThisSession[pendingVault] = false; // always lock OB again on fresh login
-    saveState();
+    obUnlockedThisSession[pendingVault] = false;
+    saveState(false);
     closeVaultModal();
     workspaceGateScreen.classList.add('hidden');
     appShell.classList.remove('hidden');
@@ -812,9 +1423,34 @@ function lockApp() {
   applyLockTexts();
 }
 
+function getFYFromDate(isoDate) {
+  if (!isoDate || isoDate.length < 7) return '2026-27';
+  const y = Number(isoDate.slice(0, 4));
+  const m = Number(isoDate.slice(5, 7));
+  const startY = m >= 4 ? y : y - 1;
+  return `${startY}-${String((startY + 1) % 100).padStart(2, '0')}`;
+}
 function initSelectors() {
-  monthSelect.innerHTML = `<option value="ALL">All Periods</option><option value="2026-12">Dec 2026</option><option value="2026-11">Nov 2026</option><option value="2026-10">Oct 2026</option>`;
-  monthSelect.value = 'ALL';
+  const allTx = [...(state.job?.transactions || []), ...(state.trading?.transactions || [])];
+  const months = new Set(['2026-12', '2026-11', '2026-10']);
+  const fys = new Set(['2026-27', '2025-26', '2024-25']);
+  allTx.forEach(t => {
+    if (t.date && t.date.length >= 7) {
+      months.add(t.date.slice(0, 7));
+      fys.add(getFYFromDate(t.date));
+    }
+  });
+  const sortedMonths = [...months].sort((a, b) => b.localeCompare(a));
+  const sortedFys = [...fys].sort((a, b) => b.localeCompare(a));
+  const fyEl = document.getElementById('fySelect');
+  if (fyEl) {
+    const prevFy = fyEl.value || '2026-27';
+    fyEl.innerHTML = sortedFys.map(fy => `<option value="${fy}">FY ${fy}</option>`).join('');
+    fyEl.value = sortedFys.includes(prevFy) ? prevFy : sortedFys[0];
+  }
+  const prevM = monthSelect.value || 'ALL';
+  monthSelect.innerHTML = `<option value="ALL">All Periods</option>` + sortedMonths.map(m => `<option value="${m}">${m}</option>`).join('');
+  monthSelect.value = (prevM === 'ALL' || sortedMonths.includes(prevM)) ? prevM : 'ALL';
 }
 
 function getAccountBalances(key) {
@@ -852,8 +1488,8 @@ function getSummary(key, mSel) {
   return { mIncome, mPayoutOnly, mExpense, mFamily, netSavings, savingsRate, fyIncome, fyExpense, lifetimeFamily, lastPayout: payouts[0]||null, biggestWithdrawal: withdrawals[0]||null };
 }
 
-function setLang(l) { state.lang = l; saveState(); renderAll(); }
-function openSection(sec) { state.activeSection = sec; saveState(); if (window.innerWidth < 1024) sidebar.classList.remove('open'); renderAll(); }
+function setLang(l) { state.lang = l; saveState(false); renderAll(); }
+function openSection(sec) { state.activeSection = sec; saveState(false); if (window.innerWidth < 1024) sidebar.classList.remove('open'); renderAll(); }
 
 function renderChrome() {
   const isTrade = state.activeWorkspace === 'trading', mr = state.lang === 'mr';
@@ -911,9 +1547,7 @@ function renderChrome() {
     lastPayoutAmt.textContent = sum.lastPayout ? fmtINR(sum.lastPayout.amount) : '₹0';
     lastPayoutMeta.textContent = sum.lastPayout ? `${sum.lastPayout.date} • from ${sum.lastPayout.account}` : 'No PayOut yet';
   }
-  if (state.lastSync) {
-    driveLastSync.textContent = 'Last Sync: ' + state.lastSync;
-  }
+  updateSyncBadges();
 }
 
 function renderAll() {
@@ -1130,6 +1764,19 @@ function renderDashboard() {
           </div>
         `}
       </div>
+      ${(ws().deletedLog && ws().deletedLog.length) ? `
+        <div class="rounded-2xl bg-amber-50/70 border border-amber-200 p-4 text-[12px]">
+          <div class="font-black text-amber-900 mb-2">Recently Deleted Audit Log (${ws().deletedLog.length})</div>
+          <div class="space-y-1.5 max-h-40 overflow-y-auto">
+            ${ws().deletedLog.slice(0, 15).map((d, idx) => `
+              <div class="flex items-center justify-between gap-2 bg-white rounded-xl px-3 py-1.5 border border-amber-100">
+                <span><b>${d.date}</b> • ${d.type} • ${d.account} • ${fmtINR(d.amount)} <span class="text-slate-400">(${d.deletedAt||''})</span></span>
+                <button onclick="restoreDeletedTx(${idx})" class="text-blue-700 font-extrabold hover:underline">Undo / Restore</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
     </div>
   `;
 }
@@ -1172,13 +1819,23 @@ function initCharts() {
 
 /* ==================== TRANSACTIONS WITH CUSTOM DATE RANGE + EXCEL/PDF EXPORT ==================== */
 function getFilteredTransactions() {
-  const f = state.txFilter || { preset:'ALL', from:'', to:'' };
+  const f = state.txFilter || { preset:'ALL', from:'', to:'', q:'', account:'ALL' };
   let rows = [...ws().transactions].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   if (f.preset === 'CUSTOM') {
     if (f.from) rows = rows.filter(t => (t.date||'') >= f.from);
     if (f.to) rows = rows.filter(t => (t.date||'') <= f.to);
   } else if (f.preset && f.preset !== 'ALL') {
     rows = rows.filter(t => (t.date||'').startsWith(f.preset));
+  }
+  if (f.account && f.account !== 'ALL') {
+    rows = rows.filter(t => t.account === f.account);
+  }
+  if (f.q && f.q.trim()) {
+    const q = f.q.trim().toLowerCase();
+    rows = rows.filter(t =>
+      [t.date, t.type, t.category, t.person, t.description, t.account, t.method, t.notes, t.amount]
+        .some(v => String(v || '').toLowerCase().includes(q))
+    );
   }
   return rows;
 }
@@ -1199,7 +1856,7 @@ function setTxPreset(val) {
     state.txFilter.from = '';
     state.txFilter.to = '';
   }
-  saveState();
+  saveState(false);
   renderAll();
 }
 
@@ -1211,7 +1868,7 @@ function applyTxCustomDates() {
     from: fromEl ? fromEl.value : '',
     to: toEl ? toEl.value : ''
   };
-  saveState();
+  saveState(false);
   renderAll();
 }
 
@@ -1224,7 +1881,6 @@ function renderTransactions() {
   const totExp = rows.filter(t => ['Expense','Family Support'].includes(t.type)).reduce((s,t)=>s+Number(t.amount||0),0);
   const net = totInc - totExp;
 
-  // Build unique YYYY-MM months present in workspace transactions
   const monthsSet = new Set(['2026-12','2026-11','2026-10']);
   ws().transactions.forEach(t => { if (t.date && t.date.length >= 7) monthsSet.add(t.date.slice(0,7)); });
   const monthsList = [...monthsSet].sort((a,b)=>b.localeCompare(a));
@@ -1243,10 +1899,12 @@ function renderTransactions() {
           <button onclick="exportTransactionsPDF()" class="rounded-xl bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-2 flex items-center gap-1.5 shadow-sm">
             <i data-lucide="file-text" class="w-4 h-4"></i> Export PDF
           </button>
+          <button onclick="openCsvImportModal()" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="upload" class="w-4 h-4"></i> Import CSV
+          </button>
         </div>
       </div>
 
-      <!-- Custom Filter Bar -->
       <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 flex flex-wrap items-end gap-3 text-[13px]">
         <div>
           <label class="block text-xs font-extrabold text-slate-500 mb-1">Month / Preset</label>
@@ -1265,10 +1923,20 @@ function renderTransactions() {
           <input id="txToDate" type="date" value="${f.to||''}" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 font-semibold" />
         </div>
         <button onclick="applyTxCustomDates()" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2 shadow-sm">Apply Range</button>
-        <button onclick="setTxPreset('ALL')" class="rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-bold px-3 py-2">Reset</button>
+        <div>
+          <label class="block text-xs font-extrabold text-slate-500 mb-1">Account Cashflow</label>
+          <select id="txAccSel" onchange="state.txFilter.account=this.value;saveState(false);renderAll();" class="rounded-xl border border-slate-300 bg-white px-3 py-2 font-semibold">
+            <option value="ALL" ${(f.account||'ALL')==='ALL'?'selected':''}>All Accounts</option>
+            ${ACCOUNTS.map(a=>`<option value="${a}" ${(f.account||'')===a?'selected':''}>${a}</option>`).join('')}
+          </select>
+        </div>
+        <div class="flex-1 min-w-[180px]">
+          <label class="block text-xs font-extrabold text-slate-500 mb-1">Search (Amount / Notes / Person)</label>
+          <input id="txSearchInp" type="text" value="${(f.q||'').replace(/"/g,'&quot;')}" oninput="state.txFilter.q=this.value;saveState(false);renderAll();" placeholder="Search..." class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 font-semibold" />
+        </div>
+        <button onclick="state.txFilter={preset:'ALL',from:'',to:'',q:'',account:'ALL'};saveState(false);renderAll();" class="rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-bold px-3 py-2">Reset</button>
       </div>
 
-      <!-- Filtered Summary Chips -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[13px]">
         <div class="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2.5 flex justify-between items-center">
           <span class="font-bold text-emerald-800">Total Income / PayOut</span>
@@ -1296,8 +1964,8 @@ function renderTransactions() {
               <th class="p-2.5">Account</th>
               <th class="p-2.5">Method</th>
               <th class="p-2.5 text-right">Amount</th>
-              <th class="p-2.5">Notes</th>
-              <th class="p-2.5">Del</th>
+              <th class="p-2.5">Bill / Notes</th>
+              <th class="p-2.5">Actions</th>
             </tr>
           </thead>
           <tbody class="divide-y">
@@ -1312,8 +1980,8 @@ function renderTransactions() {
                 <td class="p-2.5 whitespace-nowrap">${t.account}</td>
                 <td class="p-2.5 whitespace-nowrap">${t.method}</td>
                 <td class="p-2.5 text-right font-bold whitespace-nowrap ${pos?'text-emerald-600':'text-rose-600'}">${pos?'+':'-'}${fmtINR(t.amount)}</td>
-                <td class="p-2.5">${t.notes||''}</td>
-                <td class="p-2.5"><button onclick="delTx('${t.id}')" class="text-rose-500 font-bold hover:underline">Delete</button></td>
+                <td class="p-2.5">${t.billNo?`<span class="inline-block text-[10px] font-bold bg-slate-100 border rounded px-1.5 py-0.5 mr-1">${t.billNo}</span>`:''}${t.receiptId?`<button onclick="openReceiptPreview('${t.id}')" class="inline-flex items-center gap-0.5 text-[11px] font-bold text-blue-700 bg-blue-50 border border-blue-200 rounded px-1.5 py-0.5 mr-1 hover:bg-blue-100">Bill</button>`:''}${t.notes||''}</td>
+                <td class="p-2.5 whitespace-nowrap space-x-2"><button onclick="openEditTxModal('${t.id}')" class="text-blue-600 font-bold hover:underline">Edit</button><button onclick="delTx('${t.id}')" class="text-rose-500 font-bold hover:underline">Delete</button></td>
               </tr>`;
             }).join('') : `<tr><td colspan="10" class="p-6 text-center text-slate-400 font-semibold">No transactions found for the selected filter.</td></tr>`}
           </tbody>
@@ -1321,6 +1989,127 @@ function renderTransactions() {
       </div>
     </div>
   `;
+}
+
+
+function openEditTxModal(id) {
+  const tx = ws().transactions.find(t => t.id === id);
+  if (!tx) return;
+  const isJob = state.activeWorkspace === 'job';
+  const types = isJob ? ['Income','Expense','Family Support'] : ['PayOut Received','Profit Withdrawal','Expense','Family Support'];
+  document.getElementById('edTxId').value = tx.id;
+  document.getElementById('edTxDate').value = tx.date || todayISO();
+  document.getElementById('edTxType').innerHTML = types.map(t => `<option ${tx.type===t?'selected':''}>${t}</option>`).join('');
+  document.getElementById('edTxCat').innerHTML = ['Salary / PayOut', ...EXPENSE_CATEGORIES].map(c => `<option ${tx.category===c?'selected':''}>${c}</option>`).join('');
+  document.getElementById('edTxPerson').innerHTML = `<option value="">— Optional —</option>` + FAMILY_MEMBERS.map(m => `<option ${tx.person===m?'selected':''}>${m}</option>`).join('');
+  document.getElementById('edTxAcc').innerHTML = ACCOUNTS.map(a => `<option ${tx.account===a?'selected':''}>${a}</option>`).join('');
+  document.getElementById('edTxMeth').innerHTML = PAYMENT_METHODS.map(m => `<option ${tx.method===m?'selected':''}>${m}</option>`).join('');
+  document.getElementById('edTxAmt').value = Number(tx.amount || 0);
+  document.getElementById('edTxBillNo').value = tx.billNo || '';
+  document.getElementById('edTxDesc').value = tx.description || '';
+  document.getElementById('edTxNotes').value = tx.notes || '';
+  const stEl = document.getElementById('edTxReceiptStatus');
+  stEl.innerHTML = tx.receiptId
+    ? `<span class="text-emerald-700 font-bold">Receipt attached</span> — <button type="button" onclick="openReceiptPreview('${tx.id}')" class="text-blue-700 underline font-bold">Preview</button>`
+    : 'No receipt attached';
+  document.getElementById('editTxModal').classList.remove('hidden');
+  lucide.createIcons();
+}
+function closeEditTxModal() {
+  document.getElementById('editTxModal').classList.add('hidden');
+}
+async function handleEditReceiptUpload(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const txId = document.getElementById('edTxId').value;
+  const tx = ws().transactions.find(t => t.id === txId);
+  if (!tx) return;
+  const stEl = document.getElementById('edTxReceiptStatus');
+  stEl.textContent = 'Compressing receipt safely...';
+  try {
+    const payload = await prepareReceiptPayload(f);
+    const rId = tx.receiptId || ('RCP-' + tx.id);
+    await saveReceiptToIDB(rId, payload);
+    tx.receiptId = rId;
+    saveState(true);
+    stEl.innerHTML = `<span class="text-emerald-700 font-bold">Attached:</span> ${payload.name} (${formatSizeShort(payload.origSize)} → <b>${formatSizeShort(payload.size)}</b>)`;
+    toast('Receipt attached! Click Save Changes & Push.');
+  } catch {
+    stEl.textContent = 'Failed to attach receipt.';
+  }
+}
+function saveEditedTx(e) {
+  e.preventDefault();
+  const id = document.getElementById('edTxId').value;
+  const tx = ws().transactions.find(t => t.id === id);
+  if (!tx) return;
+  tx.date = document.getElementById('edTxDate').value || tx.date;
+  tx.type = document.getElementById('edTxType').value;
+  tx.category = document.getElementById('edTxCat').value;
+  tx.person = document.getElementById('edTxPerson').value;
+  tx.account = document.getElementById('edTxAcc').value;
+  tx.method = document.getElementById('edTxMeth').value;
+  tx.amount = Number(document.getElementById('edTxAmt').value) || 0;
+  tx.billNo = document.getElementById('edTxBillNo').value.trim();
+  tx.description = document.getElementById('edTxDesc').value.trim();
+  tx.notes = document.getElementById('edTxNotes').value.trim();
+  saveState(true);
+  closeEditTxModal();
+  renderAll();
+  toast('Transaction updated! Click Push to sync.');
+}
+
+function openCsvImportModal() {
+  document.getElementById('csvFileInput').value = '';
+  document.getElementById('csvPreviewInfo').classList.add('hidden');
+  document.getElementById('csvImportModal').classList.remove('hidden');
+  lucide.createIcons();
+}
+function closeCsvImportModal() {
+  document.getElementById('csvImportModal').classList.add('hidden');
+}
+function processCsvImport() {
+  const f = document.getElementById('csvFileInput').files[0];
+  if (!f) { toast('Please select a CSV file.'); return; }
+  const defAcc = document.getElementById('csvDefAcc').value;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const lines = String(reader.result || '').split(/\r?\n/).filter(l => l.trim());
+    if (lines.length < 2) { toast('CSV has no data rows.'); return; }
+    const header = lines[0].split(',').map(h => h.replace(/"/g,'').trim().toLowerCase());
+    const idx = name => header.findIndex(h => h.includes(name));
+    const iDate = idx('date'), iDesc = idx('desc'), iAmt = idx('amount'), iType = idx('type'), iAcc = idx('account'), iCat = idx('cat'), iNotes = idx('note');
+    if (iDate === -1 || iAmt === -1) { toast('CSV must have Date and Amount columns.'); return; }
+    const parsed = [];
+    let dupCount = 0;
+    const isJob = state.activeWorkspace === 'job';
+    for (let i = 1; i < lines.length; i++) {
+      const cols = lines[i].split(',').map(c => c.replace(/^"|"$/g,'').trim());
+      const dt = cols[iDate];
+      const rawAmt = Number(String(cols[iAmt] || '').replace(/[^0-9.-]/g,''));
+      if (!dt || isNaN(rawAmt) || rawAmt === 0) continue;
+      const amt = Math.abs(rawAmt);
+      const acc = (iAcc >= 0 && ACCOUNTS.includes(cols[iAcc])) ? cols[iAcc] : defAcc;
+      const desc = iDesc >= 0 ? cols[iDesc] : 'CSV Import';
+      const typeStr = (iType >= 0 ? cols[iType] : '').toLowerCase();
+      const txType = rawAmt > 0 && !typeStr.includes('exp') ? (isJob ? 'Income' : 'PayOut Received') : 'Expense';
+      const cat = (iCat >= 0 && cols[iCat]) ? cols[iCat] : (txType === 'Expense' ? 'Other Expense' : 'Salary / PayOut');
+      const notes = iNotes >= 0 ? cols[iNotes] : 'Imported CSV';
+      const isDup = ws().transactions.some(t => t.date === dt && Number(t.amount) === amt && t.account === acc);
+      if (isDup) dupCount++;
+      parsed.push({ id:'TX-CSV-'+Date.now()+'-'+i, date:dt, type:txType, category:cat, person:'', description:desc, account:acc, method:'Bank Transfer', amount:amt, notes });
+    }
+    if (!parsed.length) { toast('No valid rows found in CSV.'); return; }
+    const msg = dupCount > 0
+      ? `Found ${parsed.length} rows (${dupCount} potential duplicate(s) match existing date/amount/account). Import all anyway?`
+      : `Import ${parsed.length} new rows into ${isJob?'Job Finance':'Trading Finance'}?`;
+    if (!confirm(msg)) return;
+    parsed.forEach(p => ws().transactions.push(p));
+    saveState(true);
+    closeCsvImportModal();
+    renderAll();
+    toast(`Imported ${parsed.length} transactions!`);
+  };
+  reader.readAsText(f);
 }
 
 function exportTransactionsExcel() {
@@ -1333,13 +2122,8 @@ function exportTransactionsExcel() {
   const label = getTxFilterLabel().replace(/[^a-zA-Z0-9_-]/g, '_');
 
   const data = rows.map(t => ({
-    Date: t.date,
-    Type: t.type,
-    Category: t.category || t.type,
-    Person: t.person || '',
-    Description: t.description || '',
-    Account: t.account,
-    Method: t.method,
+    Date: t.date, Type: t.type, Category: t.category || t.type, Person: t.person || '',
+    Description: t.description || '', Account: t.account, Method: t.method,
     Amount: ['Income','PayOut Received','Profit Withdrawal'].includes(t.type) ? Number(t.amount||0) : -Number(t.amount||0),
     Notes: t.notes || ''
   }));
@@ -1354,7 +2138,6 @@ function exportTransactionsExcel() {
     XLSX.writeFile(wb, `${state.activeWorkspace}_transactions_${label}.xlsx`);
     toast('Excel file downloaded!');
   } else {
-    // CSV fallback if CDN unavailable
     const headers = Object.keys(data[0]);
     const csv = [headers.join(','), ...data.map(r => headers.map(h => `"${String(r[h]??'').replace(/"/g,'""')}"`).join(','))].join('\n');
     const a = document.createElement('a');
@@ -1368,10 +2151,7 @@ function exportTransactionsExcel() {
 function exportTransactionsPDF() {
   const rows = getFilteredTransactions();
   if (!rows.length) { toast('No transactions to export!'); return; }
-  if (!window.jspdf || !window.jspdf.jsPDF) {
-    toast('PDF library loading, please try again in a second.');
-    return;
-  }
+  if (!window.jspdf || !window.jspdf.jsPDF) { toast('PDF library loading, please try again in a second.'); return; }
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ orientation:'landscape', unit:'pt', format:'a4' });
   const isJob = state.activeWorkspace === 'job';
@@ -1382,22 +2162,14 @@ function exportTransactionsPDF() {
   const totExp = rows.filter(t => ['Expense','Family Support'].includes(t.type)).reduce((s,t)=>s+Number(t.amount||0),0);
   const net = totInc - totExp;
 
-  doc.setFontSize(16);
-  doc.text(`${wsTitle} — Transaction Statement`, 40, 40);
-  doc.setFontSize(10);
-  doc.setTextColor(80);
+  doc.setFontSize(16); doc.text(`${wsTitle} — Transaction Statement`, 40, 40);
+  doc.setFontSize(10); doc.setTextColor(80);
   doc.text(`Period: ${filterLabel}   |   Entries: ${rows.length}   |   Generated: ${todayISO()}`, 40, 58);
   doc.setTextColor(15, 23, 42);
   doc.text(`Total Income: Rs. ${Math.round(totInc).toLocaleString('en-IN')}   |   Total Expense: Rs. ${Math.round(totExp).toLocaleString('en-IN')}   |   Net: Rs. ${Math.round(net).toLocaleString('en-IN')}`, 40, 76);
 
   const tableRows = rows.map(t => [
-    t.date,
-    t.type,
-    t.category || t.type,
-    t.person || '-',
-    t.description || '-',
-    t.account,
-    t.method,
+    t.date, t.type, t.category || t.type, t.person || '-', t.description || '-', t.account, t.method,
     (`${['Income','PayOut Received','Profit Withdrawal'].includes(t.type)?'+':'-'}Rs. ${Math.round(Number(t.amount||0)).toLocaleString('en-IN')}`),
     t.notes || ''
   ]);
@@ -1417,42 +2189,295 @@ function exportTransactionsPDF() {
 }
 
 /* ==================== OTHER SECTIONS ==================== */
+function toggleQEOtherPerson() {
+  const sel = document.getElementById('qePerson');
+  const inp = document.getElementById('qePersonOther');
+  if (!sel || !inp) return;
+  const show = sel.value === 'Other';
+  inp.classList.toggle('hidden', !show);
+  inp.required = show;
+  if (show) inp.focus();
+}
+
 function renderQuickEntry() {
   const isJob = state.activeWorkspace === 'job', types = isJob ? ['Income','Expense','Family Support'] : ['PayOut Received','Profit Withdrawal','Expense','Family Support'];
+  const personOptions = [...new Set([...(typeof FAMILY_MEMBERS !== 'undefined' ? FAMILY_MEMBERS : []), 'Other'])];
   return `<div class="card-elev rounded-2xl p-5 max-w-3xl"><h2 class="font-black text-lg mb-3">Quick Entry</h2><form onsubmit="handleQE(event)" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-[13px]">
     <div><label class="font-semibold block mb-1">Date</label><input id="qeDate" type="date" value="${todayISO()}" class="w-full rounded-xl border px-3 py-2"/></div>
     <div><label class="font-semibold block mb-1">Type</label><select id="qeType" class="w-full rounded-xl border px-3 py-2">${types.map(t=>`<option>${t}</option>`).join('')}</select></div>
     <div><label class="font-semibold block mb-1">Category</label><select id="qeCat" class="w-full rounded-xl border px-3 py-2"><option>Salary / PayOut</option>${EXPENSE_CATEGORIES.map(c=>`<option>${c}</option>`).join('')}</select></div>
-    <div><label class="font-semibold block mb-1">Person</label><select id="qePerson" class="w-full rounded-xl border px-3 py-2"><option value="">— Optional —</option>${FAMILY_MEMBERS.map(m=>`<option>${m}</option>`).join('')}</select></div>
+    <div>
+      <label class="font-semibold block mb-1">Person</label>
+      <div class="space-y-2">
+        <select id="qePerson" onchange="toggleQEOtherPerson()" class="w-full rounded-xl border px-3 py-2"><option value="">— Optional —</option>${personOptions.map(m=>`<option>${m}</option>`).join('')}</select>
+        <input id="qePersonOther" type="text" placeholder="व्यक्ती किंवा दुकानाचे नाव टाका / Enter person or shop name" class="hidden w-full rounded-xl border border-blue-300 bg-blue-50/40 px-3 py-2"/>
+      </div>
+    </div>
     <div><label class="font-semibold block mb-1">Account</label><select id="qeAcc" class="w-full rounded-xl border px-3 py-2">${ACCOUNTS.map(a=>`<option>${a}</option>`).join('')}</select></div>
-    <div><label class="font-semibold block mb-1">Payment Method</label><select id="qeMeth" class="w-full rounded-xl border px-3 py-2">${PAYMENT_METHODS.map(m=>`<option>${m}</option>`).join('')}</select></div>
+    <div><label class="font-semibold block mb-1">Payment Method</label><select id="qeMeth" onchange="toggleQEInstrumentPicker()" class="w-full rounded-xl border px-3 py-2">${PAYMENT_METHODS.map(m=>`<option>${m}</option>`).join('')}</select></div>
+    <div id="qeInstrumentBox" class="hidden md:col-span-2"></div>
     <div><label class="font-semibold block mb-1">Amount (₹)</label><input id="qeAmt" type="number" step="0.01" required class="w-full rounded-xl border px-3 py-2"/></div>
-    <div><label class="font-semibold block mb-1">Description</label><input id="qeDesc" type="text" class="w-full rounded-xl border px-3 py-2"/></div>
+    <div><label class="font-semibold block mb-1">Bill / Invoice No. (Optional)</label><input id="qeBillNo" type="text" placeholder="e.g. INV-2026-045" class="w-full rounded-xl border px-3 py-2"/></div>
+    <div class="md:col-span-2"><label class="font-semibold block mb-1">Description</label><input id="qeDesc" type="text" placeholder="e.g. Wooden Table Purchase" class="w-full rounded-xl border px-3 py-2"/></div>
     <div class="md:col-span-2"><label class="font-semibold block mb-1">Notes</label><input id="qeNotes" type="text" class="w-full rounded-xl border px-3 py-2"/></div>
-    <div class="md:col-span-2"><button class="rounded-xl bg-blue-600 text-white font-bold px-5 py-2.5">Save Entry</button></div>
+    <div class="md:col-span-2 rounded-xl bg-blue-50/70 border border-blue-200 p-3 space-y-1.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-bold text-[#0a2359] text-xs">Bill / Receipt Photo or PDF (Stored Separately)</span>
+        <label class="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-1.5 text-xs cursor-pointer shadow-sm">
+          <i data-lucide="camera" class="w-3.5 h-3.5"></i> Upload Bill / PDF
+          <input id="qeReceiptFile" type="file" accept="image/*,application/pdf" class="hidden" onchange="handleQEReceiptSelect(event)"/>
+        </label>
+      </div>
+      <div id="qeReceiptStatus" class="text-[11px] text-slate-600">Optional: Upload shop bill photo or PDF (aspect ratio preserved, gentle auto-compression).</div>
+    </div>
+    <div class="md:col-span-2"><button class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2.5 shadow">Save Entry</button></div>
   </form></div>`;
 }
-function handleQE(e){e.preventDefault();ws().transactions.push({id:'TX-'+Date.now(),date:qeDate.value||todayISO(),type:qeType.value,category:qeCat.value,person:qePerson.value,description:qeDesc.value.trim(),account:qeAcc.value,method:qeMeth.value,amount:Number(qeAmt.value)||0,notes:qeNotes.value.trim()});saveState();autoSyncDriveQuiet();qeAmt.value='';qeDesc.value='';qeNotes.value='';toast('Entry saved!');renderChrome();}
-function delTx(id){if(!confirm('Delete?'))return;ws().transactions=ws().transactions.filter(t=>t.id!==id);saveState();autoSyncDriveQuiet();renderAll();}
+function getInstrumentOptionsForMethod(method) {
+  const pi = state.paymentInstruments || {};
+  if (method === 'Debit Card') {
+    return (pi.debitCards || []).map(c => ({
+      value: `${c.bank} • ${c.label} (${maskCardLastDigits(c.lastDigits)})${c.expiry ? ` Exp:${c.expiry}` : ''}`,
+      label: `${c.label} • ${maskCardLastDigits(c.lastDigits)} (${c.bank})`
+    }));
+  }
+  if (method === 'Credit Card') {
+    return (pi.creditCards || []).map(c => ({
+      value: `${c.bank} • ${c.label} (${maskCardLastDigits(c.lastDigits)})${c.expiry ? ` Exp:${c.expiry}` : ''}`,
+      label: `${c.label} • ${maskCardLastDigits(c.lastDigits)} (${c.bank})`
+    }));
+  }
+  if (
+    method === 'Cheque' ||
+    method === 'NEFT' ||
+    method === 'RTGS' ||
+    method === 'IMPS' ||
+    method.includes('NEFT') ||
+    method.includes('RTGS') ||
+    method.includes('IMPS')
+  ) {
+    return (pi.sourceBanks || []).map(b => ({ value: b, label: b }));
+  }
+  return [];
+}
+
+function escapeHtmlAttr(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function renderInstrumentPickerHtml(selectId, method, prefixLabel = '') {
+  const opts = getInstrumentOptionsForMethod(method);
+  if (!opts.length) return '';
+  const isCheque = method === 'Cheque';
+  const lbl = prefixLabel || (
+    isCheque
+      ? 'कोणत्या बँकेतून चेक दिला? / Cheque Source Bank'
+      : (method === 'Debit Card' || method === 'Credit Card')
+        ? 'कार्ड निवडा / Select Card (Optional)'
+        : 'सोर्स बँक निवडा / Source Bank (Optional)'
+  );
+  return `
+    <div class="md:col-span-2">
+      <label class="font-semibold block mb-1">${lbl}</label>
+      <select id="${selectId}" class="w-full rounded-xl border border-blue-300 bg-blue-50/50 px-3 py-2">
+        <option value="">— Optional —</option>
+        ${opts.map(o => `<option value="${escapeHtmlAttr(o.value)}">${escapeHtmlAttr(o.label)}</option>`).join('')}
+      </select>
+    </div>
+  `;
+}
+
+function toggleQEInstrumentPicker() {
+  const meth = document.getElementById('qeMeth')?.value || '';
+  const box = document.getElementById('qeInstrumentBox');
+  if (!box) return;
+  box.innerHTML = renderInstrumentPickerHtml('qeInstrument', meth);
+  box.classList.toggle('hidden', !box.innerHTML.trim());
+}
+
+function appendInstrumentToNotes(existingNotes, method, instrumentValue) {
+  const cleanNotes = String(existingNotes || '').trim();
+  const inst = String(instrumentValue || '').trim();
+  if (!inst) return cleanNotes;
+  const tag = method === 'Cheque'
+    ? `Cheque Bank: ${inst}`
+    : `${method}: ${inst}`;
+  if (cleanNotes.toLowerCase().includes(tag.toLowerCase())) return cleanNotes;
+  return cleanNotes ? `${cleanNotes} | ${tag}` : tag;
+}
+async function handleQE(e){
+  e.preventDefault();
+  const amt = Number(qeAmt.value)||0;
+  const dt = qeDate.value||todayISO();
+  const cat = qeCat.value;
+  const dup = ws().transactions.find(t => t.date === dt && t.category === cat && Number(t.amount) === amt && t.account === qeAcc.value);
+  if (dup && !confirm(`Duplicate Alert: Same date (${dt}), category (${cat}), account (${qeAcc.value}) & amount (${fmtINR(amt)}) entry already exists. Save anyway?`)) return;
+  const rawPerson = qePerson.value;
+  const customPerson = (document.getElementById('qePersonOther')?.value || '').trim();
+  const resolvedPerson = rawPerson === 'Other' ? (customPerson || 'Other') : rawPerson;
+  const txId = 'TX-' + Date.now();
+  let receiptId = '';
+  if (pendingQEReceipt) {
+    receiptId = 'RCP-' + txId;
+    await saveReceiptToIDB(receiptId, pendingQEReceipt);
+    pendingQEReceipt = null;
+  }
+const instVal = (document.getElementById('qeInstrument')?.value || '').trim();
+const finalNotes = appendInstrumentToNotes(qeNotes.value, qeMeth.value, instVal);
+const billNoEl = document.getElementById('qeBillNo');
+ws().transactions.push({
+    id: txId, date: dt, type: qeType.value, category: cat, person: resolvedPerson,
+    description: qeDesc.value.trim(), account: qeAcc.value, method: qeMeth.value,
+    amount: amt, billNo: billNoEl ? billNoEl.value.trim() : '',
+    receiptId: receiptId || undefined, notes: finalNotes
+  });
+  saveState(true);
+  qeAmt.value=''; qeDesc.value=''; qeNotes.value='';
+  if (billNoEl) billNoEl.value='';
+const instBox = document.getElementById('qeInstrumentBox');
+if (instBox) { instBox.innerHTML = ''; instBox.classList.add('hidden'); }
+  const otherInp = document.getElementById('qePersonOther');
+  if (otherInp) { otherInp.value=''; otherInp.classList.add('hidden'); otherInp.required = false; }
+  clearPendingQEReceipt();
+  toast(receiptId ? 'Saved with receipt locally! Click Push to sync.' : 'Saved locally! Click Push to save on Drive.');
+  renderChrome();
+}
+function delTx(id){
+  if(!confirm('Delete?'))return;
+  const found = ws().transactions.find(t=>t.id===id);
+  ws().deletedLog = ws().deletedLog || [];
+  if (found) ws().deletedLog.unshift({ ...found, deletedAt: new Date().toLocaleString('en-IN'), deletedBy: DEVICE_ID });
+  ws().transactions=ws().transactions.filter(t=>t.id!==id);
+  saveState(true);renderAll();toast('Deleted locally (Undo available in Audit Log). Click Push to sync.');
+}
+function restoreDeletedTx(idx){
+  ws().deletedLog = ws().deletedLog || [];
+  const item = ws().deletedLog[idx];
+  if (!item) return;
+  const { deletedAt, deletedBy, ...tx } = item;
+  ws().transactions.push(tx);
+  ws().deletedLog.splice(idx, 1);
+  saveState(true);renderAll();toast('Transaction restored!');
+}
 
 function renderSelfTransfer() {
   return `<div class="space-y-4"><div class="card-elev rounded-2xl p-5 max-w-3xl"><h2 class="font-black text-lg mb-1">Shared Self Transfer <span class="text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">Synced Once</span></h2><form onsubmit="handleST(event)" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-[13px] mt-3">
     <input id="stDate" type="date" value="${todayISO()}" class="rounded-xl border px-3 py-2"/><input id="stAmt" type="number" required placeholder="Amount (₹)" class="rounded-xl border px-3 py-2"/>
     <select id="stFrom" class="rounded-xl border px-3 py-2">${ACCOUNTS.map(a=>`<option>${a}</option>`).join('')}</select><select id="stTo" class="rounded-xl border px-3 py-2">${ACCOUNTS.map((a,i)=>`<option ${i===1?'selected':''}>${a}</option>`).join('')}</select>
     <input id="stNotes" placeholder="Notes" class="md:col-span-2 rounded-xl border px-3 py-2"/><button class="md:col-span-2 rounded-xl bg-blue-600 text-white font-bold py-2.5">Save Shared Transfer</button>
-  </form></div><div class="card-elev rounded-2xl p-5 text-[13px]"><h3 class="font-bold mb-2">Shared Transfers (${state.sharedTransfers.length})</h3>${state.sharedTransfers.map(s=>`<div class="flex justify-between py-2 border-b"><span>${s.date} • ${s.from} → ${s.to} (${s.origin})</span><b>${fmtINR(s.amount)}</b></div>`).join('')}</div></div>`;
+  </form></div><div class="card-elev rounded-2xl p-5 text-[13px]"><h3 class="font-bold mb-2">Shared Transfers (${state.sharedTransfers.length})</h3>${state.sharedTransfers.map(s=>`<div class="flex items-center justify-between gap-2 py-2 border-b"><span>${s.date} • ${s.from} → ${s.to} (${s.origin})${s.notes?` • <span class=\"text-slate-500">${s.notes}</span>`:''}</span><div class="flex items-center gap-3 shrink-0"><b>${fmtINR(s.amount)}</b><button onclick="delST('${s.id}')" class="text-rose-600 font-bold hover:underline">Delete</button></div></div>`).join('')}</div></div>`;
 }
-function handleST(e){e.preventDefault();if(stFrom.value===stTo.value){toast('Accounts must differ');return;}state.sharedTransfers.push({id:'ST-'+Date.now(),date:stDate.value||todayISO(),from:stFrom.value,to:stTo.value,amount:Number(stAmt.value)||0,notes:stNotes.value.trim(),origin:state.activeWorkspace});saveState();autoSyncDriveQuiet();renderAll();toast('Shared transfer saved!');}
+function handleST(e){
+  e.preventDefault();
+  if(stFrom.value===stTo.value){toast('Accounts must differ');return;}
+  const dt = stDate.value||todayISO(), amt = Number(stAmt.value)||0;
+  const dup = state.sharedTransfers.find(s => s.date === dt && s.from === stFrom.value && s.to === stTo.value && Number(s.amount) === amt);
+  if (dup && !confirm(`Duplicate Alert: Same transfer (${dt}, ${stFrom.value} → ${stTo.value}, ${fmtINR(amt)}) already exists. Save anyway?`)) return;
+  state.sharedTransfers.push({id:'ST-'+Date.now(),date:dt,from:stFrom.value,to:stTo.value,amount:amt,notes:stNotes.value.trim(),origin:state.activeWorkspace});
+  saveState(true);renderAll();toast('Shared transfer saved locally! Click Push to sync.');
+}
+function delST(id){if(!confirm('Delete shared transfer? Both Job & Trading balances will update.'))return;state.sharedTransfers=state.sharedTransfers.filter(s=>s.id!==id);saveState(true);renderAll();toast('Shared transfer deleted locally! Click Push to sync.');}
+
+function toggleBLOtherPerson() {
+  const sel = document.getElementById('blPerson');
+  const inp = document.getElementById('blPersonOther');
+  if (!sel || !inp) return;
+  const show = sel.value === 'Other';
+  inp.classList.toggle('hidden', !show);
+  inp.required = show;
+  if (show) inp.focus();
+}
 
 function renderBorrowedLent() {
-  return `<div class="card-elev rounded-2xl p-5 max-w-3xl text-[13px]"><h2 class="font-black text-lg mb-3">Borrowed & Lent</h2><form onsubmit="handleBL(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3">
-    <input id="blDate" type="date" value="${todayISO()}" class="rounded-xl border px-3 py-2"/><select id="blPerson" class="rounded-xl border px-3 py-2">${ws().borrowedPeople.map(p=>`<option>${p.name}</option>`).join('')}</select>
-    <select id="blAct" class="rounded-xl border px-3 py-2"><option>I Borrowed</option><option>I Returned</option><option>I Lent</option><option>Received Back</option></select>
-    <input id="blAmt" type="number" required placeholder="Amount" class="rounded-xl border px-3 py-2"/><select id="blAcc" class="rounded-xl border px-3 py-2">${ACCOUNTS.map(a=>`<option>${a}</option>`).join('')}</select>
-    <input id="blNotes" placeholder="Notes" class="rounded-xl border px-3 py-2"/><button class="rounded-xl bg-blue-600 text-white font-bold py-2">Save</button>
-  </form></div>`;
+  const logs = ws().borrowedLogs || [];
+  const summary = {};
+  (ws().borrowedPeople || []).forEach(p => {
+    summary[p.name] = { borrowed: Number(p.openingOwe||0), returned: 0, lent: Number(p.openingOwed||0), received: 0 };
+  });
+  logs.forEach(b => {
+    if (!summary[b.person]) summary[b.person] = { borrowed:0, returned:0, lent:0, received:0 };
+    const amt = Number(b.amount||0);
+    if (b.activity === 'I Borrowed') summary[b.person].borrowed += amt;
+    else if (b.activity === 'I Returned') summary[b.person].returned += amt;
+    else if (b.activity === 'I Lent') summary[b.person].lent += amt;
+    else if (b.activity === 'Received Back') summary[b.person].received += amt;
+  });
+  let totalOwe = 0, totalOwed = 0;
+  const rowsHtml = Object.entries(summary).map(([name, s]) => {
+    const iOwe = s.borrowed - s.returned;
+    const owedToMe = s.lent - s.received;
+    const net = owedToMe - iOwe; // positive = they owe me, negative = I owe them
+    if (iOwe > 0) totalOwe += iOwe;
+    if (owedToMe > 0) totalOwed += owedToMe;
+    const status = net > 0 ? `<span class="text-emerald-700 font-extrabold">To Receive ${fmtINR(net)}</span>`
+      : net < 0 ? `<span class="text-rose-600 font-extrabold">To Pay ${fmtINR(Math.abs(net))}</span>`
+      : `<span class="text-slate-500 font-bold">Settled</span>`;
+    return `<tr class="border-b"><td class="p-2.5 font-bold">${name}</td><td class="p-2.5 text-right">${fmtINR(s.borrowed)}</td><td class="p-2.5 text-right">${fmtINR(s.returned)}</td><td class="p-2.5 text-right">${fmtINR(s.lent)}</td><td class="p-2.5 text-right">${fmtINR(s.received)}</td><td class="p-2.5 text-right">${status}</td></tr>`;
+  }).join('');
+
+  const peopleNames = new Set((ws().borrowedPeople || []).map(p => p.name));
+  peopleNames.add('Other');
+
+  return `<div class="space-y-4 text-[13px]">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4"><div class="text-xs font-bold text-emerald-800">Total Receivable (येणे)</div><div class="text-2xl font-black text-emerald-700">${fmtINR(totalOwed)}</div></div>
+      <div class="rounded-2xl bg-rose-50 border border-rose-200 p-4"><div class="text-xs font-bold text-rose-800">Total Payable (देणे)</div><div class="text-2xl font-black text-rose-600">${fmtINR(totalOwe)}</div></div>
+      <div class="rounded-2xl bg-blue-50 border border-blue-200 p-4"><div class="text-xs font-bold text-blue-800">Net Position</div><div class="text-2xl font-black text-[#0a2359]">${fmtINR(totalOwed - totalOwe)}</div></div>
+    </div>
+    <div class="card-elev rounded-2xl p-5 max-w-4xl">
+      <h2 class="font-black text-lg mb-3">Add Borrowed & Lent Entry</h2>
+      <form onsubmit="handleBL(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <input id="blDate" type="date" value="${todayISO()}" class="rounded-xl border px-3 py-2"/>
+        <div class="space-y-2">
+          <select id="blPerson" onchange="toggleBLOtherPerson()" class="w-full rounded-xl border px-3 py-2">${[...peopleNames].map(name=>`<option>${name}</option>`).join('')}</select>
+         <input id="blPersonOther" type="text" placeholder="व्यक्तीचे नाव टाका / Enter person name" class="hidden w-full rounded-xl border border-blue-300 bg-blue-50/40 px-3 py-2"/>
+        </div>
+        <select id="blAct" class="rounded-xl border px-3 py-2"><option>I Borrowed</option><option>I Returned</option><option>I Lent</option><option>Received Back</option></select>
+        <input id="blAmt" type="number" required placeholder="Amount" class="rounded-xl border px-3 py-2"/>
+        <select id="blAcc" class="rounded-xl border px-3 py-2">${ACCOUNTS.map(a=>`<option>${a}</option>`).join('')}</select>
+        <input id="blNotes" placeholder="Notes" class="rounded-xl border px-3 py-2"/>
+        <button class="md:col-span-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5">Save Entry</button>
+      </form>
+    </div>
+    <div class="card-elev rounded-2xl p-5 overflow-x-auto">
+      <h3 class="font-black text-base text-[#0a2359] mb-3">Person-wise Ledger Summary</h3>
+      <table class="w-full text-[13px]">
+        <thead><tr class="bg-slate-50 border-b text-left"><th class="p-2.5">Person</th><th class="p-2.5 text-right">I Borrowed</th><th class="p-2.5 text-right">I Returned</th><th class="p-2.5 text-right">I Lent</th><th class="p-2.5 text-right">Received Back</th><th class="p-2.5 text-right">Net Status</th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>
+  </div>`;
 }
-function handleBL(e){e.preventDefault();ws().borrowedLogs.push({id:'BL-'+Date.now(),date:blDate.value||todayISO(),person:blPerson.value,activity:blAct.value,amount:Number(blAmt.value)||0,account:blAcc.value,notes:blNotes.value.trim()});saveState();autoSyncDriveQuiet();renderAll();toast('Saved!');}
+
+function handleBL(e) {
+  e.preventDefault();
+  const rawPerson = blPerson.value;
+  const customName = (document.getElementById('blPersonOther')?.value || '').trim();
+  const person = rawPerson === 'Other' ? (customName || 'Other') : rawPerson;
+
+  ws().borrowedPeople = ws().borrowedPeople || [];
+  if (person && person !== 'Other' && !ws().borrowedPeople.some(p => p.name === person)) {
+    ws().borrowedPeople.push({ name: person, openingOwe: 0, openingOwed: 0 });
+  }
+
+  ws().borrowedLogs.push({
+    id: 'BL-' + Date.now(),
+    date: blDate.value || todayISO(),
+    person,
+    activity: blAct.value,
+    amount: Number(blAmt.value) || 0,
+    account: blAcc.value,
+    notes: blNotes.value.trim()
+  });
+  saveState(true);
+  renderAll();
+  toast('Saved locally! Click Push to sync.');
+}
 
 function renderBills() {
   let opts=''; for(const[g,arr]of Object.entries(DEFAULT_BILL_GROUPS)) opts+=`<optgroup label="${g}">${arr.map(x=>`<option>${x}</option>`).join('')}</optgroup>`;
@@ -1460,11 +2485,32 @@ function renderBills() {
   return `<div class="space-y-4"><div class="card-elev rounded-2xl p-5 max-w-3xl text-[13px]"><h2 class="font-black text-lg mb-3">Bills & Subscriptions</h2><form onsubmit="handleBill(event)" class="grid grid-cols-1 md:grid-cols-2 gap-3">
     <input id="bDate" type="date" value="${todayISO()}" class="rounded-xl border px-3 py-2"/><select id="bType" class="rounded-xl border px-3 py-2">${opts}</select>
     <input id="bAmt" type="number" required placeholder="Amount" class="rounded-xl border px-3 py-2"/><select id="bAcc" class="rounded-xl border px-3 py-2">${ACCOUNTS.map(a=>`<option>${a}</option>`).join('')}</select>
-    <select id="bMeth" class="rounded-xl border px-3 py-2">${PAYMENT_METHODS.map(m=>`<option>${m}</option>`).join('')}</select><input id="bNotes" placeholder="Notes" class="rounded-xl border px-3 py-2"/>
+    <select id="bMeth" onchange="toggleBillInstrumentPicker()" class="rounded-xl border px-3 py-2">${PAYMENT_METHODS.map(m=>`<option>${m}</option>`).join('')}</select><input id="bNotes" placeholder="Notes" class="rounded-xl border px-3 py-2"/>
+    <div id="billInstrumentBox" class="hidden md:col-span-2"></div>
     <button class="md:col-span-2 rounded-xl bg-emerald-600 text-white font-bold py-2.5">Save Bill & Post Expense</button>
   </form></div><div class="card-elev rounded-2xl p-5 text-[13px]">${ws().bills.map(b=>`<div class="flex justify-between py-2 border-b"><span>${b.date} • ${b.type} (${b.account})</span><b>${fmtINR(b.amount)}</b></div>`).join('')}</div></div>`;
 }
-function handleBill(e){e.preventDefault();const b={id:'B-'+Date.now(),date:bDate.value||todayISO(),type:bType.value,amount:Number(bAmt.value)||0,account:bAcc.value,method:bMeth.value,notes:bNotes.value.trim()};ws().bills.push(b);if(!['Credit Card Bill','Vehicle Loan EMI'].includes(b.type))ws().transactions.push({id:'TX-'+b.id,date:b.date,type:'Expense',category:'Bills & Recharge',person:'',description:'Bill Type: '+b.type,account:b.account,method:b.method,amount:b.amount,notes:b.notes});saveState();autoSyncDriveQuiet();renderAll();toast('Bill saved!');}
+function toggleBillInstrumentPicker() {
+  const meth = document.getElementById('bMeth')?.value || '';
+  const box = document.getElementById('billInstrumentBox');
+  if (!box) return;
+  box.innerHTML = renderInstrumentPickerHtml('billInstrument', meth);
+  box.classList.toggle('hidden', !box.innerHTML.trim());
+}
+function handleBill(e){
+  e.preventDefault();
+  const dt = bDate.value||todayISO(), amt = Number(bAmt.value)||0;
+  const dup = ws().bills.find(x => x.date === dt && x.type === bType.value && x.account === bAcc.value && Number(x.amount) === amt);
+  if (dup && !confirm(`Duplicate Alert: Same bill (${dt}, ${bType.value}, ${bAcc.value}, ${fmtINR(amt)}) already exists. Save anyway?`)) return;
+  const instVal = (document.getElementById('billInstrument')?.value || '').trim();
+  const finalNotes = appendInstrumentToNotes(bNotes.value, bMeth.value, instVal);
+  const b={id:'B-'+Date.now(),date:dt,type:bType.value,amount:amt,account:bAcc.value,method:bMeth.value,notes:finalNotes};
+  ws().bills.push(b);
+  if(!['Credit Card Bill','Vehicle Loan EMI'].includes(b.type)) ws().transactions.push({id:'TX-'+b.id,date:b.date,type:'Expense',category:'Bills & Recharge',person:'',description:'Bill Type: '+b.type,account:b.account,method:b.method,amount:b.amount,notes:b.notes});
+const instBox = document.getElementById('billInstrumentBox');
+  if (instBox) { instBox.innerHTML = ''; instBox.classList.add('hidden'); }
+  saveState(true);renderAll();toast('Bill saved locally! Click Push to sync.');
+}
 
 /* ==================== OPENING BALANCE PASSWORD PROTECTION ==================== */
 function openOBUnlockModal() {
@@ -1473,9 +2519,7 @@ function openOBUnlockModal() {
   document.getElementById('obPasswordModal').classList.remove('hidden');
   lucide.createIcons();
 }
-function closeOBModal() {
-  document.getElementById('obPasswordModal').classList.add('hidden');
-}
+function closeOBModal() { document.getElementById('obPasswordModal').classList.add('hidden'); }
 function verifyOBPassword(e) {
   e.preventDefault();
   const entered = document.getElementById('obUnlockPassInput').value;
@@ -1492,23 +2536,23 @@ function verifyOBPassword(e) {
 }
 
 function saveOB() {
-  if (ws().obLocked && !obUnlockedThisSession[state.activeWorkspace]) {
-    openOBUnlockModal();
-    return;
-  }
+  if (ws().obLocked && !obUnlockedThisSession[state.activeWorkspace]) { openOBUnlockModal(); return; }
+  const updatedOB = { ...(ws().openingBalances || {}) };
   ACCOUNTS.forEach(a => {
     const el = document.getElementById('ob_' + a.replace(/\s/g, '_'));
-    if (el) ws().openingBalances[a] = Number(el.value) || 0;
+    if (el) updatedOB[a] = Number(el.value) || 0;
   });
-  ws().obLocked = true; // lock after saving!
-  obUnlockedThisSession[state.activeWorkspace] = false;
-  saveState();
-  autoSyncDriveQuiet();
+  state.job.openingBalances = { ...updatedOB };
+  state.trading.openingBalances = { ...updatedOB };
+  state.job.obLocked = true;
+  state.trading.obLocked = true;
+  obUnlockedThisSession = { job: false, trading: false };
+  saveState(true);
   renderAll();
-  toast('Opening balances saved & locked with Master Password!');
+  toast('Opening balances synced & locked for both Job & Trading! Click Push to save on Drive.');
 }
 
-/* ==================== SETUP: FULL ICON CUSTOMIZATION (NO 162 BLOAT) ==================== */
+/* ==================== SETUP ==================== */
 function slotRowHtml(slotKey, label, fallbackHtml) {
   const imgUrl = getSlotImage(slotKey);
   const meta = iconMetaCache[slotKey] || (state.customIconKeys && state.customIconKeys[slotKey]);
@@ -1541,7 +2585,7 @@ function renderSetup() {
   const customCount = Object.keys(state.customIconKeys || {}).length;
 
   return `<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-[13px]">
-    <!-- 1. Opening Balances (NO DATE + PASSWORD LOCKED) -->
+    <!-- 1. Opening Balances -->
     <div class="card-elev rounded-2xl overflow-hidden flex flex-col">
       <div class="hdr-bar text-white px-4 py-3 flex items-center justify-between font-extrabold text-[14px]">
         <div class="flex items-center gap-2"><i data-lucide="landmark" class="w-4 h-4"></i><span>1. Opening Balances</span></div>
@@ -1617,133 +2661,151 @@ function renderSetup() {
             </div>
           </div>
         </div>
-        <button onclick="saveSec()" class="mt-4 w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 flex items-center justify-center gap-2 shadow"><i data-lucide="shield-check" class="w-4 h-4"></i> Save Passwords</button>
+        <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-extrabold text-amber-900">Auto-Lock Idle Timeout</div>
+              <div class="text-[11px] text-amber-800/80">Choose Off to prevent unexpected lock</div>
+            </div>
+            <select id="idleTimeoutSel" onchange="saveIdleTimeout(this.value)" class="rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800">
+              <option value="0" ${(Number(state.idleTimeoutMin||0)===0)?'selected':''}>Off (Never)</option>
+              <option value="5" ${(Number(state.idleTimeoutMin||0)===5)?'selected':''}>5 Minutes</option>
+              <option value="15" ${(Number(state.idleTimeoutMin||0)===15)?'selected':''}>15 Minutes</option>
+              <option value="30" ${(Number(state.idleTimeoutMin||0)===30)?'selected':''}>30 Minutes</option>
+              <option value="60" ${(Number(state.idleTimeoutMin||0)===60)?'selected':''}>60 Minutes</option>
+            </select>
+          </div>
+        <button onclick="saveSec()" class="mt-4 w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 flex items-center justify-center gap-2 shadow"><i data-lucide="shield-check" class="w-4 h-4"></i> Save Passwords (Click Push to Sync)</button>
       </div>
     </div>
 
-    <!-- 4. Full Backup (Data + Icons) & Drive Sync -->
+    <!-- 4. Full Backup (Data + Icons) & Manual Drive Sync -->
     <div class="card-elev rounded-2xl overflow-hidden flex flex-col">
       <div class="hdr-bar text-white px-4 py-3 flex items-center gap-2 font-extrabold text-[14px]"><i data-lucide="database" class="w-4 h-4"></i><span>4. Backup, Drive Sync & Demo Data</span></div>
       <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
         <div class="rounded-2xl bg-blue-50 border border-blue-200 p-4 text-slate-700 space-y-1.5">
-          <div class="font-extrabold text-blue-900 flex items-center gap-1.5"><i data-lucide="cloud" class="w-4 h-4"></i> Full Backup (Data + All Custom Icons)</div>
-          <p class="leading-relaxed text-xs">Active Custom Icons: <b>${customCount}</b>. Google Drive syncs both <b>dual_finance_backup.json</b> and <b>dual_finance_icons.json</b> automatically when connected.</p>
+          <div class="font-extrabold text-blue-900 flex items-center gap-1.5"><i data-lucide="cloud" class="w-4 h-4"></i> Single Bundle Sync (Manual + Guarded)</div>
+          <p class="leading-relaxed text-xs">Active Custom Icons: <b>${customCount}</b>. All passwords (Master/Job/Trading), balances & transactions are bundled together inside <b>dual_finance_backup.json</b> with guarded manual sync enabled.</p>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button onclick="manualPullFromDrive()" class="rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-bold px-3 py-2.5 flex items-center justify-center gap-1.5 shadow"><i data-lucide="download-cloud" class="w-4 h-4"></i> Pull from Drive</button>
+          <button onclick="manualPushToDrive()" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-2.5 flex items-center justify-center gap-1.5 shadow"><i data-lucide="upload-cloud" class="w-4 h-4"></i> Push to Drive</button>
           <button onclick="exportFullBackup()" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-2.5 flex items-center justify-center gap-1.5 shadow"><i data-lucide="download" class="w-4 h-4"></i> Export Full Backup</button>
           <label class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-2.5 flex items-center justify-center gap-1.5 shadow cursor-pointer"><i data-lucide="upload" class="w-4 h-4"></i> Import Full Backup <input type="file" accept=".json" class="hidden" onchange="importFullBackup(event)" /></label>
-          <button onclick="syncIconsToDriveNow()" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-2.5 flex items-center justify-center gap-1.5 shadow sm:col-span-2"><i data-lucide="refresh-cw" class="w-4 h-4"></i> Sync Data & Icons to Google Drive Now</button>
           <button onclick="clearDemoData()" class="rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold px-3 py-2.5 flex items-center justify-center gap-1.5 shadow"><i data-lucide="trash-2" class="w-4 h-4"></i> Clear Demo Data</button>
-          <button onclick="restoreDemoData()" class="rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-bold px-3 py-2.5 flex items-center justify-center gap-1.5 shadow"><i data-lucide="rotate-ccw" class="w-4 h-4"></i> Load Demo Data</button>
+          <button onclick="restoreDemoData()" class="rounded-xl bg-slate-500 hover:bg-slate-600 text-white font-bold px-3 py-2.5 flex items-center justify-center gap-1.5 shadow"><i data-lucide="rotate-ccw" class="w-4 h-4"></i> Load Demo Data</button>
         </div>
       </div>
     </div>
 
-    <!-- 5. EVERY DASHBOARD ICON, LOGO & ELEMENT (Change / Reset) -->
+<!-- 5. Cards (Privacy-Safe) & NEFT / RTGS / Cheque Source Banks -->
+    <div class="card-elev rounded-2xl overflow-hidden flex flex-col lg:col-span-2">
+      <div class="hdr-bar text-white px-4 py-3 flex items-center justify-between font-extrabold text-[14px]">
+        <div class="flex items-center gap-2"><i data-lucide="credit-card" class="w-4 h-4"></i><span>5. Cards (Privacy-Safe) & NEFT / RTGS / Cheque Source Banks</span></div>
+        <span class="text-[11px] bg-white/20 px-2.5 py-0.5 rounded-full">Last 2–4 Digits Masked</span>
+      </div>
+      <div class="p-5 grid grid-cols-1 lg:grid-cols-3 gap-4">
+        ${[
+          ['debitCards', 'Debit Cards', 'dcLabel', 'dcBank', 'dcDigits', 'dcExp'],
+          ['creditCards', 'Credit Cards', 'ccLabel', 'ccBank', 'ccDigits', 'ccExp']
+        ].map(([kind, title, lId, bId, dId, eId]) => {
+          const list = (state.paymentInstruments && state.paymentInstruments[kind]) || [];
+          return `
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+              <div class="font-extrabold text-slate-800">${title}</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                <input id="${lId}" type="text" placeholder="कार्ड नाव / Card name" class="rounded-xl border bg-white px-3 py-2 font-semibold"/>
+                <select id="${bId}" class="rounded-xl border bg-white px-3 py-2 font-semibold">
+                  ${ACCOUNTS.filter(a => a !== 'Cash').map(a => `<option>${a}</option>`).join('')}
+                </select>
+                <input id="${dId}" type="password" inputmode="numeric" maxlength="4" placeholder="शेवटचे २-४ अंक" class="rounded-xl border bg-white px-3 py-2 font-semibold"/>
+                <input id="${eId}" type="text" maxlength="5" placeholder="Expiry MM/YY" class="rounded-xl border bg-white px-3 py-2 font-semibold"/>
+              </div>
+              <button type="button" onclick="addCardInstrument('${kind}','${lId}','${bId}','${dId}','${eId}')" class="w-full rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 text-xs">Save ${title}</button>
+              <div class="space-y-1.5">
+                ${list.length ? list.map((c, i) => `
+                  <div class="flex items-center justify-between bg-white border rounded-lg px-2.5 py-2 text-xs">
+                    <div>
+                      <div class="font-bold text-slate-800">${c.label} • <span class="text-blue-700">${maskCardLastDigits(c.lastDigits)}</span></div>
+                      <div class="text-[11px] text-slate-500">Bank: ${c.bank}${c.expiry ? ` • Exp: ${c.expiry}` : ''}</div>
+                    </div>
+                    <button type="button" onclick="removePaymentInstrument('${kind}',${i})" class="text-rose-600 font-bold">✕</button>
+                  </div>
+                `).join('') : `<div class="text-xs text-slate-400">अजून कार्ड जोडलेले नाही.</div>`}
+              </div>
+            </div>
+          `;
+        }).join('')}
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+          <div class="font-extrabold text-slate-800">NEFT / RTGS / Cheque Source Banks</div>
+          <div class="flex gap-2 text-xs">
+            <input id="inpSourceBank" type="text" placeholder="उदा. Bank of Maharashtra" class="flex-1 rounded-xl border bg-white px-3 py-2 font-semibold"/>
+            <button type="button" onclick="addPaymentInstrument('sourceBanks','inpSourceBank')" class="rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-2 text-xs">Add</button>
+          </div>
+          <div class="space-y-1.5">
+            ${((state.paymentInstruments && state.paymentInstruments.sourceBanks) || []).length
+              ? state.paymentInstruments.sourceBanks.map((item, i) => `
+                <div class="flex items-center justify-between bg-white border rounded-lg px-2.5 py-2 text-xs font-semibold">
+                  <span>${item}</span>
+                  <button type="button" onclick="removePaymentInstrument('sourceBanks',${i})" class="text-rose-600 font-bold">✕</button>
+                </div>
+              `).join('')
+              : `<div class="text-xs text-slate-400">अजून बँक जोडलेली नाही.</div>`}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. EVERY DASHBOARD ICON -->
     <div class="card-elev rounded-2xl overflow-hidden flex flex-col lg:col-span-2">
       <div class="hdr-bar text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 font-extrabold text-[14px]">
-        <div class="flex items-center gap-2"><i data-lucide="image" class="w-4 h-4"></i><span>5. Every Dashboard Logo, Icon & Graphic (Change / Reset • IndexedDB + Drive Sync)</span></div>
+        <div class="flex items-center gap-2"><i data-lucide="image" class="w-4 h-4"></i><span>6. Every Dashboard Logo, Icon & Graphic (Change / Reset • IndexedDB + Drive Sync)</span></div>
         <span class="text-[11px] bg-emerald-400/25 border border-emerald-200/50 text-emerald-100 px-2.5 py-0.5 rounded-full">Active Custom Slots: ${customCount}</span>
       </div>
       <div class="p-5 grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <!-- Banks -->
         <div class="space-y-2.5">
           <div class="text-xs font-extrabold text-slate-500 uppercase tracking-wide mb-2">Bank & Cash Logos</div>
           ${ACCOUNTS.map(a => slotRowHtml('bank_' + a, a, bankLogo(a))).join('')}
         </div>
-
-        <!-- Primary KPIs -->
         <div class="space-y-2.5">
           <div class="text-xs font-extrabold text-slate-500 uppercase tracking-wide mb-2">Primary KPI Icons</div>
           ${[
-            ['pocket', 'Monthly Income (Job)'],
-            ['payout', 'Monthly PayOut (Trading)'],
-            ['basket', 'Monthly Expenses (Job)'],
-            ['coins', 'Monthly Expenses (Trading)'],
-            ['piggy', 'Net Savings (Job)'],
-            ['trophy', 'Net Savings (Trading)'],
-            ['percent', 'Savings Rate']
+            ['pocket', 'Monthly Income (Job)'],['payout', 'Monthly PayOut (Trading)'],
+            ['basket', 'Monthly Expenses (Job)'],['coins', 'Monthly Expenses (Trading)'],
+            ['piggy', 'Net Savings (Job)'],['trophy', 'Net Savings (Trading)'],['percent', 'Savings Rate']
           ].map(([k, label]) => slotRowHtml('kpi_' + k, label, `<div class="scale-75 origin-left -mr-2">${kpiIcon(k)}</div>`)).join('')}
         </div>
-
-        <!-- Sub-KPI Cards -->
         <div class="space-y-2.5 lg:col-span-2 pt-2 border-t border-slate-200">
           <div class="text-xs font-extrabold text-slate-500 uppercase tracking-wide mb-2">Sub-KPI Card Icons</div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-            ${[
-              ['sub_fytd_inc', 'Sub-KPI: FYTD Income', '📅'],
-              ['sub_fytd_exp', 'Sub-KPI: FYTD Expenses', '👛'],
-              ['sub_life_inc', 'Sub-KPI: Lifetime Income', '🏆'],
-              ['sub_life_fam', 'Sub-KPI: Lifetime Family Support', '👥']
-            ].map(([key, label, fb]) => slotRowHtml(key, label, `<span class="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center text-base shrink-0">${fb}</span>`)).join('')}
+            ${[['sub_fytd_inc','Sub-KPI: FYTD Income','📅'],['sub_fytd_exp','Sub-KPI: FYTD Expenses','👛'],['sub_life_inc','Sub-KPI: Lifetime Income','🏆'],['sub_life_fam','Sub-KPI: Lifetime Family Support','👥']].map(([key, label, fb]) => slotRowHtml(key, label, `<span class="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center text-base shrink-0">${fb}</span>`)).join('')}
           </div>
         </div>
-
-        <!-- Sidebar Menu Icons (All 8) -->
         <div class="space-y-2.5 lg:col-span-2 pt-2 border-t border-slate-200">
           <div class="text-xs font-extrabold text-slate-500 uppercase tracking-wide mb-2">Sidebar Menu Icons (All 8)</div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-            ${[
-              ['nav_dashboard', 'Menu: Dashboard', '🏠'],
-              ['nav_quickEntry', 'Menu: Quick Entry', '⚡'],
-              ['nav_transactions', 'Menu: Transactions', '📋'],
-              ['nav_selfTransfer', 'Menu: Self Transfer', '🔁'],
-              ['nav_borrowedLent', 'Menu: Borrowed & Lent', '🤝'],
-              ['nav_bills', 'Menu: Bills & Subscriptions', '📅'],
-              ['nav_setup', 'Menu: Setup & Accounts', '⚙️'],
-              ['nav_help', 'Menu: Read Me / Help', '❓']
-            ].map(([key, label, fb]) => slotRowHtml(key, label, `<span class="w-8 h-8 rounded-lg bg-slate-900 text-amber-300 flex items-center justify-center text-xs shrink-0">${fb}</span>`)).join('')}
+            ${[['nav_dashboard','Menu: Dashboard','🏠'],['nav_quickEntry','Menu: Quick Entry','⚡'],['nav_transactions','Menu: Transactions','📋'],['nav_selfTransfer','Menu: Self Transfer','🔁'],['nav_borrowedLent','Menu: Borrowed & Lent','🤝'],['nav_bills','Menu: Bills & Subscriptions','📅'],['nav_setup','Menu: Setup & Accounts','⚙️'],['nav_help','Menu: Read Me / Help','❓']].map(([key, label, fb]) => slotRowHtml(key, label, `<span class="w-8 h-8 rounded-lg bg-slate-900 text-amber-300 flex items-center justify-center text-xs shrink-0">${fb}</span>`)).join('')}
           </div>
         </div>
-
-        <!-- Brand, AI Assistants, Panel Headers & Bottom Art -->
         <div class="space-y-2.5 lg:col-span-2 pt-2 border-t border-slate-200">
           <div class="text-xs font-extrabold text-slate-500 uppercase tracking-wide mb-2">Brand, AI Assistants, Panel Headers & Graphics</div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-            ${[
-              ['brand_trading', 'Sidebar & Header Logo: Trading Finance', '📈'],
-              ['brand_job', 'Sidebar & Header Logo: Job Finance', '💼'],
-              ['art_trading', 'Sidebar Bottom Graphic: Trading Candles', '🕯️'],
-              ['art_job', 'Sidebar Bottom Graphic: Job Vault', '🏦'],
-              ['ai_bot_trading', 'AI Assistant Graphic: Trading', '🤖'],
-              ['ai_bot_job', 'AI Assistant Graphic: Job', '🤖'],
-              ['panel_ai_badge', 'AI Card Header Icon', '🤖'],
-              ['panel_payout_trophy', 'Sidebar Last PayOut Trophy', '🏆'],
-              ['panel_trend', 'Card Icon: Income vs Expenses Trend', '📈'],
-              ['panel_accounts', 'Card Icon: Account Balances', '🏛'],
-              ['panel_total_funds', 'Card Icon: Total Available Funds', '💼'],
-              ['panel_donut', 'Card Icon: Expense Breakdown', '🕒'],
-              ['panel_recent', 'Card Icon: Recent Trades / Transactions', '📋'],
-              ['panel_insights', 'Card Icon: Smart Insights', '💡'],
-              ['panel_quick', 'Card Icon: Quick Actions', '⚡']
-            ].map(([key, label, fb]) => slotRowHtml(key, label, `<span class="w-8 h-8 rounded-lg bg-slate-900 text-amber-300 flex items-center justify-center text-xs shrink-0">${fb}</span>`)).join('')}
+            ${[['brand_trading','Sidebar & Header Logo: Trading Finance','📈'],['brand_job','Sidebar & Header Logo: Job Finance','💼'],['art_trading','Sidebar Bottom Graphic: Trading Candles','🕯️'],['art_job','Sidebar Bottom Graphic: Job Vault','🏦'],['ai_bot_trading','AI Assistant Graphic: Trading','🤖'],['ai_bot_job','AI Assistant Graphic: Job','🤖'],['panel_ai_badge','AI Card Header Icon','🤖'],['panel_payout_trophy','Sidebar Last PayOut Trophy','🏆'],['panel_trend','Card Icon: Income vs Expenses Trend','📈'],['panel_accounts','Card Icon: Account Balances','🏛'],['panel_total_funds','Card Icon: Total Available Funds','💼'],['panel_donut','Card Icon: Expense Breakdown','🕒'],['panel_recent','Card Icon: Recent Trades / Transactions','📋'],['panel_insights','Card Icon: Smart Insights','💡'],['panel_quick','Card Icon: Quick Actions','⚡']].map(([key, label, fb]) => slotRowHtml(key, label, `<span class="w-8 h-8 rounded-lg bg-slate-900 text-amber-300 flex items-center justify-center text-xs shrink-0">${fb}</span>`)).join('')}
           </div>
         </div>
-
-        <!-- Smart Insights & Quick Actions -->
         <div class="space-y-2.5 lg:col-span-2 pt-2 border-t border-slate-200">
           <div class="text-xs font-extrabold text-slate-500 uppercase tracking-wide mb-2">Smart Insights & Quick Action Buttons</div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-            ${[
-              ['insight_trade_payout', 'Trading Insight: PayOut Received', '📈'],
-              ['insight_trade_income', 'Trading Insight: Total Income', 'i'],
-              ['insight_trade_withdraw', 'Trading Insight: Biggest Withdrawal', '★'],
-              ['insight_job_expenses', 'Job Insight: Monthly Expenses', '📈'],
-              ['insight_job_savings', 'Job Insight: Family & Net Savings', '🐷'],
-              ['insight_job_rate', 'Job Insight: Savings Rate', '★'],
-              ['action_add', 'Quick Action: Add Transaction', '+'],
-              ['action_bill', 'Quick Action: Add Bill Payment', '📅'],
-              ['action_reports', 'Quick Action: View Reports', '📊']
-            ].map(([key, label, fb]) => slotRowHtml(key, label, `<span class="w-8 h-8 rounded-lg bg-slate-900 text-amber-300 font-black flex items-center justify-center text-xs shrink-0">${fb}</span>`)).join('')}
+            ${[['insight_trade_payout','Trading Insight: PayOut Received','📈'],['insight_trade_income','Trading Insight: Total Income','i'],['insight_trade_withdraw','Trading Insight: Biggest Withdrawal','★'],['insight_job_expenses','Job Insight: Monthly Expenses','📈'],['insight_job_savings','Job Insight: Family & Net Savings','🐷'],['insight_job_rate','Job Insight: Savings Rate','★'],['action_add','Quick Action: Add Transaction','+'],['action_bill','Quick Action: Add Bill Payment','📅'],['action_reports','Quick Action: View Reports','📊']].map(([key, label, fb]) => slotRowHtml(key, label, `<span class="w-8 h-8 rounded-lg bg-slate-900 text-amber-300 font-black flex items-center justify-center text-xs shrink-0">${fb}</span>`)).join('')}
           </div>
         </div>
       </div>
     </div>
 
-    <!-- 6. Slogans, Quotes & Lock Screen Welcome -->
+    <!-- 7. Slogans -->
     <div class="card-elev rounded-2xl overflow-hidden flex flex-col lg:col-span-2">
       <div class="hdr-bar text-white px-4 py-3 flex items-center justify-between font-extrabold text-[14px]">
-        <div class="flex items-center gap-2"><i data-lucide="message-square-quote" class="w-4 h-4"></i><span>6. Slogans, Sidebar Quotes & Lock Screen Welcome</span></div>
+        <div class="flex items-center gap-2"><i data-lucide="message-square-quote" class="w-4 h-4"></i><span>7. Slogans, Sidebar Quotes & Lock Screen Welcome</span></div>
         <span class="text-[11px] bg-white/20 px-2.5 py-0.5 rounded-full">Change & Reset</span>
       </div>
       <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1785,38 +2847,146 @@ function renderSetup() {
         }).join('')}
       </div>
     </div>
+
+    <!-- 8. Multi-Account Reconciliation (#10) & JSON Health Check (#17) -->
+    <div class="card-elev rounded-2xl overflow-hidden flex flex-col lg:col-span-2">
+      <div class="hdr-bar text-white px-4 py-3 flex items-center justify-between font-extrabold text-[14px]">
+        <div class="flex items-center gap-2"><i data-lucide="check-square" class="w-4 h-4"></i><span>8. Account Reconciliation (Statement vs App Balance) & Backup Health Check</span></div>
+        <span class="text-[11px] bg-white/20 px-2.5 py-0.5 rounded-full">Reconcile</span>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          ${(() => {
+            const bals = getAccountBalances(state.activeWorkspace);
+            return ACCOUNTS.map(acc => {
+              const rec = (state.reconciliations && state.reconciliations[acc]) || { statementBal: bals[acc], date: 'Not reconciled' };
+              const diff = Number(rec.statementBal || 0) - Number(bals[acc] || 0);
+              return `
+                <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div class="font-extrabold text-slate-800">${acc}</div>
+                    <div class="text-xs text-slate-500">App: <b>${fmtINR(bals[acc])}</b> • Diff: <b class="${diff===0?'text-emerald-600':'text-rose-600'}">${fmtINR(diff)}</b></div>
+                    <div class="text-[11px] text-slate-400">Last: ${rec.date || 'Never'}</div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <input id="rec_${acc.replace(/\s/g,'_')}" type="number" value="${rec.statementBal ?? bals[acc]}" class="w-28 rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-right font-bold"/>
+                    <button onclick="saveReconciliation('${acc}')" class="rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-1.5 text-xs">Mark OK</button>
+                  </div>
+                </div>
+              `;
+            }).join('');
+          })()}
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200">
+          <div id="schemaHealthReport" class="text-xs font-bold text-slate-600">Backup Schema Health: Ready to verify.</div>
+          <button onclick="runSchemaHealthCheck()" class="rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold px-4 py-2 text-xs">Run JSON Schema Health Check</button>
+        </div>
+      </div>
+    </div>
   </div>`;
+}
+function saveReconciliation(acc) {
+  const el = document.getElementById('rec_' + acc.replace(/\s/g, '_'));
+  const val = el ? Number(el.value) || 0 : 0;
+  state.reconciliations = state.reconciliations || {};
+  state.reconciliations[acc] = { statementBal: val, date: todayISO() };
+  saveState(true);
+  renderAll();
+  toast(`${acc} reconciled for ${todayISO()}!`);
+}
+function runSchemaHealthCheck() {
+  const issues = [];
+  if (!state.security?.master?.pass || !state.security?.job?.pass || !state.security?.trading?.pass) issues.push('Missing Tier password');
+  if (!Array.isArray(state.job?.transactions) || !Array.isArray(state.trading?.transactions)) issues.push('Transactions array invalid');
+  if (!state.meta?.updatedAt) issues.push('Missing meta.updatedAt');
+  const el = document.getElementById('schemaHealthReport');
+  if (el) {
+    el.className = issues.length ? 'text-xs font-extrabold text-rose-600' : 'text-xs font-extrabold text-emerald-700';
+    el.textContent = issues.length ? 'Health Check Failed: ' + issues.join(', ') : `Healthy (Schema v${state.meta?.schemaVersion || 8}, Rev ${state.meta?.revision || 0}, Job Tx: ${state.job.transactions.length}, Trade Tx: ${state.trading.transactions.length})`;
+  }
+  toast(issues.length ? 'Schema issues found!' : 'Backup Schema Health: OK!');
+}
+
+function maskCardLastDigits(digits) {
+  const clean = String(digits || '').replace(/\D/g, '').slice(-4);
+  return clean ? '•••• ' + clean : '••••';
+}
+
+function addCardInstrument(kind, labelId, bankId, digitsId, expId) {
+  const label = (document.getElementById(labelId)?.value || '').trim();
+  const bank = (document.getElementById(bankId)?.value || '').trim();
+  const rawDigits = (document.getElementById(digitsId)?.value || '').replace(/\D/g, '').slice(0, 4);
+  const expiry = (document.getElementById(expId)?.value || '').trim();
+
+  if (!label && !rawDigits) { toast('कृपया कार्डचे नाव किंवा शेवटचे अंक टाका.'); return; }
+  if (rawDigits && (rawDigits.length < 2 || rawDigits.length > 4)) {
+    toast('प्रायव्हसीसाठी फक्त शेवटचे २ ते ४ अंक टाका.');
+    return;
+  }
+  if (expiry && !/^(0[1-9]|1[0-2])\/\d{2}$/.test(expiry)) {
+    toast('Expiry MM/YY फॉरमॅटमध्ये टाका (उदा. 08/29).');
+    return;
+  }
+
+  state.paymentInstruments = state.paymentInstruments || { debitCards: [], creditCards: [], sourceBanks: [] };
+  state.paymentInstruments[kind] = state.paymentInstruments[kind] || [];
+  state.paymentInstruments[kind].push({
+    id: 'CRD-' + Date.now(),
+    label: label || (kind === 'debitCards' ? 'Debit Card' : 'Credit Card'),
+    bank: bank || 'Bank',
+    lastDigits: rawDigits,
+    expiry
+  });
+  saveState(true);
+  renderAll();
+  toast('Card saved safely (masked)!');
+}
+
+function addPaymentInstrument(kind, inputId) {
+  const inp = document.getElementById(inputId);
+  const val = (inp?.value || '').trim();
+  if (!val) { toast('कृपया नाव टाका.'); return; }
+  state.paymentInstruments = state.paymentInstruments || { debitCards: [], creditCards: [], sourceBanks: [] };
+  state.paymentInstruments[kind] = state.paymentInstruments[kind] || [];
+  if (!state.paymentInstruments[kind].includes(val)) state.paymentInstruments[kind].push(val);
+  saveState(true);
+  renderAll();
+  toast('Added!');
+}
+
+function removePaymentInstrument(kind, idx) {
+  const arr = state.paymentInstruments?.[kind];
+  if (!Array.isArray(arr)) return;
+  arr.splice(idx, 1);
+  saveState(true);
+  renderAll();
+  toast('Removed!');
 }
 
 async function uploadSlotIcon(e, slotKey) {
-  const f = e.target.files[0];
-  if (!f) return;
+  const f = e.target.files[0]; if (!f) return;
   toast('Saving icon to IndexedDB...');
   try {
     await saveIconBlobToIDB(slotKey, f);
     renderAll();
-    autoSyncIconsDriveQuiet();
-    toast(`${slotKey} updated (${formatMB(f.size)})!`);
-  } catch (err) {
-    toast('Could not save icon to IndexedDB.');
-  }
+    toast(`${slotKey} updated (${formatMB(f.size)})! Click Push to sync.`);
+  } catch (err) { toast('Could not save icon to IndexedDB.'); }
 }
 
 async function resetSlotIcon(slotKey) {
   await deleteIconFromIDB(slotKey);
   renderAll();
-  autoSyncIconsDriveQuiet();
   toast(`${slotKey} reset to default!`);
 }
 
-function saveLockWelcome(){state.lockWelcome=(document.getElementById('inpLockWelcome')?.value||'').trim()||'Welcome back, Owner!';saveState();autoSyncDriveQuiet();applyLockTexts();toast('Lock welcome updated!');}
-function resetLockWelcome(){state.lockWelcome='Welcome back, Owner!';saveState();autoSyncDriveQuiet();applyLockTexts();renderAll();toast('Lock welcome reset!');}
-function saveLockSlogan(){state.lockSlogan=(document.getElementById('inpLockSlogan')?.value||'').trim()||'Discipline • Capital • Growth';saveState();autoSyncDriveQuiet();applyLockTexts();toast('Lock slogan updated!');}
-function resetLockSlogan(){state.lockSlogan='Discipline • Capital • Growth';saveState();autoSyncDriveQuiet();applyLockTexts();renderAll();toast('Lock slogan reset!');}
-function saveTagline(wsKey, inpId){const v=(document.getElementById(inpId)?.value||'').trim();state.customTaglines=state.customTaglines||{};if(v)state.customTaglines[wsKey]=v;else delete state.customTaglines[wsKey];saveState();autoSyncDriveQuiet();renderChrome();toast('Tagline updated!');}
-function resetTagline(wsKey){if(state.customTaglines&&state.customTaglines[wsKey])delete state.customTaglines[wsKey];saveState();autoSyncDriveQuiet();renderAll();toast('Tagline reset to default!');}
-function saveQuote(wsKey, inpId){const v=(document.getElementById(inpId)?.value||'').trim();state.customQuotes=state.customQuotes||{};if(v)state.customQuotes[wsKey]=v;else delete state.customQuotes[wsKey];saveState();autoSyncDriveQuiet();renderChrome();toast('Sidebar quote updated!');}
-function resetQuote(wsKey){if(state.customQuotes&&state.customQuotes[wsKey])delete state.customQuotes[wsKey];saveState();autoSyncDriveQuiet();renderAll();toast('Sidebar quote reset to default!');}
+function saveLockWelcome(){state.lockWelcome=(document.getElementById('inpLockWelcome')?.value||'').trim()||'Welcome back, Owner!';saveState(true);applyLockTexts();toast('Lock welcome updated!');}
+function resetLockWelcome(){state.lockWelcome='Welcome back, Owner!';saveState(true);applyLockTexts();renderAll();toast('Lock welcome reset!');}
+function saveLockSlogan(){state.lockSlogan=(document.getElementById('inpLockSlogan')?.value||'').trim()||'Discipline • Capital • Growth';saveState(true);applyLockTexts();toast('Lock slogan updated!');}
+function resetLockSlogan(){state.lockSlogan='Discipline • Capital • Growth';saveState(true);applyLockTexts();renderAll();toast('Lock slogan reset!');}
+function saveTagline(wsKey, inpId){const v=(document.getElementById(inpId)?.value||'').trim();state.customTaglines=state.customTaglines||{};if(v)state.customTaglines[wsKey]=v;else delete state.customTaglines[wsKey];saveState(true);renderChrome();toast('Tagline updated!');}
+function resetTagline(wsKey){if(state.customTaglines&&state.customTaglines[wsKey])delete state.customTaglines[wsKey];saveState(true);renderAll();toast('Tagline reset to default!');}
+function saveQuote(wsKey, inpId){const v=(document.getElementById(inpId)?.value||'').trim();state.customQuotes=state.customQuotes||{};if(v)state.customQuotes[wsKey]=v;else delete state.customQuotes[wsKey];saveState(true);renderChrome();toast('Sidebar quote updated!');}
+function resetQuote(wsKey){if(state.customQuotes&&state.customQuotes[wsKey])delete state.customQuotes[wsKey];saveState(true);renderAll();toast('Sidebar quote reset to default!');}
 
 async function upAvatar(e){
   const f=e.target.files[0]; if(!f) return;
@@ -1824,297 +2994,308 @@ async function upAvatar(e){
   renderChrome();
   const prev=document.getElementById('setupAvatarPreview');
   if(prev) prev.src=getSlotImage('profile_avatar');
-  autoSyncIconsDriveQuiet();
-  toast('Photo updated in IndexedDB!');
+  toast('Photo updated in IndexedDB! Click Push to sync.');
 }
-function saveProfile(){state.profile.name=pName.value.trim()||'Owner';saveState();autoSyncDriveQuiet();renderChrome();toast('Profile saved!');}
-function saveSec(){state.security.master={user:mU.value.trim(),pass:mP.value};state.security.job={user:jU.value.trim(),pass:jP.value};state.security.trading={user:tU.value.trim(),pass:tP.value};saveState();autoSyncDriveQuiet();renderChrome();toast('Passwords updated!');}
-function clearDemoData(){if(!confirm('Clear all demo transactions & balances?'))return;state.sharedTransfers=[];state.job=emptyWorkspace();state.trading=emptyWorkspace();saveState();renderAll();toast('Cleared!');}
-function restoreDemoData(){state=defaultState(true);saveState();renderAll();toast('Demo loaded!');}
+function saveProfile(){state.profile.name=pName.value.trim()||'Owner';saveState(true);renderChrome();toast('Profile saved locally!');}
+function saveSec(){
+  state.security.master={user:mU.value.trim(),pass:mP.value};
+  state.security.job={user:jU.value.trim(),pass:jP.value};
+  state.security.trading={user:tU.value.trim(),pass:tP.value};
+  saveState(true);
+  renderChrome();
+  toast('Passwords updated locally! Click Push to save them to Google Drive.');
+}
+function clearDemoData(){if(!confirm('Clear all demo transactions & balances?'))return;state.sharedTransfers=[];const eJob=emptyWorkspace(),eTrade=emptyWorkspace();eTrade.openingBalances={...eJob.openingBalances};state.job=eJob;state.trading=eTrade;saveState(true);renderAll();toast('Cleared!');}
+function restoreDemoData(){state=defaultState(true);saveState(true);renderAll();toast('Demo loaded!');}
+
+function jumpToHelpSection(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 
 function renderHelp() {
-  const sections = [
-    {
-      num: '1',
-      title: '3-Tier Security & Dual Workspaces',
-      titleMr: '३-स्तरीय सुरक्षा आणि दोन स्वतंत्र कार्यक्षेत्रे',
-      icon: 'shield-check',
-      color: 'blue',
-      en: [
-        '<b>Tier 1 — Master Vault:</b> First lock screen (Default: <code>admin</code> / <code>1234</code>). Also used as the master password to unlock Opening Balances.',
-        '<b>Tier 2 — Job Finance Vault:</b> Independent lock (Default: <code>job</code> / <code>1234</code>) for salary, daily expenses, savings, donut breakdown, and family support.',
-        '<b>Tier 3 — Trading Finance Vault:</b> Independent lock (Default: <code>trade</code> / <code>1234</code>) for payouts, profit withdrawals, trading capital, and account balances.',
-        'You can change all usernames and passwords anytime under <b>Setup & Accounts → Section 3</b>.'
-      ],
-      mr: [
-        '<b>Tier 1 — Master Vault:</b> पहिली लॉक स्क्रीन (डिफॉल्ट: <code>admin</code> / <code>1234</code>). Opening Balance एडिट करण्यासाठी अनलॉक करतानाही हाच पासवर्ड लागतो.',
-        '<b>Tier 2 — Job Finance Vault:</b> पगार, दैनंदिन खर्च, बचत, डोनट चार्ट आणि फॅमिली सपोर्ट ट्रॅक करण्यासाठी स्वतंत्र लॉक (डिफॉल्ट: <code>job</code> / <code>1234</code>).',
-        '<b>Tier 3 — Trading Finance Vault:</b> ट्रेडिंग पेआऊट्स, प्रॉफिट विथड्रॉअल आणि कॅपिटलसाठी स्वतंत्र लॉक (डिफॉल्ट: <code>trade</code> / <code>1234</code>).',
-        '<b>Setup & Accounts → Section 3</b> मधून तुम्ही तीनही लॉकचे युझरनेम व पासवर्ड कधीही बदलू शकता.'
-      ]
-    },
-    {
-      num: '2',
-      title: 'Dashboard — Cards, Charts & Panels',
-      titleMr: 'डॅशबोर्ड — सर्व कार्ड्स, चार्ट्स आणि पॅनेल्स',
-      icon: 'layout-dashboard',
-      color: 'emerald',
-      en: [
-        '<b>Primary KPI Cards:</b> Monthly Income/PayOut, Monthly Expenses, Net Savings (<code>Income − Expenses − Family Support</code>), and Savings Rate %.',
-        '<b>Sub-KPI Cards:</b> FYTD Income, FYTD Expenses, Lifetime Income, and Lifetime Family Support.',
-        '<b>Income vs Expenses Trend (6M/12M):</b> Interactive line chart comparing monthly inflows against expenses with live rupee labels.',
-        '<b>Account Balances (All 4 Accounts):</b> Real-time balance across <code>Axis Bank</code>, <code>HDFC Bank</code>, <code>Bank of Maharashtra</code>, and <code>Cash</code> plus Total Available Funds.',
-        '<b>Expense Breakdown Donut (Job):</b> Category-wise visual breakdown of expenses with total displayed in the center.',
-        '<b>Last PayOut Box (Trading Sidebar):</b> Automatically highlights your most recent PayOut Received amount, date, and bank account.',
-        '<b>AI Assistant, Smart Insights & Quick Actions:</b> Automated savings feedback and one-click shortcuts to Add Transaction, Add Bill Payment, and View Reports.',
-        '<b>Language Switcher (EN / मराठी):</b> Instantly switch UI labels between English and Marathi from the top header.'
-      ],
-      mr: [
-        '<b>मुख्य KPI कार्ड्स:</b> मासिक उत्पन्न/पेआऊट, मासिक खर्च, निव्वळ बचत (<code>उत्पन्न − खर्च − फॅमिली सपोर्ट</code>) आणि बचत दर (%).',
-        '<b>Sub-KPI कार्ड्स:</b> या आर्थिक वर्षातील (FYTD) एकूण उत्पन्न, खर्च, Lifetime Income आणि Lifetime Family Support.',
-        '<b>Income vs Expenses Trend (6M/12M):</b> ६ किंवा १२ महिन्यांच्या उत्पन्न आणि खर्चाची तुलना करणारा लाईन चार्ट.',
-        '<b>Account Balances (चारही खाती):</b> <code>Axis Bank</code>, <code>HDFC Bank</code>, <code>Bank of Maharashtra</code> आणि <code>Cash</code> मधील चालू बॅलन्स व एकूण उपलब्ध रक्कम.',
-        '<b>Expense Breakdown Donut (Job):</b> कोणत्या कॅटेगरीत किती खर्च झाला याचा डोनट चार्ट आणि मध्यभागी एकूण खर्च.',
-        '<b>Last PayOut Box (Trading Sidebar):</b> शेवटचा मिळालेला ट्रेडिंग पेआऊट, तारीख आणि बँक खाते आपोआप दाखवते.',
-        '<b>AI Assistant, Smart Insights व Quick Actions:</b> आर्थिक स्थितीवर आधारित त्वरित माहिती आणि एका क्लिकवर व्यवहार, बिल किंवा रिपोर्ट उघडण्याची सोय.',
-        '<b>भाषा बदल (EN / मराठी):</b> वरच्या हेडरमधून कधीही इंग्लिश किंवा मराठी भाषा निवडता येते.'
-      ]
-    },
-    {
-      num: '3',
-      title: 'Quick Entry (Adding Transactions)',
-      titleMr: 'क्विक एंट्री (नवीन व्यवहार नोंदवणे)',
-      icon: 'zap',
-      color: 'amber',
-      en: [
-        'Record <code>Income</code>, <code>PayOut Received</code>, <code>Profit Withdrawal</code>, <code>Expense</code>, or <code>Family Support</code> in seconds.',
-        'Select Date, Type, Category, Person (optional for Family Support), Account, Payment Method (<code>UPI</code>, <code>Bank Transfer</code>, <code>Card</code>, <code>Cash</code>, etc.), Amount, Description, and Notes.',
-        'Every saved entry immediately updates KPIs, charts, Recent Transactions, and your bank/cash balances.'
-      ],
-      mr: [
-        '<code>Income</code>, <code>PayOut Received</code>, <code>Profit Withdrawal</code>, <code>Expense</code> किंवा <code>Family Support</code> काही सेकंदांत नोंदवा.',
-        'तारीख, प्रकार, कॅटेगरी, व्यक्ती (ऐच्छिक), बँक खाते, पेमेंट पद्धत (<code>UPI</code>, <code>Bank Transfer</code>, <code>Card</code>, <code>Cash</code> इ.), रक्कम, वर्णन आणि नोट्स भरा.',
-        'एंट्री सेव्ह करताच डॅशबोर्डवरील सर्व कार्ड्स, चार्ट्स, Recent Transactions आणि बँक बॅलन्स आपोआप अपडेट होतात.'
-      ]
-    },
-    {
-      num: '4',
-      title: 'Transactions, Custom Filter, Excel & PDF Export',
-      titleMr: 'ट्रान्झॅक्शन, कस्टम फिल्टर आणि Excel / PDF डाउनलोड',
-      icon: 'file-spreadsheet',
-      color: 'purple',
-      en: [
-        'View all entries of the active workspace in a clean table with delete option.',
-        '<b>Month / Preset Filter:</b> Quickly choose <code>All Transactions</code> or any specific month (e.g., <code>2026-11</code>).',
-        '<b>Custom Date Range:</b> Select any <b>From Date</b> and <b>To Date</b> and click <b>Apply Range</b>.',
-        '<b>Live Summary Chips:</b> Displays Total Income/PayOut, Total Expense/Support, and Net Amount strictly for the filtered period.',
-        '<b>Export Excel (<code>.xlsx</code>):</b> Downloads a spreadsheet of only the filtered rows plus summary totals (with automatic CSV fallback if offline).',
-        '<b>Export PDF (<code>.pdf</code>):</b> Generates a clean landscape statement with workspace name, selected date range, summary totals, and transaction table.'
-      ],
-      mr: [
-        'सध्याच्या वर्कस्पेसचे सर्व व्यवहार एकाच टेबलमध्ये पाहता व गरज पडल्यास डिलीट करता येतात.',
-        '<b>Month / Preset फिल्टर:</b> <code>All Transactions</code> किंवा कोणताही ठराविक महिना (उदा. <code>2026-11</code>) एका क्लिकवर निवडा.',
-        '<b>Custom Date Range:</b> तुम्हाला हवी ती <b>From Date</b> आणि <b>To Date</b> निवडून <b>Apply Range</b> वर क्लिक करा.',
-        '<b>Summary Chips:</b> निवडलेल्या कालावधीतील एकूण उत्पन्न, एकूण खर्च आणि निव्वळ रक्कम लगेच वर दिसते.',
-        '<b>Export Excel (<code>.xlsx</code>):</b> फक्त निवडलेल्या तारीख/महिन्याचेच ट्रान्झॅक्शन आणि शेवटी Total असलेली स्प्रेडशीट फाइल डाउनलोड होते.',
-        '<b>Export PDF (<code>.pdf</code>):</b> वर्कस्पेस नाव, तारीख, एकूण सारांश आणि स्वच्छ टेबल असलेले PDF स्टेटमेंट थेट डाउनलोड होते.'
-      ]
-    },
-    {
-      num: '5',
-      title: 'Self Transfer (Shared Transfers)',
-      titleMr: 'सेल्फ ट्रान्सफर (शेअर्ड ट्रान्सफर)',
-      icon: 'repeat',
-      color: 'indigo',
-      en: [
-        'Move funds between your own accounts (e.g., <code>Axis Bank</code> → <code>HDFC Bank</code> or ATM cash withdrawal to <code>Cash</code>).',
-        'Self transfers are <b>Shared & Synced Once</b> across both Job and Trading workspaces so total funds are never double-counted.',
-        'Source and destination accounts cannot be the same.'
-      ],
-      mr: [
-        'स्वतःच्या एका खात्यातून दुसऱ्या खात्यात पैसे ट्रान्सफर करण्यासाठी (उदा. <code>Axis Bank</code> → <code>HDFC Bank</code> किंवा ATM मधून <code>Cash</code> काढणे).',
-        'हे ट्रान्सफर दोन्ही वर्कस्पेसमध्ये <b>एकदाच सिंक</b> होतात, त्यामुळे तुमची एकूण रक्कम (Total Funds) कधीही डबल काउंट होत नाही.',
-        'पैसे पाठवणारे आणि स्वीकारणारे खाते एकच असू शकत नाही.'
-      ]
-    },
-    {
-      num: '6',
-      title: 'Borrowed & Lent (Personal Ledger)',
-      titleMr: 'उधार व देणे-घेणे (Borrowed & Lent)',
-      icon: 'handshake',
-      color: 'teal',
-      en: [
-        'Track money with family or friends using 4 activities: <code>I Borrowed</code> (adds to account), <code>I Returned</code> (deducts), <code>I Lent</code> (deducts), and <code>Received Back</code> (adds).',
-        'Keeps personal lending separate from your normal income and expense KPIs while keeping bank balances 100% accurate.'
-      ],
-      mr: [
-        'नातेवाईक किंवा मित्रांसोबतचे देणे-घेणे ४ प्रकारांत नोंदवा: <code>I Borrowed</code> (पैसे घेतले — खात्यात जमा), <code>I Returned</code> (परत केले — वजा), <code>I Lent</code> (दिले — वजा), <code>Received Back</code> (परत मिळाले — जमा).',
-        'यामुळे तुमचे उत्पन्न व खर्चाचे आकडे न बिघडता बँक बॅलन्स १००% अचूक राहतो.'
-      ]
-    },
-    {
-      num: '7',
-      title: 'Bills & Subscriptions',
-      titleMr: 'बिले व सबस्क्रिप्शन',
-      icon: 'calendar-check',
-      color: 'rose',
-      en: [
-        'Categorized list covering Household Bills, Mobile & Internet, OTT & Digital Subscriptions, Insurance, Education, Vehicle & Travel, Bank Charges, and Other Bills.',
-        'Saving a regular bill automatically posts an <code>Expense</code> transaction under <code>Bills & Recharge</code>.',
-        '<b>Double-Count Protection:</b> <code>Credit Card Bill</code> and <code>Vehicle Loan EMI</code> are recorded in the Bills log without creating a duplicate expense transaction.'
-      ],
-      mr: [
-        'घरगुती बिले, मोबाईल/इंटरनेट, OTT सबस्क्रिप्शन, विमा, शिक्षण, वाहन व इतर बिलांसाठी स्वतंत्र विभाग दिले आहेत.',
-        'सामान्य बिल सेव्ह करताच ते आपोआप <code>Bills & Recharge</code> या कॅटेगरीत खर्चाची एन्ट्री म्हणून जोडले जाते.',
-        '<b>डबल-काउंटिंग टाळण्यासाठी:</b> <code>Credit Card Bill</code> आणि <code>Vehicle Loan EMI</code> फक्त बिलांच्या यादीत सेव्ह होतात, त्यांची दुबार खर्चाची नोंद होत नाही.'
-      ]
-    },
-    {
-      num: '8',
-      title: 'Setup & Accounts — Security, Icons & Branding',
-      titleMr: 'सेटअप व खाती — सुरक्षा, आयकॉन्स आणि ब्रँडिंग',
-      icon: 'settings',
-      color: 'slate',
-      en: [
-        '<b>1. Opening Balances (Password Locked):</b> No date label is shown. Once you click <b>Save Opening Balances (Auto-Lock)</b>, fields lock automatically. To edit again later, click <b>Unlock to Edit</b> and enter your <b>Master Password</b>.',
-        '<b>2. Profile Settings:</b> Change your display name and profile photo (stored safely in IndexedDB).',
-        '<b>3. Passwords & Security:</b> Update Master, Job, and Trading vault credentials.',
-        '<b>4. Backup & Drive Sync:</b> Export/Import full JSON backup (Data + Icons), manually trigger Google Drive sync, or clear/load demo data.',
-        '<b>5. Every Dashboard Logo & Icon:</b> Individual <b>Change</b> & <b>Reset</b> controls for all 4 bank/cash logos, 7 primary KPIs, 4 Sub-KPIs, all 8 sidebar menu items, brand logos, AI assistant graphics, panel header icons, Smart Insights, and Quick Actions.',
-        '<b>6. Slogans, Quotes & Welcome Text:</b> Customize the Master Lock welcome message, slogans, and sidebar taglines/quotes.'
-      ],
-      mr: [
-        '<b>१. Opening Balances (पासवर्ड लॉक):</b> येथे कोणतीही तारीख दिसणार नाही. एकदा बॅलन्स सेव्ह केल्यावर तो <b>आपोआप लॉक</b> होतो. नंतर बदल करायचा असल्यास <b>Master Password</b> टाकूनच अनलॉक करता येतो.',
-        '<b>२. Profile Settings:</b> तुमचे नाव आणि प्रोफाइल फोटो (IndexedDB मध्ये सुरक्षित) बदलता येतो.',
-        '<b>३. Passwords & Security:</b> Master, Job आणि Trading तिन्ही लॉकचे युझरनेम व पासवर्ड बदला.',
-        '<b>४. Backup & Drive Sync:</b> फुल बॅकअप (डेटा + आयकॉन्स) Export/Import करा, Drive Sync करा किंवा डेमो डेटा साफ/लोड करा.',
-        '<b>५. प्रत्येक लोगो व आयकॉन बदला:</b> बँकांचे लोगो, मुख्य KPI, Sub-KPI, Sidebar चे ८ मेन्यू, ब्रँड लोगो, AI रोबोट, कार्ड हेडर्स, Smart Insights आणि Quick Actions अशा प्रत्येक घटकासाठी स्वतंत्र <b>Change / Reset</b> दिले आहे.',
-        '<b>६. Slogans व Quotes:</b> लॉक स्क्रीनवरील वेलकम मेसेज, स्लोगन आणि साइडबारमधील कोट तुमच्या आवडीनुसार बदला.'
-      ]
-    },
-    {
-      num: '9',
-      title: 'IndexedDB, Google Drive Sync & Full Backup',
-      titleMr: 'IndexedDB, Google Drive सिंक आणि फुल बॅकअप',
-      icon: 'cloud',
-      color: 'blue',
-      en: [
-        '<b>IndexedDB (<code>DualFinanceIconsDB</code>):</b> Stores large custom PNGs (1MB–5MB+) smoothly without hitting browser <code>localStorage</code> limits.',
-        '<b>Google Drive Sync:</b> Syncs <b>two separate files</b> to your Google Drive: <code>dual_finance_backup.json</code> (all financial data) and <code>dual_finance_icons.json</code> (all custom icons). When you sign in on a new browser/device, missing icons restore automatically.',
-        '<b>Offline Full Backup:</b> Use <b>Export Full Backup (Data + Icons)</b> from the profile menu or Setup to save a single portable <code>.json</code> file containing both data and images.'
-      ],
-      mr: [
-        '<b>IndexedDB (<code>DualFinanceIconsDB</code>):</b> मोठ्या आकाराचे (1MB+) कस्टम PNG लोगो ब्राउझरमध्ये कोणताही एरर न येता सुरक्षित साठवले जातात.',
-        '<b>Google Drive Sync:</b> तुमच्या Google Drive वर <b>दोन वेगळ्या फाइल्स</b> सेव्ह होतात: <code>dual_finance_backup.json</code> (सर्व डेटा) आणि <code>dual_finance_icons.json</code> (सर्व कस्टम लोगो). नवीन डिव्हाइसवर लॉगिन केल्यास लोगो आपोआप रिस्टोअर होतात.',
-        '<b>Offline Full Backup:</b> प्रोफाइल मेनूमधून एकाच <code>.json</code> फाइलमध्ये सर्व डेटा आणि लोगो सेव्ह व रिस्टोअर करता येतात.'
-      ]
-    },
-    {
-      num: '10',
-      title: 'Safe Launch Guide (Avoid OAuth “Access Blocked”)',
-      titleMr: 'फाइल सुरक्षितपणे कशी ओपन करावी (Access Blocked टाळण्यासाठी)',
-      icon: 'terminal',
-      color: 'emerald',
-      en: [
-        'Avoid opening <code>index.html</code> directly via <code>file://</code> when using Google Drive Sync, as Google OAuth blocks file origins.',
-        '<b>Option A (VS Code):</b> Install <i>Live Server</i> extension → Right-click <code>index.html</code> → <b>Open with Live Server</b> (e.g., <code>http://localhost:5500</code>).',
-        '<b>Option B (Terminal / CMD):</b> Inside the folder run <code>python -m http.server 8000</code> and open <code>http://localhost:8000</code> in Chrome.',
-        'Ensure your Google Cloud Console <b>Authorized JavaScript origins</b> includes the exact localhost URL and port you use.'
-      ],
-      mr: [
-        'Google Drive Sync वापरताना फाइल थेट डबल-क्लिक करून (<code>file://</code> वर) उघडू नका; त्यामुळे Google OAuth <b>Access Blocked</b> एरर देतो.',
-        '<b>पर्याय अ (VS Code):</b> <i>Live Server</i> वापरून <code>index.html</code> ओपन करा (उदा. <code>http://localhost:5500</code>).',
-        '<b>पर्याय ब (CMD / Terminal):</b> फाइलच्या फोल्डरमध्ये <code>python -m http.server 8000</code> कमांड चालवा आणि ब्राउझरमध्ये <code>http://localhost:8000</code> उघडा.',
-        'Google Cloud Console मधील <b>Authorized JavaScript origins</b> मध्ये तुमचा तोच localhost URL आणि पोर्ट जोडलेला असल्याची खात्री करा.'
-      ]
-    },
-    {
-      num: '11',
-      title: 'Golden Rules & FAQ',
-      titleMr: 'महत्त्वाच्या टिप्स व नेहमीचे प्रश्न (FAQ)',
-      icon: 'help-circle',
-      color: 'amber',
-      en: [
-        '<b>Q: Why did my Opening Balance fields turn grey/disabled?</b><br/>A: After saving once, they auto-lock for safety. Click <b>Unlock to Edit</b> and enter your Master Password.',
-        '<b>Q: Do I lose my custom icons if I clear browser cache?</b><br/>A: Keep Drive Sync active or download a Full Backup (Data + Icons) once a month so you can restore everything in one click.',
-        '<b>Q: Best habit for accurate tracking?</b><br/>A: Record Self Transfers only in the <b>Self Transfer</b> tab (never as Expense + Income), and export a monthly PDF/Excel statement at month-end.'
-      ],
-      mr: [
-        '<b>प्र: ओपनिंग बॅलन्सचे रकाने लॉक/बंद का झाले?</b><br/>उ: एकदा सेव्ह केल्यावर ते सुरक्षिततेसाठी आपोआप लॉक होतात. बदलायचे असल्यास <b>Unlock to Edit</b> दाबून Master Password टाका.',
-        '<b>प्र: ब्राउझर कॅशे क्लिअर केल्यास माझे लोगो जातील का?</b><br/>उ: <b>Drive Sync</b> चालू ठेवा किंवा महिन्याला एकदा <b>Export Full Backup (Data + Icons)</b> डाउनलोड करून ठेवा; एका क्लिकवर सर्व परत येते.',
-        '<b>प्र: अचूक हिशोबासाठी सर्वोत्तम सवय कोणती?</b><br/>उ: स्वतःच्या खात्यांमधील ट्रान्सफर नेहमी <b>Self Transfer</b> मधूनच करा आणि प्रत्येक महिन्याच्या शेवटी PDF किंवा Excel स्टेटमेंट डाउनलोड करून ठेवा.'
-      ]
-    }
+  const navChips = [
+    ['sec1', '1. 3-Tier Security & Workspaces'],
+    ['sec2', '2. Dashboard'],
+    ['sec3', '3. Quick Entry'],
+    ['sec4', '4. Transactions, Filter & Export'],
+    ['sec5', '5. Self Transfer'],
+    ['sec6', '6. Borrowed & Lent'],
+    ['sec7', '7. Bills & Subscriptions'],
+    ['sec8', '8. Setup & Accounts'],
+    ['sec9', '9. Icons, Slogans, Drive Sync & Backup'],
+    ['sec10', '10. Safe Launch Guide'],
+    ['sec11', '11. Golden Rules & FAQ'],
+    ['sec12', '12. Receipts, Edit Modal, CSV & Auto-Lock (New)']
   ];
 
-  const badgeColors = {
-    blue: 'bg-blue-100 text-blue-700 border-blue-200',
-    emerald: 'bg-emerald-100 text-emerald-700 border-emerald-200',
-    amber: 'bg-amber-100 text-amber-700 border-amber-200',
-    purple: 'bg-purple-100 text-purple-700 border-purple-200',
-    indigo: 'bg-indigo-100 text-indigo-700 border-indigo-200',
-    teal: 'bg-teal-100 text-teal-700 border-teal-200',
-    rose: 'bg-rose-100 text-rose-700 border-rose-200',
-    slate: 'bg-slate-200 text-slate-800 border-slate-300'
-  };
+  const sectionCard = (id, title, subMr, enBullets, mrBullets) => `
+    <section id="${id}" class="scroll-mt-24 rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
+      <div class="bg-slate-50 border-b border-slate-200 px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="font-black text-[#0a2359] text-[15px]">${title}</h3>
+          <p class="text-xs font-semibold text-slate-500">${subMr}</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="rounded-full bg-blue-100 text-blue-800 text-[11px] font-extrabold px-2.5 py-0.5">EN + मराठी</span>
+          <button onclick="jumpToHelpSection('helpTop')" class="text-[11px] font-bold text-blue-700 hover:underline">↑ Top</button>
+        </div>
+      </div>
+      <div class="p-5 grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="rounded-xl bg-slate-50/80 border border-slate-200/80 p-4">
+          <div class="text-[11px] font-black uppercase tracking-wider text-blue-800 mb-2">ENGLISH</div>
+          <ul class="list-disc pl-5 space-y-1.5 text-slate-700">
+            ${enBullets.map(b => `<li>${b}</li>`).join('')}
+          </ul>
+        </div>
+        <div class="rounded-xl bg-blue-50/40 border border-blue-200/70 p-4">
+          <div class="text-[11px] font-black uppercase tracking-wider text-[#0a2359] mb-2">मराठी</div>
+          <ul class="list-disc pl-5 space-y-1.5 text-slate-700">
+            ${mrBullets.map(b => `<li>${b}</li>`).join('')}
+          </ul>
+        </div>
+      </div>
+    </section>
+  `;
 
   return `
-    <div class="space-y-4">
+    <div id="helpTop" class="space-y-4 text-[13px] leading-relaxed">
       <div class="card-elev rounded-2xl overflow-hidden">
-        <div class="hdr-bar text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
-              <i data-lucide="book-open" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <h2 class="text-xl font-black leading-tight">Read Me / Complete User Guide (English + मराठी)</h2>
-              <p class="text-xs text-blue-100 font-semibold mt-0.5">Everything you need to know about Dashboard, Transactions, Setup, Security, Icons & Drive Sync</p>
-            </div>
+        <div class="hdr-bar text-white px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-black tracking-tight">Read Me / Complete User Guide (English + मराठी)</h2>
+            <p class="text-xs text-blue-100 mt-0.5">Every visible tab, card, lock, filter, export, icon slot, slogan, Drive sync & FAQ</p>
           </div>
-          <span class="text-xs font-extrabold bg-emerald-400/25 border border-emerald-200/50 text-emerald-100 px-3 py-1 rounded-full">11 Complete Sections</span>
+          <span class="rounded-full bg-white/15 border border-white/30 px-3.5 py-1 text-xs font-extrabold">11 Complete Sections</span>
         </div>
-        <div class="p-4 bg-blue-50/60 border-b border-blue-100 flex flex-wrap gap-2 text-xs font-bold">
-          ${sections.map(s => `<a href="#help-sec-${s.num}" class="px-2.5 py-1 rounded-lg bg-white border border-blue-200 text-blue-800 hover:bg-blue-600 hover:text-white transition">${s.num}. ${s.title.split('—')[0].split('(')[0].trim()}</a>`).join('')}
+        <div class="p-4 bg-white">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">Go To Section</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${navChips.map(([id, label]) => `
+              <button onclick="jumpToHelpSection('${id}')" class="rounded-xl bg-blue-50 hover:bg-blue-600 text-blue-900 hover:text-white border border-blue-200 px-3 py-1.5 text-xs font-extrabold transition">
+                ${label}
+              </button>
+            `).join('')}
+          </div>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 gap-4">
-        ${sections.map(s => `
-          <div id="help-sec-${s.num}" class="card-elev rounded-2xl overflow-hidden">
-            <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5">
-                <span class="w-8 h-8 rounded-lg border flex items-center justify-center ${badgeColors[s.color] || badgeColors.blue}">
-                  <i data-lucide="${s.icon}" class="w-4 h-4"></i>
-                </span>
-                <div>
-                  <div class="font-black text-[#0a2359] text-[15px] leading-tight">${s.num}. ${s.title}</div>
-                  <div class="text-xs font-bold text-slate-600">${s.titleMr}</div>
-                </div>
-              </div>
-              <span class="text-[11px] font-bold text-slate-500">EN • मराठी</span>
-            </div>
-            <div class="p-5 grid grid-cols-1 lg:grid-cols-2 gap-5 text-[13px] leading-relaxed">
-              <div class="space-y-2">
-                <div class="text-[11px] font-extrabold uppercase tracking-wider text-blue-700 bg-blue-50 border border-blue-100 inline-block px-2 py-0.5 rounded">English</div>
-                <ul class="space-y-1.5 list-disc pl-5 text-slate-700">
-                  ${s.en.map(line => `<li>${line}</li>`).join('')}
-                </ul>
-              </div>
-              <div class="space-y-2 lg:border-l lg:border-slate-200 lg:pl-5">
-                <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-100 inline-block px-2 py-0.5 rounded">मराठी</div>
-                <ul class="space-y-1.5 list-disc pl-5 text-slate-700">
-                  ${s.mr.map(line => `<li>${line}</li>`).join('')}
-                </ul>
-              </div>
-            </div>
-          </div>
-        `).join('')}
+      ${sectionCard(
+        'sec1',
+        '1. 3-Tier Security & Dual Workspaces',
+        '३-स्तरीय सुरक्षा आणि दोन स्वतंत्र कार्यक्षेत्रे',
+        [
+          '<b>Tier 1 — Master Vault:</b> First lock screen after Sync Gate (Default: <code>admin / 1234</code>). Also used as the master password to unlock Opening Balances.',
+          '<b>Tier 2 — Job Finance Vault:</b> Independent lock (Default: <code>job / 1234</code>) for salary, daily expenses, savings, donut breakdown, and family support.',
+          '<b>Tier 3 — Trading Finance Vault:</b> Independent lock (Default: <code>trade / 1234</code>) for payouts, profit withdrawals, trading capital, and account balances.',
+          '<b>Workspace Switcher:</b> Toggle between <b>Job</b> and <b>Trading</b> from the sidebar or Workspace Gate; each switch asks for its own lock.'
+        ],
+        [
+          '<b>Tier 1 — Master Vault:</b> Sync Gate नंतरचा पहिला लॉक (डिफॉल्ट: <code>admin / 1234</code>). Opening Balances अनलॉक करण्यासाठीही हाच पासवर्ड लागतो.',
+          '<b>Tier 2 — Job Finance Vault:</b> पगार, दैनंदिन खर्च, बचत, डोनट चार्ट आणि फॅमिली सपोर्टसाठी स्वतंत्र लॉक (डिफॉल्ट: <code>job / 1234</code>).',
+          '<b>Tier 3 — Trading Finance Vault:</b> पेआउट्स, प्रॉफिट विथड्रॉल, ट्रेडिंग कॅपिटल आणि बँक बॅलन्ससाठी स्वतंत्र लॉक (डिफॉल्ट: <code>trade / 1234</code>).',
+          '<b>Workspace Switcher:</b> साइडबार किंवा Workspace Gate वरून <b>Job</b> व <b>Trading</b> मध्ये स्विच करता येते; प्रत्येक वेळी संबंधित लॉक लागतो.'
+        ]
+      )}
+
+      ${sectionCard(
+        'sec2',
+        '2. Dashboard — KPIs, Charts, Insights & Quick Actions',
+        'डॅशबोर्ड — कार्ड्स, चार्ट्स, स्मार्ट इनसाइट्स आणि क्विक अ‍ॅक्शन्स',
+        [
+          '<b>Primary KPI Cards:</b> Monthly Income / PayOut, Monthly Expenses, Net Savings (Income − Expenses − Family Support), and Savings Rate %.',
+          '<b>Sub-KPI Cards:</b> FYTD Income, FYTD Expenses, Lifetime Income, and Lifetime Family Support.',
+          '<b>Income vs Expenses Trend (6M/12M):</b> Line chart comparing monthly inflows against expenses with live rupee labels.',
+          '<b>Account Balances & Total Funds:</b> Real-time balance across Axis Bank, HDFC Bank, Bank of Maharashtra, and Cash.',
+          '<b>Expense Breakdown Donut (Job):</b> Category-wise expense chart with total in the center; <b>Last PayOut Box</b> appears in Trading sidebar.',
+          '<b>AI Assistant, Smart Insights & Quick Actions:</b> One-click shortcuts to Add Transaction, Add Bill Payment, and View Reports, plus Audit Log Undo when entries are deleted.'
+        ],
+        [
+          '<b>मुख्य KPI कार्ड्स:</b> मासिक उत्पन्न/पेआउट, मासिक खर्च, निव्वळ बचत (उत्पन्न − खर्च − फॅमिली सपोर्ट) आणि बचत दर (%).',
+          '<b>Sub-KPI कार्ड्स:</b> या आर्थिक वर्षातील (FYTD) एकूण उत्पन्न, खर्च, Lifetime Income आणि Lifetime Family Support.',
+          '<b>Income vs Expenses Trend (6M/12M):</b> ६ किंवा १२ महिन्यांचे उत्पन्न आणि खर्चाची तुलना करणारा चार्ट.',
+          '<b>Account Balances व Total Funds:</b> Axis Bank, HDFC Bank, Bank of Maharashtra आणि Cash मधील चालू बॅलन्स व एकूण रक्कम.',
+          '<b>Expense Breakdown Donut (Job):</b> खर्चाचा वर्गनिहाय चार्ट; Trading साइडबारमध्ये <b>Last PayOut Box</b> दिसतो.',
+          '<b>AI Assistant, Smart Insights व Quick Actions:</b> Add Transaction, Add Bill Payment आणि View Reports साठी थेट बटणे; डिलीट केलेल्या एंट्रीसाठी Audit Log Undo.'
+        ]
+      )}
+
+      ${sectionCard(
+        'sec3',
+        '3. Quick Entry',
+        'क्विक एंट्री',
+        [
+          'Add <b>Income</b>, <b>Expense</b>, or <b>Family Support</b> in Job; add <b>PayOut Received</b>, <b>Profit Withdrawal</b>, <b>Expense</b>, or <b>Family Support</b> in Trading.',
+          'Select Date, Category, Person (optional), Account, Payment Method, Amount, Description, and Notes.',
+          '<b>Duplicate Warning:</b> Alerts you if an entry with the same date, category, account, and amount already exists.'
+        ],
+        [
+          'Job मध्ये <b>Income</b>, <b>Expense</b>, <b>Family Support</b> आणि Trading मध्ये <b>PayOut Received</b>, <b>Profit Withdrawal</b>, <b>Expense</b>, <b>Family Support</b> नोंदवा.',
+          'तारीख, वर्ग, व्यक्ती (ऐच्छिक), खाते, पेमेंट पद्धत, रक्कम, वर्णन आणि नोट्स भरा.',
+          '<b>Duplicate Warning:</b> समान तारीख, वर्ग, खाते आणि रकमेची एंट्री आधीच असल्यास सावधानतेचा इशारा मिळतो.'
+        ]
+      )}
+
+      ${sectionCard(
+        'sec4',
+        '4. Transactions — Filters, Search, Excel & PDF Export',
+        'ट्रान्झॅक्शन्स — फिल्टर, सर्च, एक्सेल आणि PDF एक्सपोर्ट',
+        [
+          'Filter by <b>Month / Preset</b>, <b>Custom Date Range (From–To)</b>, <b>Account Cashflow</b>, or keyword <b>Search</b>.',
+          'Live summary strip shows Total Income/PayOut, Total Expense/Support, and Net Amount for the active filter.',
+          '<b>Export Excel</b> downloads an <code>.xlsx</code> (or <code>.csv</code> fallback) sheet with summary rows; <b>Export PDF</b> downloads a formatted statement.'
+        ],
+        [
+          '<b>Month / Preset</b>, <b>Custom Date Range (From–To)</b>, <b>Account Cashflow</b> किंवा <b>Search</b> वापरून नोंदी फिल्टर करा.',
+          'निवडलेल्या फिल्टरनुसार एकूण उत्पन्न, खर्च आणि निव्वळ रक्कम वर दिसते.',
+          '<b>Export Excel</b> मधून सारांशासह एक्सेल/CSV फाइल आणि <b>Export PDF</b> मधून PDF स्टेटमेंट डाउनलोड होते.'
+        ]
+      )}
+
+      ${sectionCard(
+        'sec5',
+        '5. Self Transfer (Shared)',
+        'सेल्फ ट्रान्सफर (शेअर्ड)',
+        [
+          'Move money between Axis Bank, HDFC Bank, Bank of Maharashtra, and Cash.',
+          '<b>Synced Once:</b> Shared transfers update balances across both Job and Trading without double counting, and can be deleted from the list.'
+        ],
+        [
+          'Axis Bank, HDFC Bank, Bank of Maharashtra आणि Cash मध्ये रक्कम हलवा.',
+          '<b>Synced Once:</b> दोन्ही वर्कस्पेसमध्ये एकदाच मोजले जाते (डबल काउंटिंग होत नाही) आणि यादीतून डिलीट करता येते.'
+        ]
+      )}
+
+      ${sectionCard(
+        'sec6',
+        '6. Borrowed & Lent',
+        'उधार व देणे-घेणे',
+        [
+          'Track <b>I Borrowed</b>, <b>I Returned</b>, <b>I Lent</b>, and <b>Received Back</b> by family/person, date, account, amount, and notes.',
+          'Account balances automatically reflect incoming and outgoing borrowed/lent entries.'
+        ],
+        [
+          'व्यक्ती, तारीख, खाते, रक्कम आणि नोट्ससह <b>I Borrowed</b>, <b>I Returned</b>, <b>I Lent</b> व <b>Received Back</b> नोंदवा.',
+          'खात्यांच्या बॅलन्सवर या नोंदींचा आपोआप परिणाम होतो.'
+        ]
+      )}
+
+      ${sectionCard(
+        'sec7',
+        '7. Bills & Subscriptions',
+        'बिले व सबस्क्रिप्शन',
+        [
+          'Covers Household Bills, Mobile & Internet, OTT & Digital Subscriptions, Insurance, Education, Vehicle & Travel, Bank & Financial, and Other Bills.',
+          'Saving a bill also posts an Expense transaction, except <b>Credit Card Bill</b> and <b>Vehicle Loan EMI</b> which are recorded as bill payments without duplicating normal expenses.'
+        ],
+        [
+          'घरगुती बिले, मोबाईल/इंटरनेट, OTT, इन्शुरन्स, शिक्षण, प्रवास, बँक व इतर बिले समाविष्ट आहेत.',
+          'बिल सेव्ह केल्यावर Expense नोंद होते; <b>Credit Card Bill</b> आणि <b>Vehicle Loan EMI</b> स्वतंत्रपणे नोंदले जातात.'
+        ]
+      )}
+
+      ${sectionCard(
+        'sec8',
+        '8. Setup & Accounts',
+        'सेटअप व खाती',
+        [
+          '<b>1. Opening Balances:</b> Shared across Job & Trading; auto-locks after saving and requires the Master password to unlock.',
+          '<b>2. Profile Settings:</b> Update username and profile photo.',
+          '<b>3. Passwords & Security:</b> Change usernames/passwords for Master, Job, and Trading vaults.',
+          '<b>4–6. Icons, Slogans & Reconciliation:</b> Change/Reset bank logos, KPI/menu/AI graphics, lock/sidebar slogans, mark bank statement reconciliations, and run Schema Health Check.'
+        ],
+        [
+          '<b>1. Opening Balances:</b> Job व Trading मध्ये सामायिक; सेव्ह केल्यावर लॉक होतात आणि अनलॉकसाठी Master पासवर्ड लागतो.',
+          '<b>2. Profile Settings:</b> वापरकर्तानाव आणि प्रोफाइल फोटो बदला.',
+          '<b>3. Passwords & Security:</b> Master, Job आणि Trading चे पासवर्ड बदला.',
+          '<b>4–6. Icons, Slogans व Reconciliation:</b> बँक लोगो, KPI/मेनू/AI ग्राफिक्स, स्लोगन्स बदला/रीसेट करा, स्टेटमेंट टॅळी करा आणि Health Check चालवा.'
+        ]
+      )}
+
+      ${sectionCard(
+        'sec9',
+        '9. Icons, Slogans, Google Drive Sync & Backup',
+        'आयकॉन्स, स्लोगन्स, गुगल ड्राइव्ह सिंक आणि बॅकअप',
+        [
+          '<b>Pull & Push Buttons:</b> Top header has manual <b>Pull</b> and <b>Push</b> buttons plus a <b>Pending Push</b> badge when local edits are unsynced.',
+          '<b>Sync Guard:</b> Warns before pushing if you entered in Offline Mode or if a newer revision exists on Google Drive.',
+          '<b>Full Backup & JSON:</b> Export/Import Full Backup (Data + Icons) or Data Only JSON from the profile menu or Setup; clear or load demo data anytime.'
+        ],
+        [
+          '<b>Pull व Push बटणे:</b> वरच्या पट्टीत मॅन्युअल <b>Pull</b> आणि <b>Push</b> बटणे आहेत; बदल सेव्ह करायचे असल्यास <b>Pending Push</b> दिसतो.',
+          '<b>Sync Guard:</b> ऑफलाइन मोडमधून गेल्यावर किंवा Drive वर नवीन आवृत्ती असल्यास ओव्हरराइट रोखतो.',
+          '<b>Full Backup व JSON:</b> प्रोफाइल मेनू किंवा Setup मधून Full Backup (Data + Icons) किंवा Data JSON एक्सपोर्ट/इम्पोर्ट करा; डेमो डेटा क्लिअर/लोड करा.'
+        ]
+      )}
+
+      ${sectionCard(
+        'sec10',
+        '10. Safe Launch Guide (Web & Android WebView)',
+        'सुरक्षित वापर मार्गदर्शक (वेब आणि अँड्रॉइड WebView)',
+        [
+          '<b>Open → Pull:</b> Start on the Sync Gate and click <b>Sync from Google Drive (Pull Latest)</b> before entering passwords.',
+          '<b>Work → Manual Push:</b> Make your entries, then click <b>Push</b> in the header before closing.',
+          '<b>Android WebView:</b> Replace <code>app/src/main/assets/index.html</code> with this file, then Clean & Rebuild in Android Studio.'
+        ],
+        [
+          '<b>Open → Pull:</b> Sync Gate वर आधी <b>Sync from Google Drive (Pull Latest)</b> करा आणि मग पासवर्ड टाका.',
+          '<b>Work → Manual Push:</b> नोंदी झाल्यावर बंद करण्यापूर्वी वरचे <b>Push</b> बटण दाबा.',
+          '<b>Android WebView:</b> ही फाइल <code>app/src/main/assets/index.html</code> मध्ये टाकून Android Studio मध्ये Clean & Rebuild करा.'
+        ]
+      )}
+
+      ${sectionCard(
+        'sec11',
+        '11. Golden Rules & FAQ',
+        'महत्त्वाचे नियम आणि वारंवार विचारले जाणारे प्रश्न',
+        [
+          '<b>Q1. Why is there no auto-push on every edit?</b> Manual Push keeps edits intentional and avoids accidental overwrites across devices.',
+          '<b>Q2. What happens if I work Offline and click Push?</b> Sync Guard opens so you can Pull Latest first or Force Push if intended.',
+          '<b>Q3. I forgot my Opening Balance edit password.</b> Opening Balances unlock using the Tier 1 Master Vault password.',
+          '<b>Q4. Why do Self Transfers not double-count?</b> Shared Self Transfers adjust bank/cash balances once across both workspaces.',
+          '<b>Q5. Where do custom icons & profile photos stay?</b> Stored locally in browser/WebView storage with Reset buttons on every slot and Full Backup export/import.'
+        ],
+        [
+          '<b>Q1. प्रत्येक बदलावर ऑटो-पुश का नाही?</b> मॅन्युअल Push मुळे डिव्हाइसवर चुकीचे ओव्हरराइट टळते.',
+          '<b>Q2. Offline Mode मध्ये काम करून Push दाबल्यास काय होते?</b> Sync Guard येतो; आधी Pull Latest करा किंवा गरज असल्यासच Force Push वापरा.',
+          '<b>Q3. Opening Balance बदलण्यासाठी कोणता पासवर्ड लागतो?</b> Tier 1 Master Vault चा पासवर्ड लागतो.',
+          '<b>Q4. Self Transfer डबल काउंट का होत नाही?</b> शेअर्ड ट्रान्सफर दोन्ही वर्कस्पेसमध्ये एकदाच मोजले जाते.',
+          '<b>Q5. कस्टम आयकॉन्स व फोटो कुठे राहतात?</b> ब्राउझर/WebView स्टोरेजमध्ये राहतात; प्रत्येक स्लॉटवर Reset आणि Full Backup मधून एक्सपोर्ट/इम्पोर्ट सुविधा आहे.'
+        ]
+      )}
+
+      ${sectionCard(
+        'sec12',
+        '12. What\'s New: Bill Receipts, Edit Modal, CSV Import, Ledger & Auto-Lock',
+        'नवीन बदल: बिलांचे फोटो/PDF, एडिट मॉडेल, CSV इम्पोर्ट, लेजर व ऑटो-लॉक',
+        [
+          '<b>Bill / Receipt Upload (Quick Entry & Edit):</b> Attach shop bill photos or PDFs. Images keep their <b>exact aspect ratio</b> (square stays square, rectangle stays rectangle) with gentle compression. PDFs get <b>mild automatic optimization</b> without resizing or breaking text layout.',
+          '<b>3 Separate Google Drive Files & Priority Sync:</b> <code>dual_finance_backup.json</code> (data) and <code>dual_finance_icons.json</code> (logos) sync first so the dashboard loads fast; <code>dual_finance_receipts.json</code> (bills) syncs smoothly in the <b>background</b>.',
+          '<b>Edit Transaction Modal:</b> Edit date, type, category, person, account, payment method, amount, Bill/Invoice No., description, notes, or replace the attached receipt anytime.',
+          '<b>Duplicate Alert Only (No Auto-Delete):</b> Quick Entry, Bills, Self Transfer, and CSV Bank Statement Import warn you on matching entries, but never delete automatically.',
+          '<b>Borrowed & Lent Ledger Summary:</b> Shows Total Receivable, Total Payable, Net Position, and person-wise settlement status.',
+          '<b>Configurable Auto-Lock Idle Timeout:</b> Set under <i>Setup & Accounts → Passwords & Security</i> (<code>Off / Never</code>, 5, 15, 30, or 60 minutes). Default is <b>Off</b> so it never locks unexpectedly.'
+        ],
+        [
+          '<b>बिल/फोटो व PDF अपलोड (Quick Entry व Edit):</b> दुकानाच्या बिलाचा फोटो किंवा PDF जोडा. फोटोचा <b>मूळ आकार (Aspect Ratio) जपला जातो</b> (स्क्वेअर असेल तर स्क्वेअर, रेक्टेंगल असेल तर रेक्टेंगल). PDF ला रिसाइज न करता <b>हलके ऑटो-कॉम्प्रेशन</b> केले जाते.',
+          '<b>३ स्वतंत्र Google Drive फाइल्स व Priority Sync:</b> आधी <code>dual_finance_backup.json</code> (डेटा) आणि <code>dual_finance_icons.json</code> (लोगो) पटकन लोड होतात; <code>dual_finance_receipts.json</code> (बिले) <b>बॅकग्राउंडमध्ये हळूहळू</b> सिंक होते.',
+          '<b>Edit Transaction Modal:</b> तारीख, प्रकार, वर्ग, व्यक्ती, खाते, पेमेंट पद्धत, रक्कम, Bill/Invoice No., वर्णन, नोट्स आणि बिल कधीही बदलता येते.',
+          '<b>फक्त Duplicate Alert (ऑटो-डिलीट नाही):</b> Quick Entry, Bills, Self Transfer आणि CSV बँक स्टेटमेंट इम्पोर्टमध्ये फक्त इशारा मिळतो; कोणतीही एंट्री स्वतःहून डिलीट होत नाही.',
+          '<b>Borrowed & Lent Ledger Summary:</b> एकूण येणे, एकूण देणे, निव्वळ स्थिती आणि व्यक्तीनिहाय सेटलमेंट तक्ता.',
+          '<b>निवडता येणारा Auto-Lock Idle Timeout:</b> <i>Setup & Accounts → Passwords & Security</i> मध्ये (<code>Off / Never</code>, 5, 15, 30, किंवा 60 मिनिटे) सेट करा. डिफॉल्ट <b>Off</b> आहे.'
+        ]
+      )}
+
+      <div class="pt-4 border-t border-slate-200 flex items-center justify-end">
+        <div class="inline-flex items-center gap-2 rounded-full bg-slate-100 border border-slate-300 px-4 py-1.5 text-xs font-black text-slate-700 shadow-sm select-all">
+          <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+          <span>Sync Rev: ${state.meta?.revision || 0}</span>
+        </div>
       </div>
     </div>
   `;
 }
-
-/* ==================== BACKUP & RESTORE (DATA + ICONS) ==================== */
+/* ==================== BACKUP & RESTORE ==================== */
 function exportBackupJSON() {
   const b = new Blob([JSON.stringify(state, null, 2)], { type:'application/json' });
   const a = document.createElement('a');
@@ -2128,67 +3309,87 @@ async function exportFullBackup() {
   toast('Preparing Full Backup (Data + Icons)...');
   try {
     const iconsBundle = await exportAllIconsAsBundle();
-    const payload = { version: 6, exportedAt: new Date().toISOString(), data: state, icons: iconsBundle };
+    const receiptsBundle = await exportAllReceiptsAsBundle();
+    const payload = { version: 8, exportedAt: new Date().toISOString(), meta: state.meta, data: state, icons: iconsBundle, receipts: receiptsBundle };
     const blob = new Blob([JSON.stringify(payload)], { type:'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `dual_finance_FULL_backup_${todayISO()}.json`;
     a.click();
     toast(`Full Backup exported (${Object.keys(iconsBundle).length} icons included)!`);
-  } catch (err) {
-    toast('Failed to export full backup.');
-  }
+  } catch (err) { toast('Failed to export full backup.'); }
 }
 
 async function importFullBackup(e) {
-  const f = e.target.files[0];
-  if (!f) return;
+  const f = e.target.files[0]; if (!f) return;
   toast('Importing Full Backup...');
   const r = new FileReader();
   r.onload = async () => {
     try {
       const parsed = JSON.parse(r.result);
       if (parsed && parsed.data && parsed.icons) {
-        state = { ...defaultState(false), ...parsed.data };
+        state = normalizeState(parsed.data);
         const count = await importIconsFromBundle(parsed.icons);
-        saveState();
+        const rCount = parsed.receipts ? await importReceiptsFromBundle(parsed.receipts) : 0;
+        saveState(true);
         renderAll();
-        toast(`Full Backup restored (${count} icons)!`);
+        toast(`Full Backup restored (${count} icons, ${rCount} receipts)!`);
       } else {
-        state = { ...defaultState(false), ...parsed };
-        saveState();
+        state = normalizeState(parsed);
+        saveState(true);
         renderAll();
         toast('Data backup restored!');
       }
-    } catch {
-      toast('Invalid backup JSON file.');
-    }
+    } catch { toast('Invalid backup JSON file.'); }
   };
   r.readAsText(f);
 }
 
-/* ==================== GOOGLE DRIVE SYNC (DATA + ICONS) ==================== */
-function connectGoogleDrive() {
-  if (!window.google?.accounts?.oauth2) { toast('Google script loading...'); return; }
-  if (gDriveToken) { pullAndSyncGoogleDrive(); return; }
+/* ==================== GOOGLE DRIVE SYNC (SINGLE BUNDLE + PULL-FIRST + PUSH GUARD) ==================== */
+function ensureDriveToken(callback) {
+  if (!window.google?.accounts?.oauth2) {
+    toast('Google script is still loading. Try again in 2 seconds.');
+    return;
+  }
+  if (gDriveToken) { callback(); return; }
   google.accounts.oauth2.initTokenClient({
     client_id: state.clientId || DEFAULT_CLIENT_ID,
     scope: 'https://www.googleapis.com/auth/drive.file',
     callback: async resp => {
       if (resp?.access_token) {
         gDriveToken = resp.access_token;
-        driveStatusBadge.textContent = 'Connected';
-        await pullAndSyncGoogleDrive();
+        updateSyncBadges();
+        await callback();
+      } else {
+        toast('Google Sign-In cancelled or failed.');
       }
     }
   }).requestAccessToken({ prompt: '' });
 }
 
-async function findDriveFileId(fileName) {
-  const q = await fetch(`https://www.googleapis.com/drive/v3/files?q=name='${fileName}' and trashed=false&fields=files(id,modifiedTime)`, {
+function setSyncProgress(msg, showRetry = false) {
+  const bar = document.getElementById('syncProgressBar');
+  const txt = document.getElementById('syncProgressText');
+  const retryBtn = document.getElementById('btnRetryPush');
+  if (!bar || !txt) return;
+  if (!msg) { bar.classList.add('hidden'); if (retryBtn) retryBtn.classList.add('hidden'); return; }
+  bar.classList.remove('hidden');
+  txt.textContent = msg;
+  if (retryBtn) retryBtn.classList.toggle('hidden', !showRetry);
+}
+async function retryLastPush() {
+  if (!lastPushRetryPayload) return;
+  await manualPushToDrive();
+}
+async function findDriveFileMeta(fileName) {
+  const q = await fetch(`https://www.googleapis.com/drive/v3/files?q=name='${String(fileName).replace(/'/g, "\\'")}' and trashed=false&fields=files(id,modifiedTime)`, {
     headers: { Authorization: 'Bearer ' + gDriveToken }
   }).then(r => r.json());
-  return q.files?.length ? q.files[0].id : null;
+  return q.files?.length ? q.files[0] : null;
+}
+async function findDriveFileId(fileName) {
+  const meta = await findDriveFileMeta(fileName);
+  return meta ? meta.id : null;
 }
 
 async function uploadJsonToDrive(fileName, obj) {
@@ -2199,7 +3400,9 @@ async function uploadJsonToDrive(fileName, obj) {
   const url = fileId
     ? `https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=multipart`
     : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
-  await fetch(url, { method: fileId ? 'PATCH' : 'POST', headers: { Authorization: 'Bearer ' + gDriveToken }, body: form });
+  const res = await fetch(url, { method: fileId ? 'PATCH' : 'POST', headers: { Authorization: 'Bearer ' + gDriveToken }, body: form });
+  if (res.status === 401) { gDriveToken = null; throw new Error('Drive token expired'); }
+  if (!res.ok) throw new Error('Drive upload failed: ' + res.status);
 }
 
 async function downloadJsonFromDrive(fileName) {
@@ -2208,49 +3411,265 @@ async function downloadJsonFromDrive(fileName) {
   const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
     headers: { Authorization: 'Bearer ' + gDriveToken }
   });
-  if (!res.ok) return null;
+  if (res.status === 401) { gDriveToken = null; throw new Error('Drive token expired'); }
+  if (!res.ok) throw new Error('Drive download failed: ' + res.status);
   return await res.json();
 }
 
-async function pullAndSyncGoogleDrive() {
-  if (!gDriveToken) return;
-  toast('Syncing Data & Icons with Google Drive...');
+async function performPullFromDrive(fromGate = false) {
+  if (isPulling || isPushing) return;
+  isPulling = true;
+  updateSyncBadges();
+  const statusTitle = document.getElementById('syncGateStatusTitle');
+  const statusDesc = document.getElementById('syncGateStatusDesc');
+  if (fromGate && statusTitle) statusTitle.textContent = 'Connecting & pulling from Drive...';
+  setSyncProgress('Step 1/3: Checking Google Drive metadata...');
+  toast('Pulling latest bundle from Google Drive...');
   try {
-    // 1. Pull icons from Drive if local IndexedDB is empty or missing them
-    const remoteIcons = await downloadJsonFromDrive(DRIVE_ICONS_FILE);
-    if (remoteIcons && typeof remoteIcons === 'object') {
-      const localCount = Object.keys(iconObjectUrls).length;
-      if (localCount === 0 && Object.keys(remoteIcons).length > 0) {
-        const restored = await importIconsFromBundle(remoteIcons);
-        toast(`Restored ${restored} custom icons from Drive!`);
-      }
+    const fileMeta = await findDriveFileMeta(DRIVE_DATA_FILE);
+    lastKnownRemoteModifiedTime = fileMeta?.modifiedTime || '';
+    setSyncProgress('Step 2/3: Downloading data bundle...');
+    const remoteBundle = await downloadJsonFromDrive(DRIVE_DATA_FILE);
+    if (remoteBundle) {
+      state = normalizeState(remoteBundle);
+      lastKnownRemoteUpdatedAt = Number(state.meta?.updatedAt || 0);
+      state.hasUnsyncedChanges = false;
+      saveState(false); // do not bump revision on pull
+      toast(`Synced from Drive! (Rev ${state.meta?.revision || 0})`);
+    } else {
+      // No file on Drive yet — initialize Drive with default/current bundle
+      state.meta = { updatedAt: Date.now(), revision: 1, schemaVersion: 7 };
+      await uploadJsonToDrive(DRIVE_DATA_FILE, state);
+      lastKnownRemoteUpdatedAt = state.meta.updatedAt;
+      saveState(false);
+      toast('No Drive backup found — created initial Drive bundle!');
     }
-    // 2. Upload current state + icons bundle to keep Drive up to date
+
+    // Restore icons if missing locally (fast priority sync)
+    const remoteIcons = await downloadJsonFromDrive(DRIVE_ICONS_FILE);
+    if (remoteIcons && typeof remoteIcons === 'object' && Object.keys(remoteIcons).length > 0 && Object.keys(iconObjectUrls).length === 0) {
+      const restored = await importIconsFromBundle(remoteIcons);
+      toast(`Restored ${restored} custom icons!`);
+    }
+
+    state.lastSync = new Date().toLocaleTimeString('en-IN');
+    sessionPulledFromDrive = true;
+    isOfflineMode = false;
+    saveState(false);
+    updateSyncBadges();
+
+    setSyncProgress('Data & Icons synced! Receipts syncing in background...');
+    if (fromGate) {
+      showMasterLockScreen();
+    } else {
+      renderAll();
+    }
+    // Background non-blocking receipt sync
+    setTimeout(async () => {
+      try {
+        const remoteReceipts = await downloadJsonFromDrive(DRIVE_RECEIPTS_FILE);
+        if (remoteReceipts && typeof remoteReceipts === 'object' && Object.keys(remoteReceipts).length > 0) {
+          const rc = await importReceiptsFromBundle(remoteReceipts);
+          if (rc > 0) toast(`Background sync: ${rc} bill receipt(s) ready.`);
+        }
+      } catch (e) { console.warn('Background receipt pull skipped:', e); }
+      finally { setSyncProgress(''); }
+    }, 400);
+  } catch (err) {
+    if (fromGate && statusTitle && statusDesc) {
+      statusTitle.textContent = 'Sync failed — check internet or login';
+      statusDesc.textContent = 'You can retry Sync, or click Continue Offline to enter using your local cache.';
+    }
+    setSyncProgress('Pull failed — check connection.', false);
+    toast('Drive Pull failed. Check connection.');
+  } finally {
+    isPulling = false;
+    updateSyncBadges();
+  }
+}
+
+function syncFirstFromDrive() {
+  ensureDriveToken(() => performPullFromDrive(true));
+}
+
+function manualPullFromDrive() {
+  ensureDriveToken(() => performPullFromDrive(false));
+}
+
+function openSyncGuard(message) {
+  document.getElementById('syncGuardMessage').innerHTML = message;
+  document.getElementById('syncGuardModal').classList.remove('hidden');
+  lucide.createIcons();
+}
+
+function closeSyncGuard() {
+  document.getElementById('syncGuardModal').classList.add('hidden');
+}
+
+function guardActionPull() {
+  closeSyncGuard();
+  manualPullFromDrive();
+}
+
+async function guardActionForcePush() {
+  closeSyncGuard();
+  ensureDriveToken(() => executePushToDrive());
+}
+
+async function executePushToDrive() {
+  if (isPushing) return;
+  isPushing = true;
+  updateSyncBadges();
+  setSyncProgress('Step 1/3: Preparing bundle & metadata...');
+  toast('Uploading single bundle to Google Drive...');
+  try {
+    state.meta = state.meta || { updatedAt: 0, revision: 0, schemaVersion: 8 };
+    state.meta.updatedAt = Date.now();
+    state.meta.revision = Number(state.meta.revision || 0) + 1;
+    state.meta.deviceId = DEVICE_ID;
+    state.meta.lastPushedBy = DEVICE_ID;
+
+    setSyncProgress('Step 2/3: Uploading data bundle to Drive...');
     await uploadJsonToDrive(DRIVE_DATA_FILE, state);
+
+    setSyncProgress('Step 3/3: Uploading custom icons...');
     const localBundle = await exportAllIconsAsBundle();
     if (Object.keys(localBundle).length > 0) {
       await uploadJsonToDrive(DRIVE_ICONS_FILE, localBundle);
     }
+
+    const fileMeta = await findDriveFileMeta(DRIVE_DATA_FILE);
+    lastKnownRemoteModifiedTime = fileMeta?.modifiedTime || lastKnownRemoteModifiedTime;
+    state.meta.remoteModifiedTime = lastKnownRemoteModifiedTime;
+    lastKnownRemoteUpdatedAt = Number(state.meta.updatedAt || 0);
+    sessionPulledFromDrive = true;
+    isOfflineMode = false;
+    state.hasUnsyncedChanges = false;
     state.lastSync = new Date().toLocaleTimeString('en-IN');
-    saveState();
-    driveStatusBadge.textContent = 'Connected';
-    driveLastSync.textContent = 'Last Sync: ' + state.lastSync;
-    renderAll();
-    toast('Google Drive synced (Data + Icons)!');
+    lastPushRetryPayload = null;
+    saveState(false);
+    updateSyncBadges();
+    toast(`Data & Icons pushed! (Rev ${state.meta.revision})`);
+    // Background non-blocking receipt upload
+    setSyncProgress('Data synced! Uploading bill receipts in background...');
+    setTimeout(async () => {
+      try {
+        const recBundle = await exportAllReceiptsAsBundle();
+        if (Object.keys(recBundle).length > 0) {
+          await uploadJsonToDrive(DRIVE_RECEIPTS_FILE, recBundle);
+          toast(`Background push: ${Object.keys(recBundle).length} receipt(s) synced.`);
+        }
+      } catch (e) { console.warn('Background receipt push failed:', e); }
+      finally { setSyncProgress(''); }
+    }, 350);
   } catch (err) {
-    toast('Drive sync error. Please check connection.');
+    lastPushRetryPayload = Date.now();
+    setSyncProgress('Push failed — tap Retry Push.', true);
+    toast('Drive Push failed. Please check connection.');
+  } finally {
+    isPushing = false;
+    updateSyncBadges();
   }
 }
 
-function autoSyncDriveQuiet() { if (gDriveToken) uploadJsonToDrive(DRIVE_DATA_FILE, state).then(() => { state.lastSync = new Date().toLocaleTimeString('en-IN'); saveState(); driveLastSync.textContent = 'Last Sync: ' + state.lastSync; }).catch(()=>{}); }
-function autoSyncIconsDriveQuiet() { if (gDriveToken) exportAllIconsAsBundle().then(b => uploadJsonToDrive(DRIVE_ICONS_FILE, b)).catch(()=>{}); }
+async function manualPushToDrive() {
+  if (isPushing || isPulling) return;
+  // Guard 1: If user never pulled from Drive in this session (e.g. Offline Mode)
+  if (!sessionPulledFromDrive || isOfflineMode) {
+    openSyncGuard(
+      'तुम्ही या सत्रात अजून <b>Google Drive वरून Pull</b> केलेले नाही.<br/><br/>' +
+      'जुन्या ऑफलाइन डेटाने नवीन Drive डेटा ओव्हरराइट होऊ नये म्हणून आधी <b>Pull Latest from Drive</b> करण्याची शिफारस आहे.'
+    );
+    return;
+  }
 
-async function syncIconsToDriveNow() {
-  if (!gDriveToken) { connectGoogleDrive(); return; }
-  await pullAndSyncGoogleDrive();
+  ensureDriveToken(async () => {
+    try {
+      // Guard 2: Strict check — only conflict if remote updatedAt is strictly greater than local updatedAt AND different device
+      const fileMeta = await findDriveFileMeta(DRIVE_DATA_FILE);
+      const remoteBundle = await downloadJsonFromDrive(DRIVE_DATA_FILE);
+      const remoteUpdatedAt = Number(remoteBundle?.meta?.updatedAt || 0);
+      const localUpdatedAt = Number(state.meta?.updatedAt || 0);
+      const remoteDevice = remoteBundle?.meta?.deviceId || '';
+      const isForeignNewer = remoteUpdatedAt > lastKnownRemoteUpdatedAt && remoteUpdatedAt > localUpdatedAt && remoteDevice && remoteDevice !== DEVICE_ID;
+      if (isForeignNewer) {
+        openSyncGuard(
+          `Google Drive वर <b>${remoteDevice}</b> वरून नवीन डेटा (Rev ${remoteBundle?.meta?.revision || '?'}) आढळला आहे.<br/><br/>` +
+          'थेट Push केल्यास ते बदल पुसले जातील. आधी <b>Pull Latest from Drive</b> करायचे का?'
+        );
+        return;
+      }
+      if (fileMeta?.modifiedTime) lastKnownRemoteModifiedTime = fileMeta.modifiedTime;
+      await executePushToDrive();
+    } catch {
+      toast('Could not verify Drive version. Try Pull first.');
+    }
+  });
 }
 
-restoreAllCustomIconsFromIDB().then(() => { lucide.createIcons(); applyLockTexts(); });
+window.addEventListener('error', (ev) => {
+  console.warn('Global error caught:', ev.message || ev.error);
+});
+window.addEventListener('unhandledrejection', (ev) => {
+  console.warn('Unhandled promise rejection:', ev.reason);
+});
+
+function saveIdleTimeout(val) {
+  state.idleTimeoutMin = Number(val || 0);
+  saveState(true);
+  resetIdleTimer();
+  toast(state.idleTimeoutMin === 0 ? 'Auto-Lock disabled (Never).' : `Auto-Lock set to ${state.idleTimeoutMin} minutes.`);
+}
+let idleTimerHandle = null;
+function resetIdleTimer() {
+  if (idleTimerHandle) clearTimeout(idleTimerHandle);
+  const mins = Number(state.idleTimeoutMin || 0);
+  if (mins <= 0) return;
+  const appShell = document.getElementById('appShell');
+  if (!appShell || appShell.classList.contains('hidden')) return;
+  idleTimerHandle = setTimeout(() => {
+    toast(`Auto-locked after ${mins} min of inactivity.`);
+    lockApp();
+  }, mins * 60 * 1000);
+}
+['click','keydown','mousemove','touchstart'].forEach(evt => {
+  document.addEventListener(evt, resetIdleTimer, { passive: true });
+});
+
+restoreAllCustomIconsFromIDB().then(() => {
+  lucide.createIcons();
+  applyLockTexts();
+});
+</script>
+<script>
+(function() {
+  let clockTimer = null;
+  function updateLiveClock() {
+    const dEl = document.getElementById('liveDateText');
+    const tEl = document.getElementById('liveTimeText');
+    if (!dEl || !tEl) return;
+    const now = new Date();
+    const datePart = now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    const timePart = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+    dEl.textContent = datePart;
+    tEl.textContent = timePart.toUpperCase();
+  }
+  function startClock() {
+    updateLiveClock();
+    if (clockTimer) clearInterval(clockTimer);
+    clockTimer = setInterval(() => {
+      if (!document.hidden) updateLiveClock();
+    }, 1000);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) updateLiveClock();
+  });
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startClock);
+  } else {
+    startClock();
+  }
+})();
 </script>
 </body>
 </html>
