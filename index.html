@@ -3435,7 +3435,7 @@ async function performPullFromDrive(fromGate = false) {
       lastKnownRemoteUpdatedAt = Number(state.meta?.updatedAt || 0);
       state.hasUnsyncedChanges = false;
       saveState(false); // do not bump revision on pull
-      toast(`Synced from Drive! (Rev ${state.meta?.revision || 0})`);
+      toast(`Synced from Drive!`);
     } else {
       // No file on Drive yet — initialize Drive with default/current bundle
       state.meta = { updatedAt: Date.now(), revision: 1, schemaVersion: 7 };
@@ -3549,7 +3549,7 @@ async function executePushToDrive() {
     lastPushRetryPayload = null;
     saveState(false);
     updateSyncBadges();
-    toast(`Data & Icons pushed! (Rev ${state.meta.revision})`);
+    toast(`Data & Icons pushed!`);
     // Background non-blocking receipt upload
     setSyncProgress('Data synced! Uploading bill receipts in background...');
     setTimeout(async () => {
