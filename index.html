@@ -632,19 +632,36 @@ async function deleteIconFromIDB(slotKey) {
 async function restoreAllCustomIconsFromIDB() {
   try {
     const db = await openIconDB();
-    const tx = db.transaction(ICON_STORE, 'readonly');
-    const store = tx.objectStore(ICON_STORE);
-    const keys = await new Promise((res, rej) => {
-      const r = store.getAllKeys();
-      r.onsuccess = () => res(r.result || []);
-      r.onerror = () => rej(r.error);
+    const entries = await new Promise((resolve, reject) => {
+      const tx = db.transaction(ICON_STORE, 'readonly');
+      const store = tx.objectStore(ICON_STORE);
+      const items = [];
+
+      const keysReq = store.getAllKeys();
+      keysReq.onsuccess = () => {
+        const keys = keysReq.result || [];
+        if (keys.length === 0) {
+          resolve([]);
+          return;
+        }
+        let pending = keys.length;
+        for (const k of keys) {
+          const req = store.get(k);
+          req.onsuccess = () => {
+            items.push([k, req.result]);
+            if (--pending === 0) resolve(items);
+          };
+          req.onerror = () => {
+            items.push([k, null]);
+            if (--pending === 0) resolve(items);
+          };
+        }
+      };
+      keysReq.onerror = () => reject(keysReq.error);
+      tx.onerror = () => reject(tx.error);
     });
-    for (const k of keys) {
-      const val = await new Promise((res, rej) => {
-        const r = store.get(k);
-        r.onsuccess = () => res(r.result);
-        r.onerror = () => rej(r.error);
-      });
+
+    for (const [k, val] of entries) {
       const blob = val && val.blob ? val.blob : val;
       if (blob instanceof Blob) {
         if (iconObjectUrls[k]) URL.revokeObjectURL(iconObjectUrls[k]);
@@ -659,10 +676,10 @@ async function restoreAllCustomIconsFromIDB() {
 
 function blobToDataURL(blob) {
   return new Promise((resolve, reject) => {
-    const r = new FileReader();
-    r.onload = () => resolve(r.result);
-    r.onerror = () => reject(r.error);
-    r.readAsDataURL(blob);
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
   });
 }
 
@@ -673,20 +690,37 @@ async function dataURLToBlob(dataUrl) {
 
 async function exportAllIconsAsBundle() {
   const db = await openIconDB();
-  const tx = db.transaction(ICON_STORE, 'readonly');
-  const store = tx.objectStore(ICON_STORE);
-  const keys = await new Promise((res, rej) => {
-    const r = store.getAllKeys();
-    r.onsuccess = () => res(r.result || []);
-    r.onerror = () => rej(r.error);
+  const entries = await new Promise((resolve, reject) => {
+    const tx = db.transaction(ICON_STORE, 'readonly');
+    const store = tx.objectStore(ICON_STORE);
+    const items = [];
+
+    const keysReq = store.getAllKeys();
+    keysReq.onsuccess = () => {
+      const keys = keysReq.result || [];
+      if (keys.length === 0) {
+        resolve([]);
+        return;
+      }
+      let pending = keys.length;
+      for (const k of keys) {
+        const req = store.get(k);
+        req.onsuccess = () => {
+          items.push([k, req.result]);
+          if (--pending === 0) resolve(items);
+        };
+        req.onerror = () => {
+          items.push([k, null]);
+          if (--pending === 0) resolve(items);
+        };
+      }
+    };
+    keysReq.onerror = () => reject(keysReq.error);
+    tx.onerror = () => reject(tx.error);
   });
+
   const bundle = {};
-  for (const k of keys) {
-    const val = await new Promise((res, rej) => {
-      const r = store.get(k);
-      r.onsuccess = () => res(r.result);
-      r.onerror = () => rej(r.error);
-    });
+  for (const [k, val] of entries) {
     const blob = val && val.blob ? val.blob : val;
     if (blob instanceof Blob) {
       bundle[k] = {
