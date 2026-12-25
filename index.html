@@ -250,6 +250,94 @@
     </div>
   </div>
 
+
+  <!-- MASTER AUTH MODAL FOR 5-KEY PASSWORD REVEAL / SAVE -->
+  <div id="masterAuthModal" class="hidden fixed inset-0 z-[76] flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl border border-blue-200">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 id="masterAuthTitle" class="font-black text-slate-900 text-base">Master Password Required</h3>
+            <p id="masterAuthSub" class="text-xs text-slate-500">Verify Master Wallet password</p>
+          </div>
+        </div>
+        <button onclick="closeMasterAuthModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="verifyMasterAuthModal(event)" class="space-y-3 mt-2">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Master Wallet Password</label>
+          <input id="masterAuthInput" type="password" required placeholder="Enter Master Password" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <p id="masterAuthErr" class="hidden text-xs text-red-600 font-bold"></p>
+        <button type="submit" class="w-full rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 text-sm flex items-center justify-center gap-1.5">
+          <i data-lucide="unlock" class="w-4 h-4"></i> Verify & Continue
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- EDIT BORROWED & LENT ENTRY MODAL -->
+  <div id="editBLModal" class="hidden fixed inset-0 z-[77] flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl border border-blue-200">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
+            <i data-lucide="pencil" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="font-black text-slate-900 text-base">Edit Borrowed & Lent Entry</h3>
+            <p class="text-xs text-slate-500">Update entry — bank balances & ledger recalculate automatically</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeEditBLModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="saveEditedBL(event)" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-[13px]">
+        <input id="edBLId" type="hidden" />
+        <div><label class="font-bold text-slate-700 block mb-1">Date</label><input id="edBLDate" type="date" required class="w-full rounded-xl border border-slate-300 px-3 py-2"/></div>
+        <div><label class="font-bold text-slate-700 block mb-1">Activity</label><select id="edBLAct" class="w-full rounded-xl border border-slate-300 px-3 py-2"><option>I Borrowed</option><option>I Returned</option><option>I Lent</option><option>Received Back</option></select></div>
+        <div><label class="font-bold text-slate-700 block mb-1">Person</label><input id="edBLPerson" type="text" required class="w-full rounded-xl border border-slate-300 px-3 py-2"/></div>
+        <div><label class="font-bold text-slate-700 block mb-1">Amount (₹)</label><input id="edBLAmt" type="number" step="0.01" required class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold"/></div>
+        <div><label class="font-bold text-slate-700 block mb-1">Account</label><select id="edBLAcc" class="w-full rounded-xl border border-slate-300 px-3 py-2"></select></div>
+        <div><label class="font-bold text-slate-700 block mb-1">Notes</label><input id="edBLNotes" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2"/></div>
+        <div class="md:col-span-2 flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEditBLModal()" class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2">Cancel</button>
+          <button type="submit" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2 shadow">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- OPENING BORROWED UNLOCK MODAL -->
+  <div id="obBorrowedModal" class="hidden fixed inset-0 z-[76] flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl border border-blue-200">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
+            <i data-lucide="lock" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-black text-slate-900 text-base">Unlock Opening Borrowed</h3>
+            <p class="text-xs text-slate-500">Enter Opening / Default Borrowed password</p>
+          </div>
+        </div>
+        <button onclick="closeOBBorrowedModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="verifyOBBorrowedPassword(event)" class="space-y-3 mt-2">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Opening Borrowed Password</label>
+          <input id="obBorrowedPassInput" type="password" required placeholder="Enter Password" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <p id="obBorrowedErr" class="hidden text-xs text-red-600 font-bold"></p>
+        <button type="submit" class="w-full rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 text-sm flex items-center justify-center gap-1.5">
+          <i data-lucide="unlock" class="w-4 h-4"></i> Unlock to Edit
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- OPENING BALANCE PASSWORD MODAL -->
   <div id="obPasswordModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
     <div class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl border border-slate-200">
@@ -545,6 +633,12 @@
         </div>
         <button id="btnRetryPush" onclick="retryLastPush()" class="hidden rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 px-2.5 py-0.5 text-[11px] font-black">Retry Push</button>
       </div>
+<div id="iconsRetryBar" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+  <span id="iconsRetryText" class="font-bold text-amber-900">Icons not uploaded to Drive.</span>
+  <button id="btnRetryIcons" type="button" onclick="retryIconsOnlyPush()" class="rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold px-3 py-1">
+    Retry Icons
+  </button>
+</div>
       <main id="mainContent" class="relative z-10 p-4 lg:p-5 space-y-4 flex-1"></main>
     </div>
   </div>
@@ -1193,6 +1287,7 @@ function emptyWorkspace() {
     transactions:[],
     borrowedPeople:['Father','Mother','Brother','Sister','Spouse','Other'].map(n=>({name:n,openingOwe:0,openingOwed:0})),
     borrowedLogs:[],
+    openingBorrowed:{ entries:[], locked:false },
     bills:[],
     deletedLog:[]
   };
@@ -1220,8 +1315,10 @@ function defaultState(withDemo = true) {
     reconciliations: {},
     budgets: { job: {}, trading: {} },
     profile:{ name:'Owner', avatar:'' },
-    security:{ master:{user:'admin',pass:'1234'}, job:{user:'job',pass:'1234'}, trading:{user:'trade',pass:'1234'} },
+    security:{ master:{user:'admin',pass:'1234'}, job:{user:'job',pass:'1234'}, trading:{user:'trade',pass:'1234'}, openingBalance:{user:'ob',pass:'1234'}, openingBorrowed:{user:'borrow',pass:'1234'} },
     customBillTypes:[],
+    customCategories:[],
+    customBillGroups:{},
     customIconKeys:{},
     customTaglines:{},
     customQuotes:{},
@@ -1258,7 +1355,9 @@ function normalizeState(raw) {
   merged.security = {
     master: { user:'admin', pass:'1234', ...(merged.security?.master || {}) },
     job: { user:'job', pass:'1234', ...(merged.security?.job || {}) },
-    trading: { user:'trade', pass:'1234', ...(merged.security?.trading || {}) }
+    trading: { user:'trade', pass:'1234', ...(merged.security?.trading || {}) },
+    openingBalance: { user:'ob', pass:'1234', ...(merged.security?.openingBalance || {}) },
+    openingBorrowed: { user:'borrow', pass:'1234', ...(merged.security?.openingBorrowed || {}) }
   };
   merged.customIconKeys = merged.customIconKeys || {};
   merged.customTaglines = merged.customTaglines || {};
@@ -1282,6 +1381,30 @@ function normalizeState(raw) {
   const locked = Boolean(merged.job.obLocked || merged.trading.obLocked);
   merged.job.obLocked = locked;
   merged.trading.obLocked = locked;
+merged.customCategories = Array.isArray(merged.customCategories)
+    ? [...new Set(merged.customCategories.map(x => String(x || '').trim()).filter(Boolean))]
+    : [];
+
+  const rawGroups = merged.customBillGroups && typeof merged.customBillGroups === 'object'
+    ? merged.customBillGroups
+    : {};
+  const cleanGroups = {};
+  for (const [grp, arr] of Object.entries(rawGroups)) {
+    const gKey = String(grp || '').trim();
+    if (!gKey) continue;
+    const items = Array.isArray(arr)
+      ? [...new Set(arr.map(x => String(x || '').trim()).filter(Boolean))]
+      : [];
+    if (items.length) cleanGroups[gKey] = items;
+  }
+  merged.customBillTypes = Array.isArray(merged.customBillTypes)
+    ? [...new Set(merged.customBillTypes.map(x => String(x || '').trim()).filter(Boolean))]
+    : [];
+  if (merged.customBillTypes.length) {
+    cleanGroups['Custom'] = [...new Set([...(cleanGroups['Custom'] || []), ...merged.customBillTypes])];
+  }
+  merged.customBillGroups = cleanGroups;
+  merged.sharedTransfers = Array.isArray(merged.sharedTransfers) ? merged.sharedTransfers : [];
   return merged;
 }
 
@@ -1317,6 +1440,14 @@ function ws() { return state[state.activeWorkspace]; }
 function fmtINR(n) { return '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN'); }
 function todayISO() { return new Date().toISOString().slice(0, 10); }
 function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.remove('hidden'); clearTimeout(window.__toastTimer); window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 3200); }
+function escapeHtmlAttr(v) {
+  return String(v ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
 function toggleMobileSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
 function toggleProfileMenu() { document.getElementById('profileMenu').classList.toggle('hidden'); }
 
@@ -1819,10 +1950,21 @@ function initCharts() {
   if (trendChart) trendChart.destroy();
   const isTrade = state.activeWorkspace === 'trading';
   const incTypes = isTrade ? ['PayOut Received','Profit Withdrawal'] : ['Income'];
-  const ymKeys = ['2026-07','2026-08','2026-09','2026-10','2026-11','2026-12'];
-  const labels = ['Jul 26','Aug 26','Sep 26','Oct 26','Nov 26','Dec 26'];
-  const inc = ymKeys.map((k,i) => { const v = ws().transactions.filter(t=>(t.date||'').startsWith(k)&&incTypes.includes(t.type)).reduce((s,t)=>s+Number(t.amount||0),0); return v || (isTrade?[78000,85000,92000,70000,88000,73000][i]:[50000,75000,60000,80000,75000,78000][i]); });
-  const exp = ymKeys.map((k,i) => { const v = ws().transactions.filter(t=>(t.date||'').startsWith(k)&&t.type==='Expense').reduce((s,t)=>s+Number(t.amount||0),0); return v || (isTrade?[18000,20000,22000,19000,21000,18000][i]:[22000,28000,25000,27000,29000,28000][i]); });
+  const is12M = state.trendMonths === 12;
+  const nowRef = new Date();
+  const monthCount = is12M ? 12 : 6;
+  const ymKeys = [];
+  const labels = [];
+  const shortMonths = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  for (let offset = monthCount - 1; offset >= 0; offset--) {
+    const dt = new Date(nowRef.getFullYear(), nowRef.getMonth() - offset, 1);
+    const y = dt.getFullYear();
+    const m = dt.getMonth();
+    ymKeys.push(`${y}-${String(m + 1).padStart(2, '0')}`);
+    labels.push(`${shortMonths[m]} ${String(y).slice(-2)}`);
+  }
+  const inc = ymKeys.map(k => ws().transactions.filter(t=>(t.date||'').startsWith(k)&&incTypes.includes(t.type)).reduce((s,t)=>s+Number(t.amount||0),0));
+  const exp = ymKeys.map(k => ws().transactions.filter(t=>(t.date||'').startsWith(k)&&t.type==='Expense').reduce((s,t)=>s+Number(t.amount||0),0));
 
   trendChart = new Chart(document.getElementById('trendCanvas'), {
     type: 'line', plugins: [lineLabelsPlugin],
@@ -2034,7 +2176,15 @@ function openEditTxModal(id) {
   document.getElementById('edTxId').value = tx.id;
   document.getElementById('edTxDate').value = tx.date || todayISO();
   document.getElementById('edTxType').innerHTML = types.map(t => `<option ${tx.type===t?'selected':''}>${t}</option>`).join('');
-  document.getElementById('edTxCat').innerHTML = ['Salary / PayOut', ...EXPENSE_CATEGORIES].map(c => `<option ${tx.category===c?'selected':''}>${c}</option>`).join('');
+ const editCats = [...new Set([
+    'Salary / PayOut',
+    ...(typeof EXPENSE_CATEGORIES !== 'undefined' ? EXPENSE_CATEGORIES : []),
+    ...(Array.isArray(state.customCategories) ? state.customCategories : [])
+  ])];
+  if (tx.category && !editCats.includes(tx.category)) editCats.push(tx.category);
+  document.getElementById('edTxCat').innerHTML = editCats
+    .map(c => `<option value="${escapeHtmlAttr(c)}" ${tx.category===c?'selected':''}>${escapeHtmlAttr(c)}</option>`)
+    .join('');
   document.getElementById('edTxPerson').innerHTML = `<option value="">— Optional —</option>` + FAMILY_MEMBERS.map(m => `<option ${tx.person===m?'selected':''}>${m}</option>`).join('');
   document.getElementById('edTxAcc').innerHTML = ACCOUNTS.map(a => `<option ${tx.account===a?'selected':''}>${a}</option>`).join('');
   document.getElementById('edTxMeth').innerHTML = PAYMENT_METHODS.map(m => `<option ${tx.method===m?'selected':''}>${m}</option>`).join('');
@@ -2223,6 +2373,22 @@ function exportTransactionsPDF() {
 }
 
 /* ==================== OTHER SECTIONS ==================== */
+function getAllCategories() {
+  const custom = Array.isArray(state.customCategories) ? state.customCategories : [];
+  return [...new Set(['Salary / PayOut', ...(typeof EXPENSE_CATEGORIES !== 'undefined' ? EXPENSE_CATEGORIES : []), ...custom, 'Other'])];
+}
+
+function toggleQEOtherCategory() {
+  const sel = document.getElementById('qeCat');
+  const box = document.getElementById('qeCatOtherBox');
+  const inp = document.getElementById('qeCatOther');
+  if (!sel || !box || !inp) return;
+  const show = sel.value === 'Other';
+  box.classList.toggle('hidden', !show);
+  inp.required = show;
+  if (show) inp.focus();
+}
+
 function toggleQEOtherPerson() {
   const sel = document.getElementById('qePerson');
   const inp = document.getElementById('qePersonOther');
@@ -2234,16 +2400,29 @@ function toggleQEOtherPerson() {
 }
 
 function renderQuickEntry() {
-  const isJob = state.activeWorkspace === 'job', types = isJob ? ['Income','Expense','Family Support'] : ['PayOut Received','Profit Withdrawal','Expense','Family Support'];
+  const isJob = state.activeWorkspace === 'job';
+  const types = isJob ? ['Income','Expense','Family Support'] : ['PayOut Received','Profit Withdrawal','Expense','Family Support'];
   const personOptions = [...new Set([...(typeof FAMILY_MEMBERS !== 'undefined' ? FAMILY_MEMBERS : []), 'Other'])];
   return `<div class="card-elev rounded-2xl p-5 max-w-3xl"><h2 class="font-black text-lg mb-3">Quick Entry</h2><form onsubmit="handleQE(event)" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-[13px]">
     <div><label class="font-semibold block mb-1">Date</label><input id="qeDate" type="date" value="${todayISO()}" class="w-full rounded-xl border px-3 py-2"/></div>
     <div><label class="font-semibold block mb-1">Type</label><select id="qeType" class="w-full rounded-xl border px-3 py-2">${types.map(t=>`<option>${t}</option>`).join('')}</select></div>
-    <div><label class="font-semibold block mb-1">Category</label><select id="qeCat" class="w-full rounded-xl border px-3 py-2"><option>Salary / PayOut</option>${EXPENSE_CATEGORIES.map(c=>`<option>${c}</option>`).join('')}</select></div>
+    <div>
+      <label class="font-semibold block mb-1">Category</label>
+      <div class="space-y-2">
+        <select id="qeCat" onchange="toggleQEOtherCategory()" class="w-full rounded-xl border px-3 py-2">${getAllCategories().map(c=>`<option>${escapeHtmlAttr(c)}</option>`).join('')}</select>
+        <div id="qeCatOtherBox" class="hidden space-y-1.5">
+          <input id="qeCatOther" type="text" placeholder="नवीन कॅटेगरी टाका / Enter custom category" class="w-full rounded-xl border border-blue-300 bg-blue-50/40 px-3 py-2"/>
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+            <input id="qeSaveCustomCat" type="checkbox" checked class="rounded border-slate-300"/>
+            <span>Save to Custom Categories</span>
+          </label>
+        </div>
+      </div>
+    </div>
     <div>
       <label class="font-semibold block mb-1">Person</label>
       <div class="space-y-2">
-        <select id="qePerson" onchange="toggleQEOtherPerson()" class="w-full rounded-xl border px-3 py-2"><option value="">— Optional —</option>${personOptions.map(m=>`<option>${m}</option>`).join('')}</select>
+        <select id="qePerson" onchange="toggleQEOtherPerson()" class="w-full rounded-xl border px-3 py-2"><option value="">— Optional —</option>${personOptions.map(m=>`<option>${escapeHtmlAttr(m)}</option>`).join('')}</select>
         <input id="qePersonOther" type="text" placeholder="व्यक्ती किंवा दुकानाचे नाव टाका / Enter person or shop name" class="hidden w-full rounded-xl border border-blue-300 bg-blue-50/40 px-3 py-2"/>
       </div>
     </div>
@@ -2267,88 +2446,20 @@ function renderQuickEntry() {
     <div class="md:col-span-2"><button class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2.5 shadow">Save Entry</button></div>
   </form></div>`;
 }
-function getInstrumentOptionsForMethod(method) {
-  const pi = state.paymentInstruments || {};
-  if (method === 'Debit Card') {
-    return (pi.debitCards || []).map(c => ({
-      value: `${c.bank} • ${c.label} (${maskCardLastDigits(c.lastDigits)})${c.expiry ? ` Exp:${c.expiry}` : ''}`,
-      label: `${c.label} • ${maskCardLastDigits(c.lastDigits)} (${c.bank})`
-    }));
-  }
-  if (method === 'Credit Card') {
-    return (pi.creditCards || []).map(c => ({
-      value: `${c.bank} • ${c.label} (${maskCardLastDigits(c.lastDigits)})${c.expiry ? ` Exp:${c.expiry}` : ''}`,
-      label: `${c.label} • ${maskCardLastDigits(c.lastDigits)} (${c.bank})`
-    }));
-  }
-  if (
-    method === 'Cheque' ||
-    method === 'NEFT' ||
-    method === 'RTGS' ||
-    method === 'IMPS' ||
-    method.includes('NEFT') ||
-    method.includes('RTGS') ||
-    method.includes('IMPS')
-  ) {
-    return (pi.sourceBanks || []).map(b => ({ value: b, label: b }));
-  }
-  return [];
-}
 
-function escapeHtmlAttr(str) {
-  return String(str || '')
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-}
-
-function renderInstrumentPickerHtml(selectId, method, prefixLabel = '') {
-  const opts = getInstrumentOptionsForMethod(method);
-  if (!opts.length) return '';
-  const isCheque = method === 'Cheque';
-  const lbl = prefixLabel || (
-    isCheque
-      ? 'कोणत्या बँकेतून चेक दिला? / Cheque Source Bank'
-      : (method === 'Debit Card' || method === 'Credit Card')
-        ? 'कार्ड निवडा / Select Card (Optional)'
-        : 'सोर्स बँक निवडा / Source Bank (Optional)'
-  );
-  return `
-    <div class="md:col-span-2">
-      <label class="font-semibold block mb-1">${lbl}</label>
-      <select id="${selectId}" class="w-full rounded-xl border border-blue-300 bg-blue-50/50 px-3 py-2">
-        <option value="">— Optional —</option>
-        ${opts.map(o => `<option value="${escapeHtmlAttr(o.value)}">${escapeHtmlAttr(o.label)}</option>`).join('')}
-      </select>
-    </div>
-  `;
-}
-
-function toggleQEInstrumentPicker() {
-  const meth = document.getElementById('qeMeth')?.value || '';
-  const box = document.getElementById('qeInstrumentBox');
-  if (!box) return;
-  box.innerHTML = renderInstrumentPickerHtml('qeInstrument', meth);
-  box.classList.toggle('hidden', !box.innerHTML.trim());
-}
-
-function appendInstrumentToNotes(existingNotes, method, instrumentValue) {
-  const cleanNotes = String(existingNotes || '').trim();
-  const inst = String(instrumentValue || '').trim();
-  if (!inst) return cleanNotes;
-  const tag = method === 'Cheque'
-    ? `Cheque Bank: ${inst}`
-    : `${method}: ${inst}`;
-  if (cleanNotes.toLowerCase().includes(tag.toLowerCase())) return cleanNotes;
-  return cleanNotes ? `${cleanNotes} | ${tag}` : tag;
-}
 async function handleQE(e){
   e.preventDefault();
   const amt = Number(qeAmt.value)||0;
   const dt = qeDate.value||todayISO();
-  const cat = qeCat.value;
+  let cat = qeCat.value;
+  if (cat === 'Other') {
+    const customCat = (document.getElementById('qeCatOther')?.value || '').trim();
+    cat = customCat || 'Other Expense';
+    if (document.getElementById('qeSaveCustomCat')?.checked && customCat) {
+      state.customCategories = state.customCategories || [];
+      if (!state.customCategories.includes(customCat)) state.customCategories.push(customCat);
+    }
+  }
   const dup = ws().transactions.find(t => t.date === dt && t.category === cat && Number(t.amount) === amt && t.account === qeAcc.value);
   if (dup && !confirm(`Duplicate Alert: Same date (${dt}), category (${cat}), account (${qeAcc.value}) & amount (${fmtINR(amt)}) entry already exists. Save anyway?`)) return;
   const rawPerson = qePerson.value;
@@ -2361,10 +2472,10 @@ async function handleQE(e){
     await saveReceiptToIDB(receiptId, pendingQEReceipt);
     pendingQEReceipt = null;
   }
-const instVal = (document.getElementById('qeInstrument')?.value || '').trim();
-const finalNotes = appendInstrumentToNotes(qeNotes.value, qeMeth.value, instVal);
-const billNoEl = document.getElementById('qeBillNo');
-ws().transactions.push({
+  const instVal = (document.getElementById('qeInstrument')?.value || '').trim();
+  const finalNotes = appendInstrumentToNotes(qeNotes.value, qeMeth.value, instVal);
+  const billNoEl = document.getElementById('qeBillNo');
+  ws().transactions.push({
     id: txId, date: dt, type: qeType.value, category: cat, person: resolvedPerson,
     description: qeDesc.value.trim(), account: qeAcc.value, method: qeMeth.value,
     amount: amt, billNo: billNoEl ? billNoEl.value.trim() : '',
@@ -2373,30 +2484,17 @@ ws().transactions.push({
   saveState(true);
   qeAmt.value=''; qeDesc.value=''; qeNotes.value='';
   if (billNoEl) billNoEl.value='';
-const instBox = document.getElementById('qeInstrumentBox');
-if (instBox) { instBox.innerHTML = ''; instBox.classList.add('hidden'); }
+  const instBox = document.getElementById('qeInstrumentBox');
+  if (instBox) { instBox.innerHTML = ''; instBox.classList.add('hidden'); }
   const otherInp = document.getElementById('qePersonOther');
   if (otherInp) { otherInp.value=''; otherInp.classList.add('hidden'); otherInp.required = false; }
+  const catBox = document.getElementById('qeCatOtherBox');
+  const catInp = document.getElementById('qeCatOther');
+  if (catInp) { catInp.value=''; catInp.required = false; }
+  if (catBox) catBox.classList.add('hidden');
   clearPendingQEReceipt();
   toast(receiptId ? 'Saved with receipt locally! Click Push to sync.' : 'Saved locally! Click Push to save on Drive.');
   renderChrome();
-}
-function delTx(id){
-  if(!confirm('Delete?'))return;
-  const found = ws().transactions.find(t=>t.id===id);
-  ws().deletedLog = ws().deletedLog || [];
-  if (found) ws().deletedLog.unshift({ ...found, deletedAt: new Date().toLocaleString('en-IN'), deletedBy: DEVICE_ID });
-  ws().transactions=ws().transactions.filter(t=>t.id!==id);
-  saveState(true);renderAll();toast('Deleted locally (Undo available in Audit Log). Click Push to sync.');
-}
-function restoreDeletedTx(idx){
-  ws().deletedLog = ws().deletedLog || [];
-  const item = ws().deletedLog[idx];
-  if (!item) return;
-  const { deletedAt, deletedBy, ...tx } = item;
-  ws().transactions.push(tx);
-  ws().deletedLog.splice(idx, 1);
-  saveState(true);renderAll();toast('Transaction restored!');
 }
 
 function renderSelfTransfer() {
@@ -2404,8 +2502,9 @@ function renderSelfTransfer() {
     <input id="stDate" type="date" value="${todayISO()}" class="rounded-xl border px-3 py-2"/><input id="stAmt" type="number" required placeholder="Amount (₹)" class="rounded-xl border px-3 py-2"/>
     <select id="stFrom" class="rounded-xl border px-3 py-2">${ACCOUNTS.map(a=>`<option>${a}</option>`).join('')}</select><select id="stTo" class="rounded-xl border px-3 py-2">${ACCOUNTS.map((a,i)=>`<option ${i===1?'selected':''}>${a}</option>`).join('')}</select>
     <input id="stNotes" placeholder="Notes" class="md:col-span-2 rounded-xl border px-3 py-2"/><button class="md:col-span-2 rounded-xl bg-blue-600 text-white font-bold py-2.5">Save Shared Transfer</button>
-  </form></div><div class="card-elev rounded-2xl p-5 text-[13px]"><h3 class="font-bold mb-2">Shared Transfers (${state.sharedTransfers.length})</h3>${state.sharedTransfers.map(s=>`<div class="flex items-center justify-between gap-2 py-2 border-b"><span>${s.date} • ${s.from} → ${s.to} (${s.origin})${s.notes?` • <span class=\"text-slate-500">${s.notes}</span>`:''}</span><div class="flex items-center gap-3 shrink-0"><b>${fmtINR(s.amount)}</b><button onclick="delST('${s.id}')" class="text-rose-600 font-bold hover:underline">Delete</button></div></div>`).join('')}</div></div>`;
+  </form></div><div class="card-elev rounded-2xl p-5 text-[13px]"><h3 class="font-bold mb-2">Shared Transfers (${state.sharedTransfers.length})</h3>${state.sharedTransfers.map(s=>`<div class="flex items-center justify-between gap-2 py-2 border-b"><span>${s.date} • ${s.from} → ${s.to} (${s.origin})${s.notes?` • <span class=\"text-slate-500\">${s.notes}</span>`:''}</span><div class="flex items-center gap-3 shrink-0"><b>${fmtINR(s.amount)}</b><button onclick="openEditSTModal('${s.id}')" class="text-blue-600 font-bold hover:underline">Edit</button><button onclick="delST('${s.id}')" class="text-rose-600 font-bold hover:underline">Delete</button></div></div>`).join('')}</div></div>`;
 }
+
 function handleST(e){
   e.preventDefault();
   if(stFrom.value===stTo.value){toast('Accounts must differ');return;}
@@ -2415,7 +2514,41 @@ function handleST(e){
   state.sharedTransfers.push({id:'ST-'+Date.now(),date:dt,from:stFrom.value,to:stTo.value,amount:amt,notes:stNotes.value.trim(),origin:state.activeWorkspace});
   saveState(true);renderAll();toast('Shared transfer saved locally! Click Push to sync.');
 }
-function delST(id){if(!confirm('Delete shared transfer? Both Job & Trading balances will update.'))return;state.sharedTransfers=state.sharedTransfers.filter(s=>s.id!==id);saveState(true);renderAll();toast('Shared transfer deleted locally! Click Push to sync.');}
+
+function openEditSTModal(id){
+  const st = (state.sharedTransfers || []).find(s => s.id === id);
+  if (!st) return;
+  const dt = prompt('Date (YYYY-MM-DD):', st.date || todayISO());
+  if (dt === null) return;
+  const fromAcc = prompt('From Account (' + ACCOUNTS.join(', ') + '):', st.from);
+  if (fromAcc === null || !ACCOUNTS.includes(fromAcc)) { toast('Invalid From Account'); return; }
+  const toAcc = prompt('To Account (' + ACCOUNTS.join(', ') + '):', st.to);
+  if (toAcc === null || !ACCOUNTS.includes(toAcc)) { toast('Invalid To Account'); return; }
+  if (fromAcc === toAcc) { toast('Accounts must differ'); return; }
+  const amt = Number(prompt('Amount (₹):', st.amount));
+  if (!amt || amt <= 0) { toast('Invalid amount'); return; }
+  const notes = prompt('Notes:', st.notes || '');
+  if (notes === null) return;
+  st.date = dt.trim() || st.date;
+  st.from = fromAcc;
+  st.to = toAcc;
+  st.amount = amt;
+  st.notes = notes.trim();
+  saveState(true);
+  renderAll();
+  toast('Shared transfer updated! Both Job & Trading balances refreshed.');
+}
+
+function delST(id){
+  if(!confirm('Delete shared transfer? Both Job & Trading balances will update.'))return;
+  const found = (state.sharedTransfers || []).find(s => s.id === id);
+  if (found) {
+    ws().deletedLog = ws().deletedLog || [];
+    ws().deletedLog.unshift({ ...found, type: 'Self Transfer', deletedAt: new Date().toLocaleString('en-IN'), deletedBy: DEVICE_ID });
+  }
+  state.sharedTransfers=state.sharedTransfers.filter(s=>s.id!==id);
+  saveState(true);renderAll();toast('Shared transfer deleted locally! Click Push to sync.');
+}
 
 function toggleBLOtherPerson() {
   const sel = document.getElementById('blPerson');
@@ -2430,8 +2563,20 @@ function toggleBLOtherPerson() {
 function renderBorrowedLent() {
   const logs = ws().borrowedLogs || [];
   const summary = {};
+  const obBor = ws().openingBorrowed || { entries: [], locked: false };
+  const obBorEntries = Array.isArray(obBor.entries) ? obBor.entries : [];
+  const obBorLocked = !!obBor.locked && !obBorrowedUnlockedThisSession[state.activeWorkspace];
+  let totalOpeningBorrowed = 0;
   (ws().borrowedPeople || []).forEach(p => {
-    summary[p.name] = { borrowed: Number(p.openingOwe||0), returned: 0, lent: Number(p.openingOwed||0), received: 0 };
+    const opOwe = Number(p.openingOwe||0);
+    totalOpeningBorrowed += opOwe;
+    summary[p.name] = { borrowed: opOwe, returned: 0, lent: Number(p.openingOwed||0), received: 0 };
+  });
+  obBorEntries.forEach(entry => {
+    const amt = Number(entry.amount || 0);
+    totalOpeningBorrowed += amt;
+    if (!summary[entry.person]) summary[entry.person] = { borrowed:0, returned:0, lent:0, received:0 };
+    summary[entry.person].borrowed += amt;
   });
   logs.forEach(b => {
     if (!summary[b.person]) summary[b.person] = { borrowed:0, returned:0, lent:0, received:0 };
@@ -2478,6 +2623,47 @@ function renderBorrowedLent() {
         <button class="md:col-span-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5">Save Entry</button>
       </form>
     </div>
+        <div class="card-elev rounded-2xl overflow-hidden max-w-4xl">
+      <div class="hdr-bar text-white px-5 py-3 flex items-center justify-between font-extrabold text-[14px]">
+        <div class="flex items-center gap-2"><i data-lucide="shield" class="w-4 h-4"></i><span>Default / Opening Borrowed (Past Debt — Ledger Only, Bank Unchanged)</span></div>
+        ${obBor.locked
+          ? (obBorLocked
+              ? `<button type="button" onclick="openOBBorrowedModal()" class="text-[11px] bg-amber-400/25 border border-amber-200/70 text-amber-100 px-2.5 py-0.5 rounded-full font-bold">🔒 Locked — Unlock</button>`
+              : `<span class="text-[11px] bg-emerald-400/25 border border-emerald-200/70 text-emerald-100 px-2.5 py-0.5 rounded-full font-bold">🔓 Unlocked</span>`)
+          : `<span class="text-[11px] bg-white/20 text-white px-2.5 py-0.5 rounded-full font-bold">Editable (Auto-Locks on Save)</span>`}
+      </div>
+      <div class="p-5 space-y-3">
+        <div class="text-xs text-slate-600 bg-blue-50/70 border border-blue-200 rounded-xl px-3.5 py-2.5 space-y-1">
+          <div>पास्टमध्ये घेतलेले व आधीच खर्च झालेले पैसे येथे नोंदवा. हे <b>फक्त लेजर (To Pay)</b> मध्ये मोजले जातील, कोणत्याही बँक बॅलन्समध्ये <b>ॲड होणार नाहीत</b>. सेव्ह केल्यावर सेक्शन लॉक होईल.</div>
+          <div class="text-slate-500">Record past borrowed money already spent here. It counts <b>only in the Ledger (To Pay)</b> and will <b>not be added to any bank balance</b>. The section locks after saving. Total Opening Borrowed: <b>${fmtINR(totalOpeningBorrowed)}</b>.</div>
+        </div>
+        <form onsubmit="handleAddOpeningBorrowed(event)" class="grid grid-cols-1 md:grid-cols-4 gap-2.5">
+          <input id="obBorDate" type="date" value="${todayISO()}" ${obBorLocked?'disabled':''} class="rounded-xl border px-3 py-2 ${obBorLocked?'bg-slate-100':''}"/>
+          <div class="space-y-1.5">
+            <select id="obBorPerson" onchange="toggleOBBorOtherPerson()" ${obBorLocked?'disabled':''} class="w-full rounded-xl border px-3 py-2 ${obBorLocked?'bg-slate-100':''}">
+              ${[...peopleNames].map(name=>`<option ${name==='Mother'?'selected':''}>${name}</option>`).join('')}
+            </select>
+            <input id="obBorPersonOther" type="text" placeholder="व्यक्तीचे नाव टाका / Enter person name" ${obBorLocked?'disabled':''} class="hidden w-full rounded-xl border border-blue-300 bg-blue-50/40 px-3 py-2 ${obBorLocked?'bg-slate-100':''}"/>
+          </div>
+          <input id="obBorAmt" type="number" step="0.01" required placeholder="Amount (₹)" ${obBorLocked?'disabled':''} class="rounded-xl border px-3 py-2 ${obBorLocked?'bg-slate-100':''}"/>
+          <input id="obBorNotes" type="text" placeholder="Notes (optional)" ${obBorLocked?'disabled':''} class="rounded-xl border px-3 py-2 ${obBorLocked?'bg-slate-100':''}"/>
+          <button ${obBorLocked?'disabled':''} class="md:col-span-4 rounded-xl ${obBorLocked?'bg-slate-300 text-slate-600 cursor-not-allowed':'bg-blue-600 hover:bg-blue-700 text-white'} font-bold py-2.5">Save & Lock Opening Borrowed</button>
+        </form>
+        ${obBorEntries.length ? `
+          <div class="divide-y border rounded-xl bg-slate-50/60 px-3">
+            ${obBorEntries.map(en => `
+              <div class="flex items-center justify-between py-2 text-xs">
+                <span><b>${en.date}</b> • ${en.person} ${en.notes ? '• ' + en.notes : ''}</span>
+                <div class="flex items-center gap-3">
+                  <b class="text-rose-600">${fmtINR(en.amount)}</b>
+                  <button type="button" onclick="delOpeningBorrowedEntry('${en.id}')" class="text-rose-600 font-bold hover:underline">Delete</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+      </div>
+    </div>
     <div class="card-elev rounded-2xl p-5 overflow-x-auto">
       <h3 class="font-black text-base text-[#0a2359] mb-3">Person-wise Ledger Summary</h3>
       <table class="w-full text-[13px]">
@@ -2485,7 +2671,82 @@ function renderBorrowedLent() {
         <tbody>${rowsHtml}</tbody>
       </table>
     </div>
+    <div class="card-elev rounded-2xl p-5 overflow-x-auto">
+      <h3 class="font-black text-base text-[#0a2359] mb-3">Borrowed & Lent Entries (${logs.length})</h3>
+      <table class="w-full text-[13px]">
+        <thead><tr class="bg-slate-50 border-b text-left"><th class="p-2.5">Date</th><th class="p-2.5">Person</th><th class="p-2.5">Activity</th><th class="p-2.5">Account</th><th class="p-2.5">Notes</th><th class="p-2.5 text-right">Amount</th><th class="p-2.5 text-right">Actions</th></tr></thead>
+        <tbody class="divide-y">
+          ${logs.length ? [...logs].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(b => `
+            <tr>
+              <td class="p-2.5 whitespace-nowrap">${b.date}</td>
+              <td class="p-2.5 font-bold">${b.person}</td>
+              <td class="p-2.5 whitespace-nowrap">${b.activity}</td>
+              <td class="p-2.5 whitespace-nowrap">${b.account}</td>
+              <td class="p-2.5">${b.notes || '—'}</td>
+              <td class="p-2.5 text-right font-bold whitespace-nowrap">${fmtINR(b.amount)}</td>
+              <td class="p-2.5 text-right whitespace-nowrap space-x-2">
+                <button type="button" onclick="openEditBLModal('${b.id}')" class="text-blue-600 font-bold hover:underline">Edit</button>
+                <button type="button" onclick="delBL('${b.id}')" class="text-rose-600 font-bold hover:underline">Delete</button>
+              </td>
+            </tr>
+          `).join('') : `<tr><td colspan="7" class="p-4 text-center text-slate-400 font-semibold">No Borrowed & Lent entries yet.</td></tr>`}
+        </tbody>
+      </table>
+    </div>
   </div>`;
+}
+
+function toggleOBBorOtherPerson() {
+  const sel = document.getElementById('obBorPerson');
+  const inp = document.getElementById('obBorPersonOther');
+  if (!sel || !inp) return;
+  const show = sel.value === 'Other';
+  inp.classList.toggle('hidden', !show);
+  inp.required = show;
+  if (show) inp.focus();
+}
+
+function openEditBLModal(id) {
+  const item = (ws().borrowedLogs || []).find(x => x.id === id);
+  if (!item) return;
+  document.getElementById('edBLId').value = item.id;
+  document.getElementById('edBLDate').value = item.date || todayISO();
+  document.getElementById('edBLAct').value = item.activity || 'I Borrowed';
+  document.getElementById('edBLPerson').value = item.person || '';
+  document.getElementById('edBLAmt').value = Number(item.amount || 0);
+  document.getElementById('edBLAcc').innerHTML = ACCOUNTS.map(a => `<option ${item.account===a?'selected':''}>${a}</option>`).join('');
+  document.getElementById('edBLNotes').value = item.notes || '';
+  document.getElementById('editBLModal').classList.remove('hidden');
+  lucide.createIcons();
+}
+
+function closeEditBLModal() {
+  document.getElementById('editBLModal').classList.add('hidden');
+}
+
+function saveEditedBL(e) {
+  e.preventDefault();
+  const id = document.getElementById('edBLId').value;
+  const item = (ws().borrowedLogs || []).find(x => x.id === id);
+  if (!item) return;
+  item.date = document.getElementById('edBLDate').value || item.date;
+  item.activity = document.getElementById('edBLAct').value;
+  item.person = (document.getElementById('edBLPerson').value || '').trim() || item.person;
+  item.amount = Number(document.getElementById('edBLAmt').value) || 0;
+  item.account = document.getElementById('edBLAcc').value;
+  item.notes = (document.getElementById('edBLNotes').value || '').trim();
+  saveState(true);
+  closeEditBLModal();
+  renderAll();
+  toast('Borrowed & Lent entry updated! Click Push to sync.');
+}
+
+function delBL(id) {
+  if (!confirm('Delete this Borrowed & Lent entry?')) return;
+  ws().borrowedLogs = (ws().borrowedLogs || []).filter(x => x.id !== id);
+  saveState(true);
+  renderAll();
+  toast('Entry deleted! Click Push to sync.');
 }
 
 function handleBL(e) {
@@ -2513,17 +2774,76 @@ function handleBL(e) {
   toast('Saved locally! Click Push to sync.');
 }
 
-function renderBills() {
-  let opts=''; for(const[g,arr]of Object.entries(DEFAULT_BILL_GROUPS)) opts+=`<optgroup label="${g}">${arr.map(x=>`<option>${x}</option>`).join('')}</optgroup>`;
-  if(state.customBillTypes.length) opts+=`<optgroup label="Custom">${state.customBillTypes.map(x=>`<option>${x}</option>`).join('')}</optgroup>`;
-  return `<div class="space-y-4"><div class="card-elev rounded-2xl p-5 max-w-3xl text-[13px]"><h2 class="font-black text-lg mb-3">Bills & Subscriptions</h2><form onsubmit="handleBill(event)" class="grid grid-cols-1 md:grid-cols-2 gap-3">
-    <input id="bDate" type="date" value="${todayISO()}" class="rounded-xl border px-3 py-2"/><select id="bType" class="rounded-xl border px-3 py-2">${opts}</select>
-    <input id="bAmt" type="number" required placeholder="Amount" class="rounded-xl border px-3 py-2"/><select id="bAcc" class="rounded-xl border px-3 py-2">${ACCOUNTS.map(a=>`<option>${a}</option>`).join('')}</select>
-    <select id="bMeth" onchange="toggleBillInstrumentPicker()" class="rounded-xl border px-3 py-2">${PAYMENT_METHODS.map(m=>`<option>${m}</option>`).join('')}</select><input id="bNotes" placeholder="Notes" class="rounded-xl border px-3 py-2"/>
-    <div id="billInstrumentBox" class="hidden md:col-span-2"></div>
-    <button class="md:col-span-2 rounded-xl bg-emerald-600 text-white font-bold py-2.5">Save Bill & Post Expense</button>
-  </form></div><div class="card-elev rounded-2xl p-5 text-[13px]">${ws().bills.map(b=>`<div class="flex justify-between py-2 border-b"><span>${b.date} • ${b.type} (${b.account})</span><b>${fmtINR(b.amount)}</b></div>`).join('')}</div></div>`;
+function getMergedBillGroups() {
+  const merged = {};
+  const baseGroups = typeof DEFAULT_BILL_GROUPS !== 'undefined' ? DEFAULT_BILL_GROUPS : {};
+  for (const [grp, arr] of Object.entries(baseGroups)) {
+    merged[grp] = [...arr];
+  }
+  const customGroups = state.customBillGroups || {};
+  for (const [grp, arr] of Object.entries(customGroups)) {
+    if (!merged[grp]) merged[grp] = [];
+    (arr || []).forEach(item => {
+      if (!merged[grp].includes(item)) merged[grp].push(item);
+    });
+  }
+  if (Array.isArray(state.customBillTypes) && state.customBillTypes.length) {
+    merged['Custom'] = [...new Set([...(merged['Custom'] || []), ...state.customBillTypes])];
+  }
+  return merged;
 }
+
+function renderBills() {
+  const groups = getMergedBillGroups();
+  let opts = '';
+  for (const [grp, arr] of Object.entries(groups)) {
+    if (!arr || !arr.length) continue;
+    opts += `<optgroup label="${escapeHtmlAttr(grp)}">${arr.map(x => `<option value="${escapeHtmlAttr(x)}">${escapeHtmlAttr(x)}</option>`).join('')}</optgroup>`;
+  }
+
+  const bills = Array.isArray(ws().bills) ? [...ws().bills].sort((a, b) => (b.date || '').localeCompare(a.date || '')) : [];
+
+  return `
+    <div class="space-y-4 text-[13px]">
+      <div class="card-elev rounded-2xl p-5 max-w-3xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="font-black text-lg text-[#0a2359]">Bills & Subscriptions</h2>
+          <span class="text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200 px-2.5 py-1 rounded-full">
+            Groups: ${Object.keys(groups).length}
+          </span>
+        </div>
+        <form onsubmit="handleBill(event)" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <input id="bDate" type="date" value="${todayISO()}" class="rounded-xl border px-3 py-2"/>
+          <select id="bType" class="rounded-xl border px-3 py-2">${opts}</select>
+          <input id="bAmt" type="number" step="0.01" required placeholder="Amount (₹)" class="rounded-xl border px-3 py-2"/>
+          <select id="bAcc" class="rounded-xl border px-3 py-2">${ACCOUNTS.map(a => `<option>${escapeHtmlAttr(a)}</option>`).join('')}</select>
+          <select id="bMeth" onchange="toggleBillInstrumentPicker()" class="rounded-xl border px-3 py-2">${PAYMENT_METHODS.map(m => `<option>${escapeHtmlAttr(m)}</option>`).join('')}</select>
+          <input id="bNotes" placeholder="Notes / Billing Cycle" class="rounded-xl border px-3 py-2"/>
+          <div id="billInstrumentBox" class="hidden md:col-span-2"></div>
+          <button class="md:col-span-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 shadow">Save Bill & Post Expense</button>
+        </form>
+      </div>
+
+      <div class="card-elev rounded-2xl p-5">
+        <h3 class="font-black text-base text-[#0a2359] mb-3">Saved Bills & Subscriptions (${bills.length})</h3>
+        ${bills.length ? bills.map(b => `
+          <div class="flex flex-wrap items-center justify-between gap-2 py-2.5 border-b last:border-b-0">
+            <div class="min-w-0">
+              <div class="font-bold text-slate-800">${escapeHtmlAttr(b.date)} • ${escapeHtmlAttr(b.type)} <span class="text-xs font-semibold text-slate-500">(${escapeHtmlAttr(b.account)} • ${escapeHtmlAttr(b.method || '')})</span></div>
+              ${b.notes ? `<div class="text-xs text-slate-500">${escapeHtmlAttr(b.notes)}</div>` : ''}
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <b class="text-slate-900">${fmtINR(b.amount)}</b>
+              <button type="button" onclick="openEditBillModal('${b.id}')" class="text-blue-600 font-bold hover:underline">Edit</button>
+              <button type="button" onclick="delBill('${b.id}')" class="text-rose-600 font-bold hover:underline">Delete</button>
+            </div>
+          </div>
+        `).join('') : `<div class="text-slate-400 font-semibold py-4 text-center">No bills or subscriptions recorded yet.</div>`}
+      </div>
+    </div>
+  `;
+}
+
 function toggleBillInstrumentPicker() {
   const meth = document.getElementById('bMeth')?.value || '';
   const box = document.getElementById('billInstrumentBox');
@@ -2531,19 +2851,119 @@ function toggleBillInstrumentPicker() {
   box.innerHTML = renderInstrumentPickerHtml('billInstrument', meth);
   box.classList.toggle('hidden', !box.innerHTML.trim());
 }
-function handleBill(e){
+
+function handleBill(e) {
   e.preventDefault();
-  const dt = bDate.value||todayISO(), amt = Number(bAmt.value)||0;
-  const dup = ws().bills.find(x => x.date === dt && x.type === bType.value && x.account === bAcc.value && Number(x.amount) === amt);
+  const dt = bDate.value || todayISO();
+  const amt = Number(bAmt.value) || 0;
+  const dup = (ws().bills || []).find(x => x.date === dt && x.type === bType.value && x.account === bAcc.value && Number(x.amount) === amt);
   if (dup && !confirm(`Duplicate Alert: Same bill (${dt}, ${bType.value}, ${bAcc.value}, ${fmtINR(amt)}) already exists. Save anyway?`)) return;
+
   const instVal = (document.getElementById('billInstrument')?.value || '').trim();
   const finalNotes = appendInstrumentToNotes(bNotes.value, bMeth.value, instVal);
-  const b={id:'B-'+Date.now(),date:dt,type:bType.value,amount:amt,account:bAcc.value,method:bMeth.value,notes:finalNotes};
+  const billId = 'B-' + Date.now();
+  const b = { id: billId, date: dt, type: bType.value, amount: amt, account: bAcc.value, method: bMeth.value, notes: finalNotes };
+
+  ws().bills = ws().bills || [];
   ws().bills.push(b);
-  if(!['Credit Card Bill','Vehicle Loan EMI'].includes(b.type)) ws().transactions.push({id:'TX-'+b.id,date:b.date,type:'Expense',category:'Bills & Recharge',person:'',description:'Bill Type: '+b.type,account:b.account,method:b.method,amount:b.amount,notes:b.notes});
-const instBox = document.getElementById('billInstrumentBox');
+
+  if (!['Credit Card Bill', 'Vehicle Loan EMI'].includes(b.type)) {
+    ws().transactions = ws().transactions || [];
+    ws().transactions.push({
+      id: 'TX-' + billId,
+      date: b.date,
+      type: 'Expense',
+      category: 'Bills & Recharge',
+      person: '',
+      description: 'Bill Type: ' + b.type,
+      account: b.account,
+      method: b.method,
+      amount: b.amount,
+      notes: b.notes
+    });
+  }
+
+  const instBox = document.getElementById('billInstrumentBox');
   if (instBox) { instBox.innerHTML = ''; instBox.classList.add('hidden'); }
-  saveState(true);renderAll();toast('Bill saved locally! Click Push to sync.');
+  saveState(true);
+  renderAll();
+  toast('Bill saved locally! Click Push to sync.');
+}
+
+function openEditBillModal(id) {
+  const bill = (ws().bills || []).find(x => x.id === id);
+  if (!bill) return;
+  const newDate = prompt('Date (YYYY-MM-DD):', bill.date || todayISO());
+  if (newDate === null) return;
+  const newAmt = Number(prompt('Amount (₹):', bill.amount));
+  if (!newAmt || newAmt <= 0) { toast('Invalid amount'); return; }
+  const newAcc = prompt('Account (' + ACCOUNTS.join(', ') + '):', bill.account);
+  if (newAcc === null || !ACCOUNTS.includes(newAcc)) { toast('Invalid account'); return; }
+  const newNotes = prompt('Notes:', bill.notes || '');
+  if (newNotes === null) return;
+
+  const oldAmt = Number(bill.amount || 0);
+  bill.date = newDate.trim() || bill.date;
+  bill.amount = newAmt;
+  bill.account = newAcc;
+  bill.notes = newNotes.trim();
+
+  const linkedTx = (ws().transactions || []).find(t => t.id === 'TX-' + bill.id);
+  if (linkedTx && oldAmt !== newAmt) {
+    linkedTx.date = bill.date;
+    linkedTx.amount = bill.amount;
+    linkedTx.account = bill.account;
+    linkedTx.notes = bill.notes;
+  }
+
+  saveState(true);
+  renderAll();
+  toast('Bill updated! Click Push to sync.');
+}
+
+function delBill(id) {
+  if (!confirm('Delete this bill? Linked Expense transaction (if any) will also be removed.')) return;
+  const found = (ws().bills || []).find(x => x.id === id);
+  if (found) {
+    ws().deletedLog = ws().deletedLog || [];
+    ws().deletedLog.unshift({ ...found, type: 'Bill', deletedAt: new Date().toLocaleString('en-IN'), deletedBy: DEVICE_ID });
+  }
+  ws().bills = (ws().bills || []).filter(x => x.id !== id);
+  ws().transactions = (ws().transactions || []).filter(t => t.id !== 'TX-' + id);
+  saveState(true);
+  renderAll();
+  toast('Bill deleted locally! Click Push to sync.');
+}
+
+function addCustomBillGroup() {
+  const grpName = (document.getElementById('inpNewBillGroup')?.value || '').trim();
+  if (!grpName) { toast('कृपया नवीन ग्रुपचे नाव टाका.'); return; }
+  state.customBillGroups = state.customBillGroups || {};
+  if (!state.customBillGroups[grpName]) state.customBillGroups[grpName] = [];
+  saveState(true);
+  renderAll();
+  toast(`Group "${grpName}" added!`);
+}
+
+function addCustomBillToGroup() {
+  const grp = document.getElementById('selCustomBillGroup')?.value || 'Custom';
+  const name = (document.getElementById('inpCustomBillName')?.value || '').trim();
+  if (!name) { toast('कृपया बिल/सबस्क्रिप्शनचे नाव टाका.'); return; }
+  state.customBillGroups = state.customBillGroups || {};
+  state.customBillGroups[grp] = state.customBillGroups[grp] || [];
+  if (!state.customBillGroups[grp].includes(name)) state.customBillGroups[grp].push(name);
+  saveState(true);
+  renderAll();
+  toast(`Added "${name}" to ${grp}!`);
+}
+
+function removeCustomBillFromGroup(grp, name) {
+  if (!state.customBillGroups?.[grp]) return;
+  state.customBillGroups[grp] = state.customBillGroups[grp].filter(x => x !== name);
+  if (!state.customBillGroups[grp].length) delete state.customBillGroups[grp];
+  saveState(true);
+  renderAll();
+  toast('Removed from group!');
 }
 
 /* ==================== OPENING BALANCE PASSWORD PROTECTION ==================== */
@@ -2557,16 +2977,151 @@ function closeOBModal() { document.getElementById('obPasswordModal').classList.a
 function verifyOBPassword(e) {
   e.preventDefault();
   const entered = document.getElementById('obUnlockPassInput').value;
-  if (entered === state.security.master.pass) {
+  const obPass = state.security?.openingBalance?.pass || state.security.master.pass;
+  if (entered === obPass || entered === state.security.master.pass) {
     obUnlockedThisSession[state.activeWorkspace] = true;
     closeOBModal();
     renderAll();
     toast('Opening Balances unlocked for editing!');
   } else {
     const err = document.getElementById('obUnlockErr');
-    err.textContent = 'Invalid Master password!';
+    err.textContent = 'Invalid Opening Balance password!';
     err.classList.remove('hidden');
   }
+}
+
+let revealedPwdKeys = { job: false, trading: false, openingBalance: false, openingBorrowed: false };
+let pendingMasterAuthAction = null;
+
+function openMasterAuthModal(title, sub, actionFn) {
+  pendingMasterAuthAction = actionFn;
+  document.getElementById('masterAuthTitle').textContent = title || 'Master Password Required';
+  document.getElementById('masterAuthSub').textContent = sub || 'Verify Master Wallet password';
+  document.getElementById('masterAuthInput').value = '';
+  document.getElementById('masterAuthErr').classList.add('hidden');
+  document.getElementById('masterAuthModal').classList.remove('hidden');
+  lucide.createIcons();
+}
+
+function closeMasterAuthModal() {
+  document.getElementById('masterAuthModal').classList.add('hidden');
+  pendingMasterAuthAction = null;
+}
+
+function verifyMasterAuthModal(e) {
+  e.preventDefault();
+  const entered = document.getElementById('masterAuthInput').value;
+  if (entered === state.security.master.pass) {
+    const fn = pendingMasterAuthAction;
+    closeMasterAuthModal();
+    if (typeof fn === 'function') fn();
+  } else {
+    const err = document.getElementById('masterAuthErr');
+    err.textContent = 'Invalid Master Wallet password!';
+    err.classList.remove('hidden');
+  }
+}
+
+function toggleRevealProtectedPwd(key) {
+  if (revealedPwdKeys[key]) {
+    revealedPwdKeys[key] = false;
+    renderAll();
+    return;
+  }
+  openMasterAuthModal(
+    'Reveal Password',
+    'Enter Master Wallet password to view this password',
+    () => {
+      revealedPwdKeys[key] = true;
+      renderAll();
+    }
+  );
+}
+
+function requestSaveProtectedPwd(key, userId, passId) {
+  const nextUser = (document.getElementById(userId)?.value || '').trim();
+  const nextPass = document.getElementById(passId)?.value || '';
+  openMasterAuthModal(
+    'Confirm Password Change',
+    'Enter Master Wallet password to save & change this password',
+    () => {
+      state.security[key] = { user: nextUser || key, pass: nextPass };
+      saveState(true);
+      renderChrome();
+      toast('Password updated! Click Push to sync.');
+    }
+  );
+}
+
+let obBorrowedUnlockedThisSession = { job: false, trading: false };
+
+function openOBBorrowedModal() {
+  document.getElementById('obBorrowedPassInput').value = '';
+  document.getElementById('obBorrowedErr').classList.add('hidden');
+  document.getElementById('obBorrowedModal').classList.remove('hidden');
+  lucide.createIcons();
+}
+
+function closeOBBorrowedModal() {
+  document.getElementById('obBorrowedModal').classList.add('hidden');
+}
+
+function verifyOBBorrowedPassword(e) {
+  e.preventDefault();
+  const entered = document.getElementById('obBorrowedPassInput').value;
+  const bPass = state.security?.openingBorrowed?.pass || state.security.master.pass;
+  if (entered === bPass || entered === state.security.master.pass) {
+    obBorrowedUnlockedThisSession[state.activeWorkspace] = true;
+    closeOBBorrowedModal();
+    renderAll();
+    toast('Opening / Default Borrowed unlocked!');
+  } else {
+    const err = document.getElementById('obBorrowedErr');
+    err.textContent = 'Invalid Opening Borrowed password!';
+    err.classList.remove('hidden');
+  }
+}
+
+function handleAddOpeningBorrowed(e) {
+  e.preventDefault();
+  const d = ws();
+  d.openingBorrowed = d.openingBorrowed || { entries: [], locked: false };
+  if (d.openingBorrowed.locked && !obBorrowedUnlockedThisSession[state.activeWorkspace]) {
+    openOBBorrowedModal();
+    return;
+  }
+  const rawObPerson = (document.getElementById('obBorPerson')?.value || '').trim();
+  const otherObPerson = (document.getElementById('obBorPersonOther')?.value || '').trim();
+  const person = rawObPerson === 'Other' ? otherObPerson : rawObPerson;
+  const amt = Number(document.getElementById('obBorAmt')?.value || 0);
+  const dt = document.getElementById('obBorDate')?.value || todayISO();
+  const notes = (document.getElementById('obBorNotes')?.value || '').trim();
+  if (!person || amt <= 0) { toast('Enter person name and valid amount.'); return; }
+  d.openingBorrowed.entries.push({
+    id: 'OBB-' + Date.now(),
+    date: dt,
+    person,
+    amount: amt,
+    notes
+  });
+  d.openingBorrowed.locked = true;
+  obBorrowedUnlockedThisSession[state.activeWorkspace] = false;
+  saveState(true);
+  renderAll();
+  toast('Opening Borrowed saved & locked (Ledger only, bank balance unchanged).');
+}
+
+function delOpeningBorrowedEntry(id) {
+  const d = ws();
+  d.openingBorrowed = d.openingBorrowed || { entries: [], locked: false };
+  if (d.openingBorrowed.locked && !obBorrowedUnlockedThisSession[state.activeWorkspace]) {
+    openOBBorrowedModal();
+    return;
+  }
+  d.openingBorrowed.entries = d.openingBorrowed.entries.filter(x => x.id !== id);
+  saveState(true);
+  renderAll();
+  toast('Opening Borrowed entry removed.');
 }
 
 function saveOB() {
@@ -2668,53 +3223,69 @@ function renderSetup() {
       </div>
     </div>
 
-    <!-- 3. Passwords & Security -->
+    <!-- 3. Passwords & Security (5 Independent Passwords) -->
     <div class="card-elev rounded-2xl overflow-hidden flex flex-col">
-      <div class="hdr-bar text-white px-4 py-3 flex items-center gap-2 font-extrabold text-[14px]"><i data-lucide="lock" class="w-4 h-4"></i><span>3. Passwords & Security (3-Tier Lock)</span></div>
-      <div class="p-5 space-y-3 flex-1 flex flex-col justify-between">
-        <div class="space-y-3">
-          <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
-            <div class="text-xs font-extrabold text-slate-500 mb-1.5 uppercase tracking-wide">Master Vault (Tier 1 & OB Lock)</div>
+      <div class="hdr-bar text-white px-4 py-3 flex items-center gap-2 font-extrabold text-[14px]"><i data-lucide="lock" class="w-4 h-4"></i><span>3. Passwords & Security (5-Key Vault)</span></div>
+      <div class="p-5 space-y-2.5 flex-1 flex flex-col justify-between">
+        <div class="space-y-2.5">
+          <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3">
+            <div class="text-xs font-extrabold text-blue-900 mb-1.5">1. Master Wallet (Visible)</div>
             <div class="grid grid-cols-2 gap-2">
-              <input id="mU" value="${state.security.master.user}" class="border border-slate-300 bg-white rounded-xl px-3 py-2 font-semibold"/>
-              <input id="mP" value="${state.security.master.pass}" class="border border-slate-300 bg-white rounded-xl px-3 py-2 font-semibold"/>
+              <input id="mU" value="${state.security.master.user}" class="border border-slate-300 bg-white rounded-xl px-3 py-1.5 font-semibold"/>
+              <input id="mP" type="text" value="${state.security.master.pass}" class="border border-slate-300 bg-white rounded-xl px-3 py-1.5 font-semibold"/>
             </div>
           </div>
-          <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
-            <div class="text-xs font-extrabold text-blue-600 mb-1.5 uppercase tracking-wide">Job Finance Vault (Tier 2)</div>
-            <div class="grid grid-cols-2 gap-2">
-              <input id="jU" value="${state.security.job.user}" class="border border-slate-300 bg-white rounded-xl px-3 py-2 font-semibold"/>
-              <input id="jP" value="${state.security.job.pass}" class="border border-slate-300 bg-white rounded-xl px-3 py-2 font-semibold"/>
-            </div>
-          </div>
-          <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
-            <div class="text-xs font-extrabold text-emerald-600 mb-1.5 uppercase tracking-wide">Trading Finance Vault (Tier 3)</div>
-            <div class="grid grid-cols-2 gap-2">
-              <input id="tU" value="${state.security.trading.user}" class="border border-slate-300 bg-white rounded-xl px-3 py-2 font-semibold"/>
-              <input id="tP" value="${state.security.trading.pass}" class="border border-slate-300 bg-white rounded-xl px-3 py-2 font-semibold"/>
-            </div>
-          </div>
+          ${[
+            ['job', '2. Job Finance Vault', 'jU', 'jP', 'text-blue-700'],
+            ['trading', '3. Trading Finance Vault', 'tU', 'tP', 'text-emerald-700'],
+            ['openingBalance', '4. Opening Balance (Bank)', 'obU', 'obP', 'text-indigo-700'],
+            ['openingBorrowed', '5. Opening / Default Borrowed', 'borU', 'borP', 'text-sky-800']
+          ].map(([k, lbl, uId, pId, clr]) => {
+            const cur = state.security[k] || { user: k, pass: '1234' };
+            const isRev = !!revealedPwdKeys[k];
+            return `
+              <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-extrabold ${clr}">${lbl}</span>
+                  <button type="button" onclick="toggleRevealProtectedPwd('${k}')" class="text-[11px] font-bold text-blue-700 hover:underline">${isRev ? 'Hide' : '👁 Reveal (Master)'}</button>
+                </div>
+                <div class="grid grid-cols-12 gap-1.5">
+                  <input id="${uId}" value="${cur.user}" class="col-span-5 border border-slate-300 bg-white rounded-xl px-2.5 py-1.5 font-semibold text-xs"/>
+                  <input id="${pId}" type="${isRev ? 'text' : 'password'}" value="${cur.pass}" class="col-span-4 border border-slate-300 bg-white rounded-xl px-2.5 py-1.5 font-semibold text-xs"/>
+                  <button type="button" onclick="requestSaveProtectedPwd('${k}','${uId}','${pId}')" class="col-span-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs">Save</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
         </div>
-        <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div class="text-xs font-extrabold text-amber-900">Auto-Lock Idle Timeout</div>
-              <div class="text-[11px] text-amber-800/80">Choose Off to prevent unexpected lock</div>
-            </div>
-            <select id="idleTimeoutSel" onchange="saveIdleTimeout(this.value)" class="rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800">
-              <option value="0" ${(Number(state.idleTimeoutMin||0)===0)?'selected':''}>Off (Never)</option>
-              <option value="5" ${(Number(state.idleTimeoutMin||0)===5)?'selected':''}>5 Minutes</option>
-              <option value="15" ${(Number(state.idleTimeoutMin||0)===15)?'selected':''}>15 Minutes</option>
-              <option value="30" ${(Number(state.idleTimeoutMin||0)===30)?'selected':''}>30 Minutes</option>
-              <option value="60" ${(Number(state.idleTimeoutMin||0)===60)?'selected':''}>60 Minutes</option>
-            </select>
-          </div>
-        <button onclick="saveSec()" class="mt-4 w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 flex items-center justify-center gap-2 shadow"><i data-lucide="shield-check" class="w-4 h-4"></i> Save Passwords (Click Push to Sync)</button>
+        <button onclick="saveSec()" class="mt-3 w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 flex items-center justify-center gap-2 shadow"><i data-lucide="shield-check" class="w-4 h-4"></i> Save Master Password (Click Push to Sync)</button>
       </div>
     </div>
 
-    <!-- 4. Full Backup (Data + Icons) & Manual Drive Sync -->
+    <!-- 4. Auto-Lock Idle Timeout (Standalone Section) -->
     <div class="card-elev rounded-2xl overflow-hidden flex flex-col">
-      <div class="hdr-bar text-white px-4 py-3 flex items-center gap-2 font-extrabold text-[14px]"><i data-lucide="database" class="w-4 h-4"></i><span>4. Backup, Drive Sync & Demo Data</span></div>
+      <div class="hdr-bar text-white px-4 py-3 flex items-center gap-2 font-extrabold text-[14px]"><i data-lucide="clock" class="w-4 h-4"></i><span>4. Auto-Lock Idle Timeout</span></div>
+      <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+        <div class="rounded-2xl bg-blue-50 border border-blue-200 p-4 text-slate-700 space-y-1.5">
+          <div class="font-extrabold text-blue-900">Session Inactivity Lock</div>
+          <p class="text-xs leading-relaxed">Choose Off (Never) to prevent unexpected lock during active entry or sync. Change takes effect immediately.</p>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-2">
+          <div class="font-bold text-slate-800">Idle Timeout Duration</div>
+          <select id="idleTimeoutSel" onchange="saveIdleTimeout(this.value)" class="rounded-xl border border-blue-300 bg-white px-3 py-2 text-xs font-bold text-slate-800">
+            <option value="0" ${(Number(state.idleTimeoutMin||0)===0)?'selected':''}>Off (Never)</option>
+            <option value="5" ${(Number(state.idleTimeoutMin||0)===5)?'selected':''}>5 Minutes</option>
+            <option value="15" ${(Number(state.idleTimeoutMin||0)===15)?'selected':''}>15 Minutes</option>
+            <option value="30" ${(Number(state.idleTimeoutMin||0)===30)?'selected':''}>30 Minutes</option>
+            <option value="60" ${(Number(state.idleTimeoutMin||0)===60)?'selected':''}>60 Minutes</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Full Backup (Data + Icons) & Manual Drive Sync -->
+    <div class="card-elev rounded-2xl overflow-hidden flex flex-col">
+      <div class="hdr-bar text-white px-4 py-3 flex items-center gap-2 font-extrabold text-[14px]"><i data-lucide="database" class="w-4 h-4"></i><span>5. Backup, Drive Sync & Demo Data</span></div>
       <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
         <div class="rounded-2xl bg-blue-50 border border-blue-200 p-4 text-slate-700 space-y-1.5">
           <div class="font-extrabold text-blue-900 flex items-center gap-1.5"><i data-lucide="cloud" class="w-4 h-4"></i> Single Bundle Sync (Manual + Guarded)</div>
@@ -2734,7 +3305,7 @@ function renderSetup() {
 <!-- 5. Cards (Privacy-Safe) & NEFT / RTGS / Cheque Source Banks -->
     <div class="card-elev rounded-2xl overflow-hidden flex flex-col lg:col-span-2">
       <div class="hdr-bar text-white px-4 py-3 flex items-center justify-between font-extrabold text-[14px]">
-        <div class="flex items-center gap-2"><i data-lucide="credit-card" class="w-4 h-4"></i><span>5. Cards (Privacy-Safe) & NEFT / RTGS / Cheque Source Banks</span></div>
+        <div class="flex items-center gap-2"><i data-lucide="credit-card" class="w-4 h-4"></i><span>6. Cards (Privacy-Safe) & NEFT / RTGS / Cheque Source Banks</span></div>
         <span class="text-[11px] bg-white/20 px-2.5 py-0.5 rounded-full">Last 2–4 Digits Masked</span>
       </div>
       <div class="p-5 grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -2793,7 +3364,7 @@ function renderSetup() {
     <!-- 6. EVERY DASHBOARD ICON -->
     <div class="card-elev rounded-2xl overflow-hidden flex flex-col lg:col-span-2">
       <div class="hdr-bar text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 font-extrabold text-[14px]">
-        <div class="flex items-center gap-2"><i data-lucide="image" class="w-4 h-4"></i><span>6. Every Dashboard Logo, Icon & Graphic (Change / Reset • IndexedDB + Drive Sync)</span></div>
+        <div class="flex items-center gap-2"><i data-lucide="image" class="w-4 h-4"></i><span>7. Every Dashboard Logo, Icon & Graphic (Change / Reset • IndexedDB + Drive Sync)</span></div>
         <span class="text-[11px] bg-emerald-400/25 border border-emerald-200/50 text-emerald-100 px-2.5 py-0.5 rounded-full">Active Custom Slots: ${customCount}</span>
       </div>
       <div class="p-5 grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -2839,7 +3410,7 @@ function renderSetup() {
     <!-- 7. Slogans -->
     <div class="card-elev rounded-2xl overflow-hidden flex flex-col lg:col-span-2">
       <div class="hdr-bar text-white px-4 py-3 flex items-center justify-between font-extrabold text-[14px]">
-        <div class="flex items-center gap-2"><i data-lucide="message-square-quote" class="w-4 h-4"></i><span>7. Slogans, Sidebar Quotes & Lock Screen Welcome</span></div>
+        <div class="flex items-center gap-2"><i data-lucide="message-square-quote" class="w-4 h-4"></i><span>8. Slogans, Sidebar Quotes & Lock Screen Welcome</span></div>
         <span class="text-[11px] bg-white/20 px-2.5 py-0.5 rounded-full">Change & Reset</span>
       </div>
       <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -2885,7 +3456,7 @@ function renderSetup() {
     <!-- 8. Multi-Account Reconciliation (#10) & JSON Health Check (#17) -->
     <div class="card-elev rounded-2xl overflow-hidden flex flex-col lg:col-span-2">
       <div class="hdr-bar text-white px-4 py-3 flex items-center justify-between font-extrabold text-[14px]">
-        <div class="flex items-center gap-2"><i data-lucide="check-square" class="w-4 h-4"></i><span>8. Account Reconciliation (Statement vs App Balance) & Backup Health Check</span></div>
+        <div class="flex items-center gap-2"><i data-lucide="check-square" class="w-4 h-4"></i><span>9. Account Reconciliation (Statement vs App Balance) & Backup Health Check</span></div>
         <span class="text-[11px] bg-white/20 px-2.5 py-0.5 rounded-full">Reconcile</span>
       </div>
       <div class="p-5 space-y-4">
@@ -2914,6 +3485,57 @@ function renderSetup() {
         <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200">
           <div id="schemaHealthReport" class="text-xs font-bold text-slate-600">Backup Schema Health: Ready to verify.</div>
           <button onclick="runSchemaHealthCheck()" class="rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold px-4 py-2 text-xs">Run JSON Schema Health Check</button>
+        </div>
+      </div>
+    </div>
+<!-- 10. Custom Categories & Custom Bills / Subscriptions Manager -->
+    <div class="card-elev rounded-2xl overflow-hidden flex flex-col lg:col-span-2">
+      <div class="hdr-bar text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 font-extrabold text-[14px]">
+        <div class="flex items-center gap-2"><i data-lucide="tags" class="w-4 h-4"></i><span>10. Custom Categories & Custom Bills / Subscriptions Manager</span></div>
+        <span class="text-[11px] bg-white/20 px-2.5 py-0.5 rounded-full">Synced with Drive</span>
+      </div>
+      <div class="p-5 grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Custom Categories -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+          <div class="font-extrabold text-slate-800">Custom Categories (Quick Entry & Edit)</div>
+          <div class="flex gap-2">
+            <input id="inpCustomCat" type="text" placeholder="उदा. Home Repair / Kids Fee" class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold"/>
+            <button type="button" onclick="addCustomCategoryFromSetup()" class="rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold px-3.5 py-2 text-xs shadow-sm">Add</button>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${(state.customCategories || []).length
+              ? (state.customCategories || []).map((c, i) => `
+                <span class="inline-flex items-center gap-1.5 bg-white border border-slate-300 rounded-full px-3 py-1 text-xs font-bold text-slate-700">
+                  ${escapeHtmlAttr(c)}
+                  <button type="button" onclick="removeCustomCategory(${i})" class="text-rose-600 hover:text-rose-800">✕</button>
+                </span>
+              `).join('')
+              : `<span class="text-xs text-slate-400">अजून कस्टम कॅटेगरी जोडलेली नाही.</span>`}
+          </div>
+        </div>
+
+        <!-- Custom Bills / Subscriptions Manager -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+          <div class="font-extrabold text-slate-800">Custom Bills / Subscriptions (Group-wise)</div>
+          <div class="flex gap-2">
+            <input id="inpNewBillGroup" type="text" placeholder="नवीन ग्रुप नाव (उदा. Health / Gym)" class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold"/>
+            <button type="button" onclick="addCustomBillGroup()" class="rounded-lg bg-slate-700 hover:bg-slate-800 text-white font-bold px-3 py-2 text-xs shadow-sm">+ Group</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <select id="selCustomBillGroup" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold">
+              ${Object.keys(getMergedBillGroups()).map(g => `<option value="${escapeHtmlAttr(g)}">${escapeHtmlAttr(g)}</option>`).join('')}
+            </select>
+            <input id="inpCustomBillName" type="text" placeholder="बिल / सबस्क्रिप्शनचे नाव" class="sm:col-span-2 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold"/>
+          </div>
+          <button type="button" onclick="addCustomBillToGroup()" class="w-full rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 text-xs shadow-sm">Add Bill to Group</button>
+          <div class="space-y-1.5 max-h-48 overflow-y-auto">
+            ${Object.entries(state.customBillGroups || {}).flatMap(([grp, arr]) => (arr || []).map(item => `
+              <div class="flex items-center justify-between bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs">
+                <span><b>${escapeHtmlAttr(grp)}:</b> ${escapeHtmlAttr(item)}</span>
+                <button type="button" onclick="removeCustomBillFromGroup('${escapeHtmlAttr(grp)}','${escapeHtmlAttr(item)}')" class="text-rose-600 font-bold hover:underline">✕</button>
+              </div>
+            `)).join('') || `<div class="text-xs text-slate-400">अजून कस्टम बिल जोडलेले नाही.</div>`}
+          </div>
         </div>
       </div>
     </div>
@@ -2986,6 +3608,27 @@ function addPaymentInstrument(kind, inputId) {
   saveState(true);
   renderAll();
   toast('Added!');
+}
+
+function addCustomCategoryFromSetup() {
+  const inp = document.getElementById('inpCustomCat');
+  const val = (inp?.value || '').trim();
+  if (!val) { toast('कृपया कॅटेगरीचे नाव टाका.'); return; }
+  state.customCategories = state.customCategories || [];
+  if (!state.customCategories.includes(val)) state.customCategories.push(val);
+  saveState(true);
+  renderAll();
+  toast('Custom category added! Click Push to sync.');
+}
+
+function removeCustomCategory(idx) {
+  const arr = state.customCategories || [];
+  if (!arr[idx]) return;
+  if (!confirm(`Delete custom category "${arr[idx]}"?`)) return;
+  arr.splice(idx, 1);
+  saveState(true);
+  renderAll();
+  toast('Custom category removed!');
 }
 
 function removePaymentInstrument(kind, idx) {
@@ -3579,10 +4222,18 @@ async function executePushToDrive() {
     setSyncProgress('Step 2/3: Uploading data bundle to Drive...');
     await uploadJsonToDrive(DRIVE_DATA_FILE, state);
 
-    setSyncProgress('Step 3/3: Uploading custom icons...');
-    const localBundle = await exportAllIconsAsBundle();
-    if (Object.keys(localBundle).length > 0) {
-      await uploadJsonToDrive(DRIVE_ICONS_FILE, localBundle);
+   setSyncProgress('Step 3/3: Uploading custom icons...');
+    let iconsSynced = true;
+    let localBundle = {};
+    try {
+      localBundle = await exportAllIconsAsBundle();
+      if (Object.keys(localBundle).length > 0) {
+        await uploadJsonToDrive(DRIVE_ICONS_FILE, localBundle);
+      }
+    } catch (iconErr) {
+      iconsSynced = false;
+      window.__pendingIconsBundle = localBundle;
+      console.warn('Icons bundle upload failed (data bundle already uploaded):', iconErr);
     }
 
     const fileMeta = await findDriveFileMeta(DRIVE_DATA_FILE);
@@ -3596,7 +4247,14 @@ async function executePushToDrive() {
     lastPushRetryPayload = null;
     saveState(false);
     updateSyncBadges();
-    toast('Data & Icons pushed!');
+  if (iconsSynced) {
+      window.__pendingIconsBundle = null;
+      setIconsRetryBanner(false);
+      toast('Data & Icons pushed!');
+    } else {
+      setIconsRetryBanner(true, 'Icons not uploaded — वरून Retry Icons करा.');
+      toast('Icons not uploaded.');
+    }
 
     setSyncProgress('Data synced! Uploading bill receipts in background...');
     setTimeout(async () => {
@@ -3650,6 +4308,48 @@ async function manualPushToDrive() {
     } catch (err) {
       console.error('Drive verify before push error:', err);
       toast(`Could not verify Drive version: ${err?.message || 'Try Pull first.'}`);
+    }
+  });
+}
+
+function setIconsRetryBanner(show, msg = 'Icons not uploaded to Drive.') {
+  const bar = document.getElementById('iconsRetryBar');
+  const txt = document.getElementById('iconsRetryText');
+  if (txt) txt.textContent = msg;
+  if (bar) bar.classList.toggle('hidden', !show);
+}
+
+async function retryIconsOnlyPush() {
+  if (isPushing || isPulling) return;
+  const btn = document.getElementById('btnRetryIcons');
+  ensureDriveToken(async () => {
+    isPushing = true;
+    if (btn) btn.disabled = true;
+    updateSyncBadges();
+    setSyncProgress('Retrying icons upload...');
+    try {
+      const bundle = (window.__pendingIconsBundle && Object.keys(window.__pendingIconsBundle).length > 0)
+        ? window.__pendingIconsBundle
+        : await exportAllIconsAsBundle();
+      if (!bundle || Object.keys(bundle).length === 0) {
+        window.__pendingIconsBundle = null;
+        setIconsRetryBanner(false);
+        toast('No custom icons to upload.');
+        return;
+      }
+      await uploadJsonToDrive(DRIVE_ICONS_FILE, bundle);
+      window.__pendingIconsBundle = null;
+      setIconsRetryBanner(false);
+      toast('Custom icons uploaded!');
+    } catch (err) {
+      console.error('Retry icons push failed:', err);
+      setIconsRetryBanner(true, `Icons not uploaded (${err?.message || 'Retry again'}).`);
+      toast('Icons not uploaded.');
+    } finally {
+      setSyncProgress('');
+      isPushing = false;
+      if (btn) btn.disabled = false;
+      updateSyncBadges();
     }
   });
 }
